@@ -974,7 +974,9 @@ function cartaoConsulta(s, abertoForcado){
 const ICONE_PASTA = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.6c.6 0 1.2.25 1.6.7L12 6h6.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11Z"/></svg>`;
 function telaProducao(){
   app.style.maxWidth=''; app.style.padding='';
-  const todos = S.servicos.map(s=>({s, i:info(s)})).filter(x=>!x.i.arquivado);
+  const tudo = S.servicos.map(s=>({s, i:info(s)}));
+  const todos = tudo.filter(x=>!x.i.arquivado);
+  const arquivados = tudo.filter(x=>x.i.arquivado);
   const k = {
     andamento: todos.filter(x=>!x.i.finalizado).length,
     esp: todos.filter(x=>!x.i.finalizado && x.i.feitas===0).length,
@@ -982,7 +984,7 @@ function telaProducao(){
     fim: todos.filter(x=>x.i.finalizado).length,
   };
   const q = norm(S.buscaAdm);
-  const filtrados = todos.filter(x=>{
+  const filtrados = (S.filtroAdm==='arquivados' ? arquivados : todos).filter(x=>{
     if (S.filtroAdm==='andamento' && x.i.finalizado) return false;
     if (S.filtroAdm==='finalizados' && !x.i.finalizado) return false;
     if (!q) return true;
@@ -1003,7 +1005,8 @@ function telaProducao(){
   }).sort((a,b)=> a.atrasado!==b.atrasado ? (a.atrasado?-1:1) : b.recente-a.recente);
 
   const conteudo = !S.carregado ? `<div class="vazio">Carregando serviços…</div>`
-    : !todos.length ? `<div class="vazio">Nenhum trabalho cadastrado ainda. Use o botão “+ Novo trabalho” acima.</div>`
+    : S.filtroAdm==='arquivados' && !arquivados.length ? `<div class="vazio">Nenhum trabalho arquivado.</div>`
+    : S.filtroAdm!=='arquivados' && !todos.length ? `<div class="vazio">Nenhum trabalho no painel. Use o botão “+ Novo trabalho” acima.${arquivados.length ? ` Há ${arquivados.length} arquivado${arquivados.length>1?'s':''} em “Arquivados”.` : ''}</div>`
     : !lista.length ? `<div class="vazio">Nenhum trabalho neste filtro.</div>`
     : `<div class="grade">${lista.map(g=>quadroCliente(g, false)).join('')}</div>`;
 
@@ -1015,6 +1018,7 @@ function telaProducao(){
         <button data-filtro="andamento" class="${S.filtroAdm==='andamento'?'ativa':''}">Em produção</button>
         <button data-filtro="finalizados" class="${S.filtroAdm==='finalizados'?'ativa':''}">Finalizados</button>
         <button data-filtro="todos" class="${S.filtroAdm==='todos'?'ativa':''}">Todos</button>
+        ${arquivados.length || S.filtroAdm==='arquivados' ? `<button data-filtro="arquivados" class="${S.filtroAdm==='arquivados'?'ativa':''}" title="Finalizados que saíram do painel pelo “Zerar”">Arquivados (${arquivados.length})</button>` : ''}
       </div>
     </div>
     ${barraVigia()}
@@ -1258,7 +1262,7 @@ function renderModal(){
             <div><small>Impressora</small><b>${esc(s.maquina||'—')}</b></div>
             <div><small>Prazo</small><b>${fmtPrazo(s.prazo)}</b></div>
           </div>
-          <div style="margin-bottom:14px">${selo(i)}</div>
+          <div style="margin-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${selo(i)}${s.arquivado ? '<span class="selo esp">Arquivado</span>' : ''}</div>
           <p class="dica">Clique em uma etapa para marcá-la como concluída (ou desmarcar).</p>
           ${linhaDoTempo(s,true)}
           ${s.obs?`<div class="obs">${esc(s.obs)}</div>`:''}
@@ -1268,6 +1272,7 @@ function renderModal(){
         <div class="modal-rod">
           <button class="btn btn-perigo ${S.confirmar==='excluir'?'conf':''}" data-excluir="${esc(s.id)}">${S.confirmar==='excluir'?'Confirmar exclusão':'Excluir'}</button>
           <span style="display:flex;gap:8px;flex-wrap:wrap">
+            ${s.arquivado ? `<button class="btn btn-sec" data-desarquivar="${esc(s.id)}">Voltar ao painel</button>` : ''}
             <button class="btn btn-sec" data-editar="${esc(s.id)}">Editar dados</button>
             ${i.finalizado?'':`<button class="btn btn-ok" data-avancar="${esc(s.id)}">✓ Concluir ${esc(i.atual?i.atual.n:'')}</button>`}
           </span>
@@ -1740,7 +1745,7 @@ function proximaImportacao(){
   while (S.filaImport && S.filaImport.length){
     const item = S.filaImport.shift();
     const repetido = S.servicos.find(s => String(s.os)===String(item.dados.os) && norm(s.material)===norm(item.dados.material));
-    if (repetido){ toast(`A O.S. ${item.dados.os} já está cadastrada.`); continue; }
+    if (repetido){ toast(`A O.S. ${item.dados.os} já está cadastrada${repetido.arquivado ? ' (arquivada: veja em “Arquivados”)' : ''}.`); continue; }
     abrirModal({tipo:'novo', pre:item});
     return;
   }
@@ -1889,8 +1894,9 @@ async function importarAutomatico(arquivo, nome){
   catch(e){ if ((V.tentativas[nome] || 0) >= 2) vigiaEvento('erro', `${nome}: não parece ser uma O.S. do Zênite — ignorado.`); return false; }
   const d = item.dados;
   try {
-    const existentes = await exec(sb.from('servicos').select('id,material').eq('os', d.os));
-    if ((existentes || []).some(x=>norm(x.material)===norm(d.material))){ vigiaEvento('info', `O.S. ${d.os} já estava cadastrada — ignorada.`); return true; }
+    const existentes = await exec(sb.from('servicos').select('id,material,arquivado').eq('os', d.os));
+    const ja = (existentes || []).find(x=>norm(x.material)===norm(d.material));
+    if (ja){ vigiaEvento('info', `O.S. ${d.os} já estava cadastrada${ja.arquivado ? ' (arquivada: veja em “Arquivados”)' : ''} — ignorada.`); return true; }
     const novo = await exec(sb.from('servicos').insert({...paraServico(d), etapas:{}, criado_por_nome:S.eu.nome, atualizado_por_nome:S.eu.nome}).select('id').single());
     const dp = (S.config && S.config.depara) || {};
     const desconhecidas = item.etapas.filter(e=>!e.proc && !(e.chave in dp)).map(e=>e.nome);
@@ -2037,6 +2043,11 @@ async function zerarFinalizados(){
     agendar('servicos');
   } catch(e){ erroGravar(e); }
   render();
+}
+async function desarquivar(id){
+  const s = S.servicos.find(x=>x.id===id); if (!s) return;
+  try { await alterarServico(id, {arquivado:false, ...carimbo()}); s.arquivado = false; registrar('Voltou o trabalho ao painel (desarquivou)', s); toast('Trabalho de volta ao painel.'); render(); }
+  catch(e){ erroGravar(e); }
 }
 async function excluir(id){
   const s = S.servicos.find(x=>x.id===id);
@@ -2191,6 +2202,7 @@ document.addEventListener('click', e=>{
   if ((el = t.closest('[data-filtro]'))){ S.filtroAdm = el.dataset.filtro; render(); return; }
   if ((el = t.closest('[data-acao="novo"]'))){ abrirModal({tipo:'novo'}); return; }
   if ((el = t.closest('[data-novo-cliente]'))){ e.stopPropagation(); abrirModal({tipo:'novo', base:el.dataset.novoCliente}); return; }
+  if ((el = t.closest('[data-desarquivar]'))){ desarquivar(el.dataset.desarquivar); return; }
   if ((el = t.closest('[data-editar]'))){ abrirModal({tipo:'editar', id:el.dataset.editar}); return; }
   if ((el = t.closest('[data-excluir]'))){
     if (S.confirmar==='excluir') excluir(el.dataset.excluir); else { S.confirmar='excluir'; renderModal(); }
