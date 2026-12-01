@@ -1,10 +1,11 @@
 // Service worker do app Grampel
 // Ao publicar uma nova versão, mude o número abaixo (v2, v3...) para os aparelhos atualizarem.
-const VERSAO = 'grampel-v9';
+const VERSAO = 'grampel-v11';
 const ARQUIVOS = [
   './',
   './index.html',
   './config.js',
+  './leitor-os.js',
   './manifest.webmanifest',
   './icons/logo.png',
   './icons/icon-192.png',

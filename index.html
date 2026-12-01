@@ -63,6 +63,32 @@ body.menu-min .menu nav button, body.menu-min .menu .menu-item, body.menu-min .m
 .acoes-topo .btn{flex:none}
 .acoes-topo .chips{flex:none}
 .busca-linha{margin:0 0 18px}
+.vigia{border:1px solid #bfe3cf;background:var(--verde-claro);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:13.5px}
+.vigia.pausado,.vigia.parado{border-color:#f3d9a8;background:var(--ambar-claro)}
+.vg-linha{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vg-txt{flex:1;min-width:220px}
+.vg-sub{color:var(--cinza);margin-left:4px}
+.vg-bts{display:flex;gap:6px}
+.vg-pt{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--cinza);margin-right:8px;vertical-align:1px}
+.vg-pt.on{background:var(--verde);box-shadow:0 0 0 0 rgba(19,128,75,.5);animation:pulsa 1.8s infinite}
+.vg-pt.pausa{background:var(--ambar)}
+@keyframes pulsa{0%{box-shadow:0 0 0 0 rgba(19,128,75,.45)}70%{box-shadow:0 0 0 8px rgba(19,128,75,0)}100%{box-shadow:0 0 0 0 rgba(19,128,75,0)}}
+.vg-reg{list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px solid rgba(0,0,0,.08);max-height:220px;overflow:auto}
+.vg-reg li{padding:4px 0;font-size:13px}
+.vg-reg li span{color:var(--cinza);font-variant-numeric:tabular-nums;margin-right:6px}
+.vg-reg li.erro{color:var(--vermelho)} .vg-reg li.ok{color:var(--verde)}
+.faixa-info{background:var(--azul-claro);color:var(--azul);border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:14px}
+.depara{border:1px solid var(--linha);border-radius:12px;padding:12px;background:#fafcff}
+.dp-linha{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--linha)}
+.dp-linha:last-of-type{border-bottom:0}
+.dp-nome{font-size:14px;font-weight:600}
+.dp-nome small{display:block;font-weight:400;color:var(--cinza);font-size:12px}
+.dp-seta{color:var(--cinza)}
+.dp-linha select{border:1px solid var(--linha);border-radius:8px;padding:7px 8px;background:#fff;min-width:0;width:100%}
+.dp-linha.sem select{border-color:#f0c7c3;background:var(--vermelho-claro);color:var(--vermelho)}
+.dp-lembrar{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:10px;color:var(--tinta)}
+.dp-lembrar input{accent-color:var(--azul)}
+@media (max-width:760px){ .dp-linha{grid-template-columns:1fr} .dp-seta{display:none} }
 .consulta-titulo{background:var(--azul);color:#fff;text-align:center;font-weight:700;font-size:16px;letter-spacing:.02em;border-radius:12px;padding:11px 16px;margin-bottom:12px}
 .consulta-busca{position:relative;margin-bottom:14px}
 .consulta-busca .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--azul);width:20px;height:20px}
@@ -433,9 +459,11 @@ ol.ordem .on{flex:1;font-weight:500}
 </div>
 <main id="app"><div class="aviso"><h2>Carregando…</h2>Conectando ao sistema.</div></main>
 <div id="modal-raiz"></div>
+<input type="file" id="input-pdf" accept="application/pdf,.pdf" multiple hidden>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="leitor-os.js"></script>
 <script>
 /* ===================== Configuração ===================== */
 // Usados só enquanto as listas ainda não foram salvas no sistema
@@ -590,6 +618,7 @@ async function entrar(user){
   S.aba = S.eu.admin ? 'producao' : 'consulta';
   await carregarTudo();
   assinarMudancas();
+  carregarVigiaSalva();
   return true;
 }
 async function carregarTudo(){
@@ -605,7 +634,7 @@ async function recarregar(t){
     } else if (t==='config'){
       const c = await exec(sb.from('config').select('*').eq('id', 1).maybeSingle());
       const antes = msgLiberada();
-      S.config = c ? {maquinas:c.maquinas, acabamentos:c.acabamentos, mensagensAtivas:c.mensagens_ativas !== false} : null;
+      S.config = c ? {maquinas:c.maquinas, acabamentos:c.acabamentos, mensagensAtivas:c.mensagens_ativas !== false, depara:c.depara || {}} : null;
       if (antes !== msgLiberada()) agendar('mensagens');
     } else if (t==='perfis'){
       if (!S.eu.admin){
@@ -657,6 +686,7 @@ function assinarMudancas(){
 document.addEventListener('visibilitychange', ()=>{ if (!document.hidden && S.eu) carregarTudo(); });
 
 function limparSessao(){
+  if (typeof pararVigia === 'function' && V.timer){ clearInterval(V.timer); V.timer = null; V.estado = 'off'; }
   if (canal){ try { sb.removeChannel(canal); } catch(e){} canal = null; }
   S.eu = null; S.modal = null; S.servicos = []; S.usuarios = []; S.historico = []; S.histInscrito = false;
   S.carregado = false; S.buscaConsulta = ''; S.buscaAdm = ''; S.config = null;
@@ -904,13 +934,14 @@ function telaConsulta(){
       <input id="busca-consulta" type="search" autocomplete="off" placeholder="O.S. ou Nome do Cliente" value="${esc(S.buscaConsulta)}" aria-label="Buscar por O.S. ou nome do cliente">
     </div>
     <div class="acoes-topo ${podeCadastrar() && !S.eu.admin ? '' : 'consulta-filtros'}">
-      ${podeCadastrar() && !S.eu.admin ? `<button class="btn btn-pri" data-acao="novo">+ Novo trabalho</button>` : ''}
+      ${podeCadastrar() && !S.eu.admin ? `<button class="btn btn-pri" data-acao="novo">+ Novo trabalho</button><button class="btn btn-sec" data-importar-pdf title="Ler a O.S. em PDF gerada pelo Zênite">📄 Importar O.S. (PDF)</button>${botaoVigia()}` : ''}
       <div class="chips">
         <button data-filtro-cons="andamento" class="${filtro==='andamento'?'ativa':''}">Em produção</button>
         <button data-filtro-cons="finalizados" class="${filtro==='finalizados'?'ativa':''}">Finalizados</button>
         <button data-filtro-cons="todos" class="${filtro==='todos'?'ativa':''}">Todos</button>
       </div>
     </div>
+    ${barraVigia()}
     <div class="kpis">
       <div class="kpi"><div class="v">${k.andamento}</div><div class="r">Em produção</div></div>
       <div class="kpi"><div class="v">${k.esp}</div><div class="r">Na 1ª etapa</div></div>
@@ -978,12 +1009,14 @@ function telaProducao(){
   return `
     <div class="acoes-topo">
       <button class="btn btn-pri" data-acao="novo">+ Novo trabalho</button>
+      <button class="btn btn-sec" data-importar-pdf title="Ler a O.S. em PDF gerada pelo Zênite">📄 Importar O.S. (PDF)</button>${botaoVigia()}
       <div class="chips">
         <button data-filtro="andamento" class="${S.filtroAdm==='andamento'?'ativa':''}">Em produção</button>
         <button data-filtro="finalizados" class="${S.filtroAdm==='finalizados'?'ativa':''}">Finalizados</button>
         <button data-filtro="todos" class="${S.filtroAdm==='todos'?'ativa':''}">Todos</button>
       </div>
     </div>
+    ${barraVigia()}
     <div class="kpis">
       <div class="kpi"><div class="v">${k.andamento}</div><div class="r">Em produção</div></div>
       <div class="kpi"><div class="v">${k.esp}</div><div class="r">Na 1ª etapa</div></div>
@@ -1116,7 +1149,8 @@ function telaCadastros(){
       <ul class="itens-cad">${L.acabamentos.map((a,ix)=>({a,ix})).sort((x,y)=>x.a.n.localeCompare(y.a.n,'pt-BR',{sensitivity:'base'})).map(({a,ix})=>`<li><span>${esc(a.n)}</span>
         <button class="x ${S.confirmar==='acab:'+ix?'conf':''}" data-rem-acab="${ix}">${S.confirmar==='acab:'+ix?'Confirmar':'Remover'}</button></li>`).join('') || '<li><span class="mat-sub">Nenhum processo cadastrado.</span></li>'}</ul>
     </div>
-  </div>`;
+  </div>
+  ${painelCorrespondencias()}`;
 }
 
 /* ---------- Usuários ---------- */
@@ -1243,12 +1277,12 @@ function renderModal(){
     if (scroll) raiz.querySelector('.fundo-modal').scrollTop = scroll;
     return;
   }
-  const chave = m.tipo+':'+(m.id||'')+':'+(m.base||'');
+  const chave = m.tipo+':'+(m.id||'')+':'+(m.base||'')+':'+(m.pre ? m.pre.dados.os + '|' + m.pre.arquivo : '');
   if (raiz.dataset.form === chave) return;     // não remonta formulário em uso
   raiz.dataset.form = chave;
   if (m.tipo==='usuario'){ raiz.innerHTML = modalUsuario(m.id); return; }
 
-  const s = m.tipo==='editar' ? (S.servicos.find(x=>x.id===m.id) || {}) : (m.base ? (()=>{ const b=S.servicos.find(x=>x.id===m.base)||{}; return {cliente:b.cliente, os:b.os, prazo:b.prazo}; })() : {});
+  const s = m.pre ? m.pre.dados : m.tipo==='editar' ? (S.servicos.find(x=>x.id===m.id) || {}) : (m.base ? (()=>{ const b=S.servicos.find(x=>x.id===m.base)||{}; return {cliente:b.cliente, os:b.os, prazo:b.prazo}; })() : {});
   const sel = s.acabamentos || [];
   const L = listas();
   const maqs = [...L.maquinas]; if (s.maquina && !maqs.includes(s.maquina)) maqs.push(s.maquina);
@@ -1257,8 +1291,9 @@ function renderModal(){
   raiz.innerHTML = `
   <div class="fundo-modal" data-fundo>
     <form class="modal" id="form-servico" role="dialog" aria-modal="true" novalidate>
-      <div class="modal-cab"><h2>${m.tipo==='editar'?'Editar trabalho':'Novo trabalho'}</h2><button type="button" class="fechar" data-fechar aria-label="Fechar">×</button></div>
+      <div class="modal-cab"><h2>${m.pre ? `Importar O.S. ${esc(m.pre.dados.os)}` : (m.tipo==='editar'?'Editar trabalho':'Novo trabalho')}</h2><button type="button" class="fechar" data-fechar aria-label="Fechar">×</button></div>
       <div class="modal-corpo">
+        ${m.pre ? `<div class="faixa-info">📄 Dados lidos da O.S. do Zênite (${esc(m.pre.arquivo)}). Confira e clique em <b>Cadastrar</b>.${(S.filaImport||[]).length ? ` Depois desta, ${(S.filaImport||[]).length} O.S. na fila.` : ''}</div>` : ''}
         <div class="form-grid">
           <label class="campo full">Cliente *<input name="cliente" value="${esc(s.cliente||'')}" placeholder="Ex.: Padaria Central" list="lista-clientes" autocomplete="off"></label>
           <label class="campo">Material *<input name="material" value="${esc(s.material||'')}" placeholder="Ex.: Cartão de visita"></label>
@@ -1269,6 +1304,7 @@ function renderModal(){
           <label class="campo">Nº da O.S. *<input name="os" value="${esc(s.os||'')}" placeholder="Ex.: 1520"></label>
           <label class="campo">Prazo de entrega<input name="prazo" type="date" value="${esc(s.prazo||'')}"></label>
           <div class="full">
+            ${m.pre ? painelDepara(m.pre) + '<div style="height:14px"></div>' : ''}
             <div class="rotulo">Etapas do material <span style="font-weight:400">— marque na ordem em que serão feitas</span></div>
             <div class="checks" id="acab-checks">${acabs.map(a=>`<label><input type="checkbox" name="acab" value="${esc(a.k)}" data-nome="${esc(a.n)}" ${sel.includes(a.k)?'checked':''}><span style="flex:1">${esc(a.n)}</span><b class="num" data-num="${esc(a.k)}"></b></label>`).join('') || '<span class="mat-sub">Nenhum acabamento cadastrado.</span>'}</div>
             <div id="acab-ordem-box" style="margin-top:12px"></div>
@@ -1336,6 +1372,8 @@ function abrirModal(m){
   renderModal();
 }
 function fecharModal(){
+  const eraImportacao = S.modal && S.modal.pre;
+  if (eraImportacao) setTimeout(proximaImportacao, 150);
   S.modal=null; S.confirmar=null; S.modalHist=[]; $('#modal-raiz').dataset.form=''; renderModal();
 }
 
@@ -1640,6 +1678,241 @@ function modalCalendario(){
   </div>`;
 }
 
+/* ===================== Importar O.S. do Zênite (PDF) ===================== */
+const soLetras = t => norm(t).replace(/[^a-z0-9]/g, '');
+// Liga o nome de uma etapa do Zênite a um Processo de Produção cadastrado
+function mapearEtapa(nome){
+  const dp = (S.config && S.config.depara) || {};
+  const k = norm(nome);
+  if (k in dp){ const v = typeof dp[k]==='object' ? dp[k].p : dp[k]; return v === '-' ? null : (listas().acabamentos.some(a=>a.k===v) ? v : null); }
+  const procs = listas().acabamentos;
+  const exato = procs.find(a=>norm(a.n)===k); if (exato) return exato.k;
+  const cand = procs.filter(a=>{ const p = norm(a.n); return p.length >= 4 && (k.includes(p) || p.includes(k)); })
+                    .sort((a,b)=>norm(b.n).length - norm(a.n).length);
+  return cand.length ? cand[0].k : null;
+}
+function mapearImpressoras(lista){
+  const nossas = listas().maquinas;
+  return lista.map(z => nossas.find(m => soLetras(m)===soLetras(z)) || z).filter((v,i,a)=>a.indexOf(v)===i).join(' + ');
+}
+function montarImportacao(r, arquivo){
+  const etapas = r.etapas.map(e => ({...e, chave:norm(e.nome), proc:mapearEtapa(e.nome)}));
+  const acabamentos = []; etapas.forEach(e => { if (e.proc && !acabamentos.includes(e.proc)) acabamentos.push(e.proc); });
+  const obs = [r.obs, r.razaoSocial && norm(r.razaoSocial)!==norm(r.cliente) ? `Razão social: ${r.razaoSocial}` : ''].filter(Boolean).join('\n');
+  return {arquivo, etapas, etapasOriginais:[...acabamentos], dados:{cliente:r.cliente, material:r.material, quantidade:r.quantidade, maquina:mapearImpressoras(r.impressoras), os:r.os, prazo:r.prazo, obs, acabamentos}};
+}
+async function importarArquivos(arquivos){
+  const fila = [];
+  for (const f of arquivos){
+    try {
+      const r = await window.LeitorOS.lerOS(await f.arrayBuffer());
+      fila.push(montarImportacao(r, f.name));
+    } catch(e){ toast(`${f.name}: ${e.message || 'não foi possível ler o PDF.'}`); }
+  }
+  S.filaImport = (S.filaImport || []).concat(fila);
+  proximaImportacao();
+}
+function proximaImportacao(){
+  while (S.filaImport && S.filaImport.length){
+    const item = S.filaImport.shift();
+    const repetido = S.servicos.find(s => String(s.os)===String(item.dados.os) && norm(s.material)===norm(item.dados.material));
+    if (repetido){ toast(`A O.S. ${item.dados.os} já está cadastrada.`); continue; }
+    abrirModal({tipo:'novo', pre:item});
+    return;
+  }
+}
+// Painel com as etapas que vieram do Zênite, cada uma ligada a um processo
+function painelDepara(pre){
+  const procs = [...listas().acabamentos].sort((x,y)=>String(x.n).localeCompare(String(y.n),'pt-BR',{sensitivity:'base'}));
+  return `
+    <div class="full depara">
+      <div class="rotulo">Etapas na O.S. do Zênite <span style="font-weight:400">— confira a qual processo cada uma corresponde</span></div>
+      ${pre.etapas.length ? pre.etapas.map((e,ix)=>`
+        <div class="dp-linha ${e.proc?'':'sem'}">
+          <span class="dp-nome">${esc(e.nome)}${e.detalhe?`<small>${esc(e.detalhe)}</small>`:''}</span>
+          <span class="dp-seta" aria-hidden="true">→</span>
+          <select data-depara-idx="${ix}" aria-label="Processo para ${esc(e.nome)}">
+            <option value="-" ${!e.proc?'selected':''}>Não usar</option>
+            ${procs.map(p=>`<option value="${esc(p.k)}" ${e.proc===p.k?'selected':''}>${esc(p.n)}</option>`).join('')}
+          </select>
+        </div>`).join('') : '<p class="dica">Nenhuma etapa encontrada na O.S.</p>'}
+      ${S.eu.admin && pre.etapas.length ? `<label class="dp-lembrar"><input type="checkbox" id="dp-lembrar" checked> Lembrar estas correspondências nas próximas O.S.</label>` : ''}
+      ${pre.etapas.some(e=>!e.proc) ? `<p class="dica" style="margin:6px 0 0">As etapas marcadas como “Não usar” ficam fora da sequência. Se faltar algum processo, cadastre em Processos de Produção.</p>` : ''}
+    </div>`;
+}
+function aplicarDepara(){
+  const pre = S.modal && S.modal.pre; if (!pre) return;
+  document.querySelectorAll('[data-depara-idx]').forEach(sel=>{ pre.etapas[+sel.dataset.deparaIdx].proc = sel.value==='-' ? null : sel.value; sel.closest('.dp-linha').classList.toggle('sem', sel.value==='-'); });
+  const ordem = []; pre.etapas.forEach(e=>{ if (e.proc && !ordem.includes(e.proc)) ordem.push(e.proc); });
+  // mantém marcações feitas à mão que não vieram do Zênite
+  const manuais = S.formOrdem.filter(k=>!pre.etapas.some(e=>e.proc===k) && !pre.etapasOriginais.includes(k));
+  S.formOrdem = ordem.concat(manuais);
+  document.querySelectorAll('#acab-checks input[name=acab]').forEach(cb=>{ cb.checked = S.formOrdem.includes(cb.value); });
+  desenharOrdem();
+}
+async function lembrarDepara(pre){
+  const lembrar = $('#dp-lembrar'); if (!S.eu.admin || !lembrar || !lembrar.checked) return;
+  const atual = {...((S.config && S.config.depara) || {})}; let mudou = false;
+  pre.etapas.forEach(e=>{ const v = e.proc || '-'; const ant = atual[e.chave]; if (!ant || (typeof ant==='object' ? ant.p : ant) !== v){ atual[e.chave] = {p:v, n:e.nome}; mudou = true; } });
+  if (!mudou) return;
+  try { await exec(sb.from('config').upsert({id:1, depara:atual}).select('id')); S.config = {...(S.config||{}), depara:atual}; } catch(e){}
+}
+async function removerDepara(chave){
+  const atual = {...((S.config && S.config.depara) || {})}; delete atual[chave];
+  try { await exec(sb.from('config').upsert({id:1, depara:atual}).select('id')); S.config = {...(S.config||{}), depara:atual}; toast('Correspondência removida.'); }
+  catch(e){ erroGravar(e); }
+  render();
+}
+
+function painelCorrespondencias(){
+  const dp = (S.config && S.config.depara) || {};
+  const nomes = Object.fromEntries(listas().acabamentos.map(a=>[a.k, a.n]));
+  const ks = Object.keys(dp).sort();
+  return `<div class="painel" style="margin-top:18px">
+    <h2>Correspondências com o Zênite</h2>
+    <p class="dica">Como cada etapa da O.S. do Zênite é transformada num processo daqui. São criadas ao importar uma O.S. com “Lembrar” marcado.</p>
+    ${ks.length ? `<ul class="itens-cad">${ks.map(k=>{ const v = typeof dp[k]==='object' ? dp[k] : {p:dp[k], n:k}; return `<li><span><b>${esc(v.n)}</b> → ${v.p==='-' ? '<span class="mat-sub">não usar</span>' : esc(nomes[v.p] || 'processo removido')}</span>
+      <button class="x ${S.confirmar==='dp:'+k?'conf':''}" data-rem-depara="${esc(k)}">${S.confirmar==='dp:'+k?'Confirmar':'Remover'}</button></li>`; }).join('')}</ul>` : '<p class="mat-sub">Nenhuma correspondência salva ainda.</p>'}
+  </div>`;
+}
+
+/* ===================== Vigiar pasta de O.S. (importação automática) ===================== */
+// Funciona no Chrome/Edge do computador: o sistema olha a pasta a cada poucos segundos
+// e cadastra sozinho cada PDF de O.S. novo que aparecer nela.
+const vigiaSuportada = () => typeof window.showDirectoryPicker === 'function' && window.isSecureContext;
+const V = {handle:null, nome:'', estado:'off', desde:0, timer:null, ocupado:false, eventos:[], tentativas:{}, importadas:0, ultima:0};
+// estado: 'off' (sem pasta) · 'ativo' · 'pausado' (precisa de 1 clique para liberar) · 'parado'
+
+function idbAbrir(){ return new Promise((ok, erro)=>{ const r = indexedDB.open('grampel', 1); r.onupgradeneeded = ()=>r.result.createObjectStore('kv'); r.onsuccess = ()=>ok(r.result); r.onerror = ()=>erro(r.error); }); }
+async function idbLer(k){ try { const db = await idbAbrir(); return await new Promise(ok=>{ const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = ()=>ok(q.result); q.onerror = ()=>ok(null); }); } catch(e){ return null; } }
+async function idbGravar(k, v){ try { const db = await idbAbrir(); await new Promise(ok=>{ const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = ok; t.onerror = ok; }); } catch(e){} }
+async function idbApagar(k){ try { const db = await idbAbrir(); await new Promise(ok=>{ const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = ok; t.onerror = ok; }); } catch(e){} }
+const vistosLer = () => { try { return JSON.parse(localStorage.getItem('grampel_vigia_vistos') || '{}'); } catch(e){ return {}; } };
+const vistosGravar = v => { try { localStorage.setItem('grampel_vigia_vistos', JSON.stringify(v)); } catch(e){} };
+
+function vigiaEvento(tipo, texto){
+  V.versao = (V.versao || 0) + 1;
+  V.eventos.unshift({em:Date.now(), tipo, texto});
+  V.eventos = V.eventos.slice(0, 30);
+}
+async function escolherPasta(){
+  if (!vigiaSuportada()){ toast('Use o Chrome ou o Edge no computador para vigiar uma pasta.'); return; }
+  let h;
+  try { h = await window.showDirectoryPicker({id:'grampel-os', mode:'read'}); } catch(e){ return; }   // cancelou
+  V.handle = h; V.nome = h.name; V.desde = Date.now();
+  await idbGravar('pastaOS', {handle:h, desde:V.desde});
+  vistosGravar({});
+  vigiaEvento('info', `Vigiando a pasta “${h.name}”. Os PDFs de O.S. salvos a partir de agora serão cadastrados automaticamente.`);
+  iniciarVigia();
+}
+async function retomarVigia(){
+  if (!V.handle) return escolherPasta();
+  try {
+    const p = await V.handle.requestPermission({mode:'read'});
+    if (p === 'granted'){ vigiaEvento('info', `Vigilância da pasta “${V.nome}” retomada.`); iniciarVigia(); }
+    else toast('Sem permissão para ler a pasta.');
+  } catch(e){ toast('Não foi possível acessar a pasta. Escolha de novo.'); V.estado = 'off'; render(); }
+}
+async function carregarVigiaSalva(){
+  if (!vigiaSuportada() || !podeCadastrar() || V.estado === 'ativo') return;
+  const salvo = await idbLer('pastaOS'); if (!salvo || !salvo.handle) return;
+  V.handle = salvo.handle; V.nome = salvo.handle.name; V.desde = salvo.desde || Date.now();
+  let p = 'prompt'; try { p = await V.handle.queryPermission({mode:'read'}); } catch(e){}
+  if (p === 'granted') iniciarVigia(); else { V.estado = 'pausado'; render(); }
+}
+function iniciarVigia(){
+  clearInterval(V.timer);
+  V.estado = 'ativo';
+  V.timer = setInterval(verificarPasta, 4000);
+  verificarPasta();
+  render();
+}
+function pararVigia(esquecer){
+  clearInterval(V.timer); V.timer = null;
+  if (esquecer){ idbApagar('pastaOS'); V.handle = null; V.nome = ''; V.estado = 'off'; vistosGravar({}); }
+  else if (V.estado === 'ativo') V.estado = 'parado';
+  render();
+}
+async function verificarPasta(){
+  if (V.ocupado || V.estado !== 'ativo' || !V.handle || !S.eu) return;
+  V.ocupado = true;
+  try {
+    const vistos = vistosLer(); let mudou = false;
+    for await (const [nome, h] of V.handle.entries()){
+      if (h.kind !== 'file' || !/\.pdf$/i.test(nome)) continue;
+      const f = await h.getFile();
+      const assinatura = f.lastModified + ':' + f.size;
+      if (vistos[nome] === assinatura) continue;
+      if (f.lastModified < V.desde - 60000){ vistos[nome] = assinatura; mudou = true; continue; }   // já estava na pasta
+      if (Date.now() - f.lastModified < 2500 || f.size === 0) continue;                             // ainda sendo gravado
+      const ok = await importarAutomatico(f, nome);
+      if (ok || (V.tentativas[nome] = (V.tentativas[nome] || 0) + 1) >= 3){ vistos[nome] = assinatura; mudou = true; }
+    }
+    if (mudou) vistosGravar(vistos);
+    V.ultima = Date.now();
+  } catch(e){
+    if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')){ clearInterval(V.timer); V.estado = 'pausado'; vigiaEvento('erro', 'O navegador pediu permissão de novo para ler a pasta.'); }
+    else if (e && e.name === 'NotFoundError'){ clearInterval(V.timer); V.estado = 'off'; vigiaEvento('erro', `A pasta “${V.nome}” não foi encontrada. Escolha de novo.`); idbApagar('pastaOS'); }
+  }
+  V.ocupado = false;
+  atualizarBarraVigia();
+}
+// Cadastra a O.S. sem abrir formulário (usa as correspondências de etapas salvas)
+async function importarAutomatico(arquivo, nome){
+  let item;
+  try { item = montarImportacao(await window.LeitorOS.lerOS(await arquivo.arrayBuffer()), nome); }
+  catch(e){ if ((V.tentativas[nome] || 0) >= 2) vigiaEvento('erro', `${nome}: não parece ser uma O.S. do Zênite — ignorado.`); return false; }
+  const d = item.dados;
+  try {
+    const existentes = await exec(sb.from('servicos').select('id,material').eq('os', d.os));
+    if ((existentes || []).some(x=>norm(x.material)===norm(d.material))){ vigiaEvento('info', `O.S. ${d.os} já estava cadastrada — ignorada.`); return true; }
+    const novo = await exec(sb.from('servicos').insert({...paraServico(d), etapas:{}, criado_por_nome:S.eu.nome, atualizado_por_nome:S.eu.nome}).select('id').single());
+    const dp = (S.config && S.config.depara) || {};
+    const desconhecidas = item.etapas.filter(e=>!e.proc && !(e.chave in dp)).map(e=>e.nome);
+    registrar('Cadastrou o trabalho (importado automaticamente da O.S. do Zênite)', {id:novo.id, ...d});
+    V.importadas++;
+    vigiaEvento('ok', `O.S. ${d.os} · ${d.cliente} · ${d.material} cadastrada.${desconhecidas.length ? ` Etapas sem correspondência: ${desconhecidas.join(', ')}.` : ''}${!d.acabamentos.length ? ' Sem etapas: complete em “Editar”.' : ''}`);
+    toast(`O.S. ${d.os} cadastrada automaticamente.`);
+    agendar('servicos');
+    return true;
+  } catch(e){
+    vigiaEvento('erro', `O.S. ${d.os}: ${/Sem permiss|row-level/i.test(e.message||'') ? 'sem permissão para cadastrar.' : 'erro ao salvar, vou tentar de novo.'}`);
+    return false;
+  }
+}
+// Botão na barra de ferramentas e faixa de situação
+function botaoVigia(){
+  if (!vigiaSuportada() || !podeCadastrar() || ehCelular() || V.estado !== 'off') return '';
+  return `<button class="btn btn-sec" data-vigia="escolher" title="Cadastrar automaticamente os PDFs de O.S. salvos numa pasta deste computador">📁 Vigiar pasta de O.S.</button>`;
+}
+function barraVigia(){
+  if (!vigiaSuportada() || !podeCadastrar() || V.estado === 'off') return '';
+  const hora = V.ultima ? new Date(V.ultima).toLocaleTimeString('pt-BR') : '—';
+  const cab = V.estado === 'ativo'
+    ? `<span class="vg-pt on"></span><b>Vigiando a pasta “${esc(V.nome)}”</b><span class="vg-sub" data-vigia-hora>· ${V.importadas} O.S. importada${V.importadas===1?'':'s'} nesta sessão · última verificação ${hora}</span>`
+    : V.estado === 'pausado'
+      ? `<span class="vg-pt pausa"></span><b>Vigilância da pasta “${esc(V.nome)}” pausada</b><span class="vg-sub">· o navegador pede uma confirmação</span>`
+      : `<span class="vg-pt"></span><b>Vigilância da pasta “${esc(V.nome)}” parada</b>`;
+  const botoes = V.estado === 'ativo'
+    ? `<button class="btn btn-sec btn-peq" data-vigia="registro">${S.vigiaReg ? 'Ocultar registro' : 'Ver registro'}</button><button class="btn btn-sec btn-peq" data-vigia="parar">Parar</button>`
+    : `<button class="btn btn-pri btn-peq" data-vigia="retomar">Retomar</button><button class="btn btn-sec btn-peq" data-vigia="trocar">Trocar pasta</button><button class="btn btn-sec btn-peq" data-vigia="esquecer">Desligar</button>`;
+  const reg = S.vigiaReg ? `<ul class="vg-reg">${V.eventos.map(ev=>`<li class="${ev.tipo}"><span>${new Date(ev.em).toLocaleTimeString('pt-BR')}</span> ${esc(ev.texto)}</li>`).join('') || '<li>Nada por enquanto.</li>'}</ul>` : '';
+  return `<div class="vigia ${V.estado}"><div class="vg-linha"><div class="vg-txt">${cab}</div><div class="vg-bts">${botoes}</div></div>${reg}</div>`;
+}
+function atualizarBarraVigia(){
+  const chave = V.estado + ':' + (V.versao || 0);
+  if (chave !== V.renderizado){ V.renderizado = chave; render(); return; }   // algo mudou: redesenha
+  const el = document.querySelector('[data-vigia-hora]');                   // senão, só atualiza a hora
+  if (el && V.ultima) el.textContent = `· ${V.importadas} O.S. importada${V.importadas===1?'':'s'} nesta sessão · última verificação ${new Date(V.ultima).toLocaleTimeString('pt-BR')}`;
+}
+async function acaoVigia(a){
+  if (a === 'escolher' || a === 'trocar') return escolherPasta();
+  if (a === 'retomar') return retomarVigia();
+  if (a === 'parar') return pararVigia(false);
+  if (a === 'esquecer') return pararVigia(true);
+  if (a === 'registro'){ S.vigiaReg = !S.vigiaReg; render(); }
+}
+
 /* ===================== Escrita ===================== */
 function erroGravar(e){
   const m = (e && e.message) || '';
@@ -1700,7 +1973,8 @@ async function salvarForm(form){
   try {
     if (S.modal.tipo!=='editar'){
       const novo = await exec(sb.from('servicos').insert({...paraServico(dados), etapas:{}, criado_por_nome:S.eu.nome, atualizado_por_nome:S.eu.nome}).select('id').single());
-      registrar('Cadastrou o trabalho', {id:novo.id, ...dados});
+      if (S.modal.pre) await lembrarDepara(S.modal.pre);
+      registrar(S.modal.pre ? 'Cadastrou o trabalho (importado da O.S. do Zênite)' : 'Cadastrou o trabalho', {id:novo.id, ...dados});
       agendar('servicos');
       toast('Trabalho cadastrado.');
       fecharModal();
@@ -1829,6 +2103,8 @@ async function removerUsuario(id){
 /* ===================== Eventos ===================== */
 document.addEventListener('change', e=>{
   const t = e.target;
+  if (t.id==='input-pdf'){ const fs = [...t.files]; t.value=''; if (fs.length) importarArquivos(fs); return; }
+  if (t.dataset && t.dataset.deparaIdx !== undefined){ aplicarDepara(); return; }
   if (t.id==='aviso-todos'){ document.querySelectorAll('#form-aviso input[name=para]:not(:disabled)').forEach(x=>x.checked = t.checked); return; }
   if (t.name==='para' && !t.checked){ const tt = $('#aviso-todos'); if (tt) tt.checked = false; }
   if (t.name==='acab' && t.closest('#form-servico')){
@@ -1877,6 +2153,9 @@ document.addEventListener('click', e=>{
   if ((el = t.closest('[data-apagar-hist]'))){ const c='hist:'+el.dataset.apagarHist; if (S.confirmar===c) apagarRegistro(el.dataset.apagarHist); else { S.confirmar=c; render(); } return; }
   if ((el = t.closest('[data-limpar-hist]'))){ if (S.confirmar==='limpar-hist') limparHistorico(); else { S.confirmar='limpar-hist'; render(); } return; }
   if ((el = t.closest('[data-zerar]'))){ if (S.confirmar==='zerar') zerarFinalizados(); else { S.confirmar='zerar'; render(); } return; }
+  if ((el = t.closest('[data-vigia]'))){ acaoVigia(el.dataset.vigia); return; }
+  if ((el = t.closest('[data-importar-pdf]'))){ if (!window.LeitorOS){ toast('O leitor de O.S. não carregou. Recarregue a página.'); return; } $('#input-pdf').click(); return; }
+  if ((el = t.closest('[data-rem-depara]'))){ const c='dp:'+el.dataset.remDepara; if (S.confirmar===c) removerDepara(el.dataset.remDepara); else { S.confirmar=c; render(); } return; }
   if ((el = t.closest('[data-pasta]'))){ alternarPasta(el.dataset.pasta); return; }
   if ((el = t.closest('[data-consulta-ver]'))){ if (S.eu.admin) abrirModal({tipo:'ver', id:el.dataset.consultaVer}); else abrirModal({tipo:'consulta', id:el.dataset.consultaVer}); return; }
   if ((el = t.closest('[data-filtro-cons]'))){ S.filtroCons = el.dataset.filtroCons; render(); return; }
