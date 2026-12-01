@@ -379,6 +379,7 @@ label.campo input:focus,label.campo textarea:focus,label.campo select:focus,.add
 .checks label{display:flex;align-items:center;gap:8px;border:1px solid var(--linha);border-radius:10px;padding:9px 11px;font-size:14px;cursor:pointer;font-weight:500;color:var(--tinta)}
 .checks label:has(input:checked){border-color:var(--azul);background:var(--azul-claro)}
 .checks input{accent-color:var(--azul);width:16px;height:16px;flex:none}
+.checks label.obrig{cursor:default;border-color:var(--azul);background:var(--azul-claro)}
 .checks .num{background:var(--azul);color:#fff;border-radius:999px;font-size:11.5px;min-width:24px;text-align:center;padding:1px 6px}
 .checks .num:empty{display:none}
 ol.ordem{list-style:none;margin:0;padding:0;border:1px solid var(--linha);border-radius:10px;overflow:hidden}
@@ -1283,7 +1284,9 @@ function renderModal(){
   if (m.tipo==='usuario'){ raiz.innerHTML = modalUsuario(m.id); return; }
 
   const s = m.pre ? m.pre.dados : m.tipo==='editar' ? (S.servicos.find(x=>x.id===m.id) || {}) : (m.base ? (()=>{ const b=S.servicos.find(x=>x.id===m.base)||{}; return {cliente:b.cliente, os:b.os, prazo:b.prazo}; })() : {});
-  const sel = s.acabamentos || [];
+  const finalizadoAntes = m.tipo==='editar' && s.id && info(s).finalizado;
+  const pacoteObrig = !finalizadoAntes ? chavePacote() : null;
+  const sel = pacoteObrig ? garantirPacote(s.acabamentos || []) : (s.acabamentos || []);
   const L = listas();
   const maqs = [...L.maquinas]; if (s.maquina && !maqs.includes(s.maquina)) maqs.push(s.maquina);
   const acabs = [...L.acabamentos, ...sel.filter(k=>!L.acabamentos.some(a=>a.k===k)).map(k=>({k, n:(s.acabNomes||{})[k]||k}))]
@@ -1306,7 +1309,7 @@ function renderModal(){
           <div class="full">
             ${m.pre ? painelDepara(m.pre) + '<div style="height:14px"></div>' : ''}
             <div class="rotulo">Etapas do material <span style="font-weight:400">— marque na ordem em que serão feitas</span></div>
-            <div class="checks" id="acab-checks">${acabs.map(a=>`<label><input type="checkbox" name="acab" value="${esc(a.k)}" data-nome="${esc(a.n)}" ${sel.includes(a.k)?'checked':''}><span style="flex:1">${esc(a.n)}</span><b class="num" data-num="${esc(a.k)}"></b></label>`).join('') || '<span class="mat-sub">Nenhum acabamento cadastrado.</span>'}</div>
+            <div class="checks" id="acab-checks">${acabs.map(a=>`<label class="${a.k===pacoteObrig?'obrig':''}" ${a.k===pacoteObrig?'title="Etapa obrigatória: todo material termina em Pacote"':''}><input type="checkbox" name="acab" value="${esc(a.k)}" data-nome="${esc(a.n)}" ${sel.includes(a.k)?'checked':''} ${a.k===pacoteObrig?'disabled':''}><span style="flex:1">${esc(a.n)}${a.k===pacoteObrig?' <small class="mat-sub">(obrigatório)</small>':''}</span><b class="num" data-num="${esc(a.k)}"></b></label>`).join('') || '<span class="mat-sub">Nenhum acabamento cadastrado.</span>'}</div>
             <div id="acab-ordem-box" style="margin-top:12px"></div>
           </div>
           <label class="campo full">Observações<textarea name="obs" rows="3" placeholder="Informações para os vendedores (opcional)">${esc(s.obs||'')}</textarea></label>
@@ -1705,6 +1708,9 @@ function rankEtapa(k){
   if (/pacote|empacot|embal/.test(n)) return 9;
   return 5;                                     // acabamentos: mantêm a ordem da O.S.
 }
+// "Pacote" é obrigatório e sempre a última etapa de todo material
+const chavePacote = () => { const a = listas().acabamentos.find(x=>/pacote|empacot|embal/.test(norm(x.n))); return a ? a.k : null; };
+const garantirPacote = lista => { const k = chavePacote(); return k ? lista.filter(x=>x!==k).concat(k) : lista; };
 const ordenarEtapas = lista => lista.map((k,i)=>({k,i,r:rankEtapa(k)})).sort((a,b)=>a.r-b.r || a.i-b.i).map(x=>x.k);
 // Ao marcar uma etapa à mão, ela entra na posição certa sem desfazer ajustes feitos com as setas
 function inserirNaOrdem(lista, k){
@@ -1715,7 +1721,7 @@ function inserirNaOrdem(lista, k){
 function montarImportacao(r, arquivo){
   const etapas = r.etapas.map(e => ({...e, chave:norm(e.nome), proc:mapearEtapa(e.nome)}));
   let acabamentos = []; etapas.forEach(e => { if (e.proc && !acabamentos.includes(e.proc)) acabamentos.push(e.proc); });
-  acabamentos = ordenarEtapas(acabamentos);
+  acabamentos = garantirPacote(ordenarEtapas(acabamentos));
   const obs = [r.obs, r.razaoSocial && norm(r.razaoSocial)!==norm(r.cliente) ? `Razão social: ${r.razaoSocial}` : ''].filter(Boolean).join('\n');
   return {arquivo, etapas, etapasOriginais:[...acabamentos], dados:{cliente:r.cliente, material:r.material, quantidade:r.quantidade, maquina:mapearImpressoras(r.impressoras), os:r.os, prazo:r.prazo, obs, acabamentos}};
 }
@@ -1765,7 +1771,7 @@ function aplicarDepara(){
   ordem = ordenarEtapas(ordem);
   // mantém marcações feitas à mão que não vieram do Zênite
   const manuais = S.formOrdem.filter(k=>!pre.etapas.some(e=>e.proc===k) && !pre.etapasOriginais.includes(k));
-  S.formOrdem = ordem.concat(manuais);
+  S.formOrdem = garantirPacote(ordem.concat(manuais));
   document.querySelectorAll('#acab-checks input[name=acab]').forEach(cb=>{ cb.checked = S.formOrdem.includes(cb.value); });
   desenharOrdem();
 }
@@ -1984,8 +1990,13 @@ async function salvarForm(form){
     prazo: String(fd.get('prazo')||''),
     obs: String(fd.get('obs')||'').trim(),
     acabamentos: S.formOrdem.filter(k=>marcados.some(x=>x.value===k)).concat(marcados.map(x=>x.value).filter(k=>!S.formOrdem.includes(k))),
+    pacote: true,
     acabNomes: Object.fromEntries(marcados.map(x=>[x.value, x.dataset.nome])),
   };
+  { const antesEd = S.modal.tipo==='editar' ? S.servicos.find(x=>x.id===S.modal.id) : null;
+    if (!(antesEd && info(antesEd).finalizado)) dados.acabamentos = garantirPacote(dados.acabamentos);
+    const kp = chavePacote(); if (kp && dados.acabamentos.includes(kp) && !dados.acabNomes[kp]){ const a = listas().acabamentos.find(x=>x.k===kp); dados.acabNomes[kp] = a ? a.n : 'Pacote'; }
+    delete dados.pacote; }
   if (!dados.cliente || !dados.material || !dados.os){ $('#form-erro').textContent = 'Preencha cliente, material e nº da O.S.'; return; }
   if (!dados.acabamentos.length){ $('#form-erro').textContent = 'Marque pelo menos uma etapa do material.'; return; }
   const btn = $('#btn-salvar'); btn.disabled = true;
