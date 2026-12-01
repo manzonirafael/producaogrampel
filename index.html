@@ -1695,9 +1695,27 @@ function mapearImpressoras(lista){
   const nossas = listas().maquinas;
   return lista.map(z => nossas.find(m => soLetras(m)===soLetras(z)) || z).filter((v,i,a)=>a.indexOf(v)===i).join(' + ');
 }
+// Ordem padrão da Grampel: Gravação → Corte Inicial → Impressão → acabamentos → Corte Final → Pacote
+function rankEtapa(k){
+  const a = listas().acabamentos.find(x=>x.k===k); const n = norm(a ? a.n : k);
+  if (/gravac/.test(n)) return 0;
+  if (/corte\s*inicial/.test(n)) return 1;
+  if (/impress/.test(n)) return 2;
+  if (/corte\s*final/.test(n)) return 8;
+  if (/pacote|empacot|embal/.test(n)) return 9;
+  return 5;                                     // acabamentos: mantêm a ordem da O.S.
+}
+const ordenarEtapas = lista => lista.map((k,i)=>({k,i,r:rankEtapa(k)})).sort((a,b)=>a.r-b.r || a.i-b.i).map(x=>x.k);
+// Ao marcar uma etapa à mão, ela entra na posição certa sem desfazer ajustes feitos com as setas
+function inserirNaOrdem(lista, k){
+  const r = rankEtapa(k); const nova = lista.filter(x=>x!==k);
+  const pos = nova.findIndex(x=>rankEtapa(x) > r);
+  nova.splice(pos < 0 ? nova.length : pos, 0, k); return nova;
+}
 function montarImportacao(r, arquivo){
   const etapas = r.etapas.map(e => ({...e, chave:norm(e.nome), proc:mapearEtapa(e.nome)}));
-  const acabamentos = []; etapas.forEach(e => { if (e.proc && !acabamentos.includes(e.proc)) acabamentos.push(e.proc); });
+  let acabamentos = []; etapas.forEach(e => { if (e.proc && !acabamentos.includes(e.proc)) acabamentos.push(e.proc); });
+  acabamentos = ordenarEtapas(acabamentos);
   const obs = [r.obs, r.razaoSocial && norm(r.razaoSocial)!==norm(r.cliente) ? `Razão social: ${r.razaoSocial}` : ''].filter(Boolean).join('\n');
   return {arquivo, etapas, etapasOriginais:[...acabamentos], dados:{cliente:r.cliente, material:r.material, quantidade:r.quantidade, maquina:mapearImpressoras(r.impressoras), os:r.os, prazo:r.prazo, obs, acabamentos}};
 }
@@ -1743,7 +1761,8 @@ function painelDepara(pre){
 function aplicarDepara(){
   const pre = S.modal && S.modal.pre; if (!pre) return;
   document.querySelectorAll('[data-depara-idx]').forEach(sel=>{ pre.etapas[+sel.dataset.deparaIdx].proc = sel.value==='-' ? null : sel.value; sel.closest('.dp-linha').classList.toggle('sem', sel.value==='-'); });
-  const ordem = []; pre.etapas.forEach(e=>{ if (e.proc && !ordem.includes(e.proc)) ordem.push(e.proc); });
+  let ordem = []; pre.etapas.forEach(e=>{ if (e.proc && !ordem.includes(e.proc)) ordem.push(e.proc); });
+  ordem = ordenarEtapas(ordem);
   // mantém marcações feitas à mão que não vieram do Zênite
   const manuais = S.formOrdem.filter(k=>!pre.etapas.some(e=>e.proc===k) && !pre.etapasOriginais.includes(k));
   S.formOrdem = ordem.concat(manuais);
@@ -2108,8 +2127,7 @@ document.addEventListener('change', e=>{
   if (t.id==='aviso-todos'){ document.querySelectorAll('#form-aviso input[name=para]:not(:disabled)').forEach(x=>x.checked = t.checked); return; }
   if (t.name==='para' && !t.checked){ const tt = $('#aviso-todos'); if (tt) tt.checked = false; }
   if (t.name==='acab' && t.closest('#form-servico')){
-    S.formOrdem = S.formOrdem.filter(k=>k!==t.value);
-    if (t.checked) S.formOrdem.push(t.value);
+    S.formOrdem = t.checked ? inserirNaOrdem(S.formOrdem, t.value) : S.formOrdem.filter(k=>k!==t.value);
     desenharOrdem();
   }
 });
