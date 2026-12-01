@@ -73,6 +73,9 @@ body.menu-min .menu nav button, body.menu-min .menu .menu-item, body.menu-min .m
 .vg-pt.on{background:var(--verde);box-shadow:0 0 0 0 rgba(19,128,75,.5);animation:pulsa 1.8s infinite}
 .vg-pt.pausa{background:var(--ambar)}
 @keyframes pulsa{0%{box-shadow:0 0 0 0 rgba(19,128,75,.45)}70%{box-shadow:0 0 0 8px rgba(19,128,75,0)}100%{box-shadow:0 0 0 0 rgba(19,128,75,0)}}
+.vg-pill{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:2px;border-radius:999px;border:1px solid #bfe3cf;background:var(--verde-claro);color:var(--verde);font-weight:600;font-size:13px;padding:7px 13px}
+.vg-pill:hover{filter:brightness(.97)}
+.vg-pill.pausa{border-color:#f3d9a8;background:var(--ambar-claro);color:var(--ambar)}
 .vg-reg{list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px solid rgba(0,0,0,.08);max-height:220px;overflow:auto}
 .vg-reg li{padding:4px 0;font-size:13px}
 .vg-reg li span{color:var(--cinza);font-variant-numeric:tabular-nums;margin-right:6px}
@@ -935,12 +938,13 @@ function telaConsulta(){
       <input id="busca-consulta" type="search" autocomplete="off" placeholder="O.S. ou Nome do Cliente" value="${esc(S.buscaConsulta)}" aria-label="Buscar por O.S. ou nome do cliente">
     </div>
     <div class="acoes-topo ${podeCadastrar() && !S.eu.admin ? '' : 'consulta-filtros'}">
-      ${podeCadastrar() && !S.eu.admin ? `<button class="btn btn-pri" data-acao="novo">+ Novo trabalho</button><button class="btn btn-sec" data-importar-pdf title="Ler a O.S. em PDF gerada pelo Zênite">📄 Importar O.S. (PDF)</button>${botaoVigia()}` : ''}
+      ${podeCadastrar() && !S.eu.admin ? `<button class="btn btn-pri" data-acao="novo">+ Novo trabalho</button><button class="btn btn-sec" data-importar-pdf title="Ler a O.S. em PDF gerada pelo Zênite">📄 Importar O.S. (PDF)</button>` : ''}
       <div class="chips">
         <button data-filtro-cons="andamento" class="${filtro==='andamento'?'ativa':''}">Em produção</button>
         <button data-filtro-cons="finalizados" class="${filtro==='finalizados'?'ativa':''}">Finalizados</button>
         <button data-filtro-cons="todos" class="${filtro==='todos'?'ativa':''}">Todos</button>
       </div>
+      ${botaoVigia()}
     </div>
     ${barraVigia()}
     <div class="kpis">
@@ -1013,13 +1017,14 @@ function telaProducao(){
   return `
     <div class="acoes-topo">
       <button class="btn btn-pri" data-acao="novo">+ Novo trabalho</button>
-      <button class="btn btn-sec" data-importar-pdf title="Ler a O.S. em PDF gerada pelo Zênite">📄 Importar O.S. (PDF)</button>${botaoVigia()}
+      <button class="btn btn-sec" data-importar-pdf title="Ler a O.S. em PDF gerada pelo Zênite">📄 Importar O.S. (PDF)</button>
       <div class="chips">
         <button data-filtro="andamento" class="${S.filtroAdm==='andamento'?'ativa':''}">Em produção</button>
         <button data-filtro="finalizados" class="${S.filtroAdm==='finalizados'?'ativa':''}">Finalizados</button>
         <button data-filtro="todos" class="${S.filtroAdm==='todos'?'ativa':''}">Todos</button>
         ${arquivados.length || S.filtroAdm==='arquivados' ? `<button data-filtro="arquivados" class="${S.filtroAdm==='arquivados'?'ativa':''}" title="Finalizados que saíram do painel pelo “Zerar”">Arquivados (${arquivados.length})</button>` : ''}
       </div>
+      ${botaoVigia()}
     </div>
     ${barraVigia()}
     <div class="kpis">
@@ -1828,18 +1833,18 @@ function vigiaEvento(tipo, texto){
 async function escolherPasta(){
   if (!vigiaSuportada()){ toast('Use o Chrome ou o Edge no computador para vigiar uma pasta.'); return; }
   let h;
-  try { h = await window.showDirectoryPicker({id:'grampel-os', mode:'read'}); } catch(e){ return; }   // cancelou
+  try { h = await window.showDirectoryPicker({id:'grampel-os', mode:'readwrite'}); } catch(e){ return; }   // cancelou
   V.handle = h; V.nome = h.name; V.desde = Date.now();
   await idbGravar('pastaOS', {handle:h, desde:V.desde});
   vistosGravar({});
-  vigiaEvento('info', `Vigiando a pasta “${h.name}”. Os PDFs de O.S. salvos a partir de agora serão cadastrados automaticamente.`);
+  vigiaEvento('info', `Conectado à pasta “${h.name}”. Cada PDF de O.S. salvo nela é cadastrado e depois apagado da pasta.`);
   iniciarVigia();
 }
 async function retomarVigia(){
   if (!V.handle) return escolherPasta();
   try {
-    const p = await V.handle.requestPermission({mode:'read'});
-    if (p === 'granted'){ vigiaEvento('info', `Vigilância da pasta “${V.nome}” retomada.`); iniciarVigia(); }
+    const p = await V.handle.requestPermission({mode:'readwrite'});
+    if (p === 'granted'){ vigiaEvento('info', `Reconectado à pasta “${V.nome}”.`); iniciarVigia(); }
     else toast('Sem permissão para ler a pasta.');
   } catch(e){ toast('Não foi possível acessar a pasta. Escolha de novo.'); V.estado = 'off'; render(); }
 }
@@ -1847,7 +1852,7 @@ async function carregarVigiaSalva(){
   if (!vigiaSuportada() || !podeCadastrar() || V.estado === 'ativo') return;
   const salvo = await idbLer('pastaOS'); if (!salvo || !salvo.handle) return;
   V.handle = salvo.handle; V.nome = salvo.handle.name; V.desde = salvo.desde || Date.now();
-  let p = 'prompt'; try { p = await V.handle.queryPermission({mode:'read'}); } catch(e){}
+  let p = 'prompt'; try { p = await V.handle.queryPermission({mode:'readwrite'}); } catch(e){}
   if (p === 'granted') iniciarVigia(); else { V.estado = 'pausado'; render(); }
 }
 function iniciarVigia(){
@@ -1876,6 +1881,7 @@ async function verificarPasta(){
       if (f.lastModified < V.desde - 60000){ vistos[nome] = assinatura; mudou = true; continue; }   // já estava na pasta
       if (Date.now() - f.lastModified < 2500 || f.size === 0) continue;                             // ainda sendo gravado
       const ok = await importarAutomatico(f, nome);
+      if (ok){ try { await V.handle.removeEntry(nome); delete vistos[nome]; mudou = true; continue; } catch(e){} }   // O.S. cadastrada: apaga o PDF da pasta
       if (ok || (V.tentativas[nome] = (V.tentativas[nome] || 0) + 1) >= 3){ vistos[nome] = assinatura; mudou = true; }
     }
     if (mudou) vistosGravar(vistos);
@@ -1913,22 +1919,26 @@ async function importarAutomatico(arquivo, nome){
 }
 // Botão na barra de ferramentas e faixa de situação
 function botaoVigia(){
-  if (!vigiaSuportada() || !podeCadastrar() || ehCelular() || V.estado !== 'off') return '';
-  return `<button class="btn btn-sec" data-vigia="escolher" title="Cadastrar automaticamente os PDFs de O.S. salvos numa pasta deste computador">📁 Vigiar pasta de O.S.</button>`;
+  if (!vigiaSuportada() || !podeCadastrar() || ehCelular()) return '';
+  if (V.estado === 'off') return `<button class="btn btn-sec" data-vigia="escolher" title="Conectar a pasta onde o PDFCreator salva as O.S.">📁 Conectar pasta de O.S.</button>`;
+  if (V.estado === 'ativo') return `<button class="vg-pill on" data-vigia="registro" title="Pasta “${esc(V.nome)}” conectada. Clique para ver detalhes."><span class="vg-pt on"></span>Conectada ao sistema</button>`;
+  return `<button class="vg-pill pausa" data-vigia="retomar" title="Clique para reconectar a pasta “${esc(V.nome)}”"><span class="vg-pt pausa"></span>Desconectada · clique para reconectar</button>`;
 }
+// Detalhes (abrem ao clicar na luz)
 function barraVigia(){
-  if (!vigiaSuportada() || !podeCadastrar() || V.estado === 'off') return '';
+  if (!S.vigiaReg || !vigiaSuportada() || !podeCadastrar() || V.estado === 'off') return '';
   const hora = V.ultima ? new Date(V.ultima).toLocaleTimeString('pt-BR') : '—';
-  const cab = V.estado === 'ativo'
-    ? `<span class="vg-pt on"></span><b>Vigiando a pasta “${esc(V.nome)}”</b><span class="vg-sub" data-vigia-hora>· ${V.importadas} O.S. importada${V.importadas===1?'':'s'} nesta sessão · última verificação ${hora}</span>`
-    : V.estado === 'pausado'
-      ? `<span class="vg-pt pausa"></span><b>Vigilância da pasta “${esc(V.nome)}” pausada</b><span class="vg-sub">· o navegador pede uma confirmação</span>`
-      : `<span class="vg-pt"></span><b>Vigilância da pasta “${esc(V.nome)}” parada</b>`;
   const botoes = V.estado === 'ativo'
-    ? `<button class="btn btn-sec btn-peq" data-vigia="registro">${S.vigiaReg ? 'Ocultar registro' : 'Ver registro'}</button><button class="btn btn-sec btn-peq" data-vigia="parar">Parar</button>`
-    : `<button class="btn btn-pri btn-peq" data-vigia="retomar">Retomar</button><button class="btn btn-sec btn-peq" data-vigia="trocar">Trocar pasta</button><button class="btn btn-sec btn-peq" data-vigia="esquecer">Desligar</button>`;
-  const reg = S.vigiaReg ? `<ul class="vg-reg">${V.eventos.map(ev=>`<li class="${ev.tipo}"><span>${new Date(ev.em).toLocaleTimeString('pt-BR')}</span> ${esc(ev.texto)}</li>`).join('') || '<li>Nada por enquanto.</li>'}</ul>` : '';
-  return `<div class="vigia ${V.estado}"><div class="vg-linha"><div class="vg-txt">${cab}</div><div class="vg-bts">${botoes}</div></div>${reg}</div>`;
+    ? `<button class="btn btn-sec btn-peq" data-vigia="parar">Desconectar</button>`
+    : `<button class="btn btn-pri btn-peq" data-vigia="retomar">Reconectar</button>`;
+  return `<div class="vigia ${V.estado}">
+    <div class="vg-linha">
+      <div class="vg-txt"><b>Pasta “${esc(V.nome)}”</b><span class="vg-sub" data-vigia-hora>· ${V.importadas} O.S. importada${V.importadas===1?'':'s'} nesta sessão · última verificação ${hora}</span>
+        <div class="vg-sub" style="margin:2px 0 0">Cada PDF de O.S. salvo na pasta é cadastrado e depois apagado dela.</div></div>
+      <div class="vg-bts">${botoes}<button class="btn btn-sec btn-peq" data-vigia="trocar">Trocar pasta</button><button class="btn btn-sec btn-peq" data-vigia="esquecer">Desligar</button><button class="btn btn-sec btn-peq" data-vigia="registro">Fechar</button></div>
+    </div>
+    <ul class="vg-reg">${V.eventos.map(ev=>`<li class="${ev.tipo}"><span>${new Date(ev.em).toLocaleTimeString('pt-BR')}</span> ${esc(ev.texto)}</li>`).join('') || '<li>Nada por enquanto.</li>'}</ul>
+  </div>`;
 }
 function atualizarBarraVigia(){
   const chave = V.estado + ':' + (V.versao || 0);
