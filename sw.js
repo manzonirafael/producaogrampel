@@ -1,6 +1,6 @@
 // Service worker do app Grampel
 // Ao publicar uma nova versão, mude o número abaixo (v2, v3...) para os aparelhos atualizarem.
-const VERSAO = 'grampel-v15';
+const VERSAO = 'grampel-v16';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -20,7 +20,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(chaves => Promise.all(chaves.filter(k => k !== VERSAO).map(k => caches.delete(k))))
+      .then(chaves => Promise.all(chaves.filter(k => k.startsWith('grampel-') && k !== VERSAO).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -32,6 +32,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.includes('/etiquetas/')) return; // o app de etiquetas tem o próprio service worker
   e.respondWith(
     fetch(req)
       .then(resp => {
