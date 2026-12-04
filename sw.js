@@ -32,7 +32,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.includes('/etiquetas/')) return; // o app de etiquetas tem o próprio service worker
+  if (url.pathname.includes('/etiquetas/') || url.pathname.includes('/corte/')) return; // as ferramentas têm o próprio service worker
   e.respondWith(
     fetch(req)
       .then(resp => {

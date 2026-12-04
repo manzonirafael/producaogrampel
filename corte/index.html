@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aproveitamento de Corte</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aproveitamento">
+<meta name="theme-color" content="#033584">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ferramenta de chão de fábrica, direta e precisa
+   IDEA: a folha de plano de corte que fica ao lado da guilhotina
+   PICTURE: o próprio plano de corte cotado, grande
+   COLOUR and TYPE: azul Grampel #033584 e branco, sobra em coral; Inter Tight + Inter
+   LAYOUT: faixa azul com logo e campos, resultado grande, duas opções empilhadas */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#0b1220);--card:light-dark(#ffffff,#121b2e);--ink:light-dark(#0e1726,#e8edf6);--mut:light-dark(#5a6475,#9aa6bb);--line:light-dark(#dfe4ec,#24304a);--blue:#033584;--sobra:#f2958f;--acc:light-dark(#033584,#8fb3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff;padding:18px max(4vw,16px) 22px}
+.top{display:flex;align-items:center;gap:12px;max-width:760px;margin:0 auto 16px}
+.top img{width:44px;height:44px;border-radius:10px;background:#fff}
+.top h1{font:700 clamp(22px,5vw,30px)/1.05 "Inter Tight",Inter,sans-serif;margin:0}
+.top p{margin:2px 0 0;font-size:13px;color:#c9d6f2}
+.campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:760px;margin:0 auto}
+.campo label{display:block;font-size:13px;color:#d7e2fa;margin-bottom:6px}
+.par{display:flex;align-items:center;gap:6px;background:#fff;border-radius:12px;padding:4px 8px}
+.par span{color:#033584;font-weight:600}
+.par input{width:100%;border:0;background:transparent;font:600 20px/1 Inter,sans-serif;color:#0e1726;padding:10px 4px;text-align:center;height:44px}
+.par input:focus{outline:2px solid #8fb3ff;border-radius:8px}
+main{max-width:760px;margin:0 auto;padding:16px max(4vw,16px) 40px}
+.res{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.big{font:700 clamp(34px,9vw,52px)/1 "Inter Tight",Inter,sans-serif;color:var(--acc)}
+.lbl{font-size:13px;color:var(--mut)}
+.pct{font:600 24px/1 "Inter Tight",Inter,sans-serif;text-align:right}
+.nota{font-size:14px;color:var(--mut);margin:4px 0 14px}
+.err{color:#d23c3c;font-size:14px;min-height:0;margin:0}
+.op{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.oph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.oph b{font-weight:600}
+.chip{font-size:12px;padding:3px 10px;border-radius:999px;font-weight:500}
+.reg{background:light-dark(#e3f3e6,#16351f);color:light-dark(#1d6b32,#8fd6a2)}
+.irr{background:light-dark(#fdf0d8,#3a2a0c);color:light-dark(#8a5a06,#f1c46b)}
+.op svg{display:block;width:100%;height:auto}
+.leg{display:flex;gap:18px;justify-content:center;font-size:13px;color:var(--mut)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.dim{stroke:var(--mut);stroke-width:1}
+.tp{fill:var(--ink);font:600 12px Inter,sans-serif}.ts{fill:var(--mut);font:500 11px Inter,sans-serif}
+@media(min-width:720px){.ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.op{margin:0}}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><img src="icons/icon-192.png" alt=""><div><h1>Aproveitamento de corte</h1><p>Grampel Soluções Gráficas</p></div></div>
+<div class="campos">
+<div class="campo"><label for="pw">Formato do papel (cm)</label><div class="par"><input id="pw" inputmode="decimal" value="66" aria-label="Largura do papel"><span>×</span><input id="ph" inputmode="decimal" value="96" aria-label="Altura do papel"></div></div>
+<div class="campo"><label for="cw">Formato do corte (cm)</label><div class="par"><input id="cw" inputmode="decimal" value="22" aria-label="Largura do corte"><span>×</span><input id="ch" inputmode="decimal" value="37" aria-label="Altura do corte"></div></div>
+</div>
+</header>
+<main>
+<p class="err" id="err"></p>
+<div id="res"></div>
+<div class="ops" id="out"></div>
+<div class="leg" style="margin-top:14px"><span><i style="background:#033584"></i>Pedaço</span><span><i style="background:#f2958f"></i>Sobra</span></div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const num=v=>parseFloat(String(v).replace(',','.'));
+function grid(x,y,w,h,pw,ph){const r=[];const nx=Math.floor(w/pw),ny=Math.floor(h/ph);for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)r.push([x+i*pw,y+j*ph,pw,ph]);return r;}
+function dp(W,H,a,b,mode){const memo=new Map(),set=new Set(),M=Math.max(W,H);
+ for(let i=0;i*a<=M;i++)for(let j=0;i*a+j*b<=M;j++)set.add(i*a+j*b);
+ const pos=[...set].filter(v=>v>0).sort((x,y)=>x-y);
+ function f(w,h){const k=w+'x'+h;if(memo.has(k))return memo.get(k);
+  const g1=Math.floor(w/a)*Math.floor(h/b),g2=Math.floor(w/b)*Math.floor(h/a);
+  let best=g1>=g2?{n:g1,t:'g',o:0}:{n:g2,t:'g',o:1};
+  const tv=()=>{for(const x of pos){if(x>=w)break;const n=f(x,h).n+f(w-x,h).n;if(n>best.n)best={n,t:'v',c:x};}};
+  const th=()=>{for(const y of pos){if(y>=h)break;const n=f(w,y).n+f(w,h-y).n;if(n>best.n)best={n,t:'h',c:y};}};
+  if(mode){th();tv();}else{tv();th();}
+  memo.set(k,best);return best;}
+ const rects=[];let blocks=0;
+ function build(x,y,w,h){const r=f(w,h);if(!r.n)return;
+  if(r.t==='g'){blocks++;const pw=r.o?b:a,ph=r.o?a:b;rects.push(...grid(x,y,w,h,pw,ph));}
+  else if(r.t==='v'){build(x,y,r.c,h);build(x+r.c,y,w-r.c,h);}
+  else{build(x,y,w,r.c);build(x,y+r.c,w,h-r.c);}}
+ build(0,0,W,H);return {rects,blocks};}
+function opcoes(W,H,a,b){
+ const c=[];
+ for(const [pw,ph] of [[a,b],[b,a]]){
+  const g=grid(0,0,W,H,pw,ph);if(g.length)c.push({rects:g,blocks:1});
+  const ny=Math.floor(H/ph),nx=Math.floor(W/pw);
+  for(let k=1;k<=ny;k++){const m=grid(0,0,W,k*ph,pw,ph);for(const s of [grid(0,k*ph,W,H-k*ph,pw,ph),grid(0,k*ph,W,H-k*ph,ph,pw)])if(s.length)c.push({rects:m.concat(s),blocks:2});}
+  for(let k=1;k<=nx;k++){const m=grid(0,0,k*pw,H,pw,ph);for(const s of [grid(k*pw,0,W-k*pw,H,pw,ph),grid(k*pw,0,W-k*pw,H,ph,pw)])if(s.length)c.push({rects:m.concat(s),blocks:2});}
+ }
+ for(const m of [0,1]){const d=dp(W,H,a,b,m);if(d.rects.length)c.push(d);}
+ c.sort((p,q)=>q.rects.length-p.rects.length||p.blocks-q.blocks);
+ const sig=o=>{const v=[];for(const fx of [0,1])for(const fy of [0,1])v.push(o.rects.map(([x,y,w,h])=>[fx?W-x-w:x,fy?H-y-h:y,w,h].join(',')).sort().join('|'));return v.sort()[0];};
+ const out=[],seen=new Set();if(!c.length)return out;const max=c[0].rects.length;
+ for(const o of c){if(o.rects.length<max)break;const s=sig(o);if(seen.has(s))continue;seen.add(s);out.push(o);if(out.length===2)break;}
+ return out;}
+const fm=v=>(Math.round(v)/10).toLocaleString('pt-BR');
+function hDim(x1,x2,y,label,cls,up){let s='<line class="dim" x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'"/><line class="dim" x1="'+x1+'" y1="'+(y-4)+'" x2="'+x1+'" y2="'+(y+4)+'"/><line class="dim" x1="'+x2+'" y1="'+(y-4)+'" x2="'+x2+'" y2="'+(y+4)+'"/>';
+ if(x2-x1>20)s+='<text class="'+cls+'" x="'+((x1+x2)/2)+'" y="'+(up?y-5:y+14)+'" text-anchor="middle">'+label+'</text>';return s;}
+function vDim(y1,y2,x,label,cls,left){let s='<line class="dim" x1="'+x+'" y1="'+y1+'" x2="'+x+'" y2="'+y2+'"/><line class="dim" x1="'+(x-4)+'" y1="'+y1+'" x2="'+(x+4)+'" y2="'+y1+'"/><line class="dim" x1="'+(x-4)+'" y1="'+y2+'" x2="'+(x+4)+'" y2="'+y2+'"/>';
+ if(y2-y1>20){const cy=(y1+y2)/2,tx=left?x-6:x+14;s+='<text class="'+cls+'" x="'+tx+'" y="'+cy+'" text-anchor="middle" transform="rotate(-90 '+tx+' '+cy+')">'+label+'</text>';}return s;}
+function segs(cuts,total){const c=[...new Set(cuts)].filter(v=>v>0&&v<total).sort((a,b)=>a-b);const out=[];let p=0;for(const v of [...c,total]){out.push([p,v]);p=v;}return out;}
+function desenho(W,H,rects){
+ const VW=380,L=60,T=44,Rm=30,Bm=30,sc=Math.min((VW-L-Rm)/W,(540-T-Bm)/H),ox=L+((VW-L-Rm)-W*sc)/2;
+ const X=v=>ox+v*sc,Y=v=>T+v*sc;
+ let s='<rect x="'+X(0)+'" y="'+Y(0)+'" width="'+(W*sc)+'" height="'+(H*sc)+'" fill="#f2958f"/>';
+ for(const [x,y,w,h] of rects){s+='<rect x="'+X(x)+'" y="'+Y(y)+'" width="'+(w*sc)+'" height="'+(h*sc)+'" fill="#033584" stroke="#ffffff" stroke-width="1.5"/>';
+  if(w*sc>40&&h*sc>20)s+='<text x="'+(X(x)+w*sc/2)+'" y="'+(Y(y)+h*sc/2)+'" text-anchor="middle" dominant-baseline="central" fill="#ffffff" style="font:500 12px Inter,sans-serif">'+fm(w)+'×'+fm(h)+'</text>';}
+ s+=hDim(X(0),X(W),14,'Papel '+fm(W)+' cm','tp',true);
+ s+=vDim(Y(0),Y(H),ox-46,'Papel '+fm(H)+' cm','tp',true);
+ const ed=(f,a,b)=>{const c=[];rects.filter(f).forEach(q=>c.push(q[a],q[a]+q[b]));return c;};
+ for(const [a,b] of segs(ed(q=>q[1]===0,0,2),W))s+=hDim(X(a),X(b),T-10,fm(b-a),'ts',true);
+ for(const [a,b] of segs(ed(q=>q[0]===0,1,3),H))s+=vDim(Y(a),Y(b),ox-14,fm(b-a),'ts',true);
+ for(const [a,b] of segs(ed(q=>q[1]+q[3]===H,0,2),W))s+=hDim(X(a),X(b),Y(H)+9,fm(b-a),'ts',false);
+ for(const [a,b] of segs(ed(q=>q[0]+q[2]===W,1,3),H))s+=vDim(Y(a),Y(b),X(W)+9,fm(b-a),'ts',false);
+ return '<svg viewBox="0 0 '+VW+' '+(T+H*sc+Bm)+'" role="img" aria-label="Plano de corte">'+s+'</svg>';}
+function calc(){
+ const pw=num($('pw').value),ph=num($('ph').value),cw=num($('cw').value),ch=num($('ch').value);
+ try{localStorage.setItem('grampel-corte',JSON.stringify([$('pw').value,$('ph').value,$('cw').value,$('ch').value]));}catch(e){}
+ if(!(pw>0&&ph>0&&cw>0&&ch>0)){$('err').textContent='Preencha as quatro medidas com números maiores que zero.';$('res').innerHTML='';$('out').innerHTML='';return;}
+ $('err').textContent='';
+ const W=Math.round(pw*10),H=Math.round(ph*10),A=Math.round(cw*10),B=Math.round(ch*10);
+ const ops=opcoes(W,H,A,B);
+ if(!ops.length){$('res').innerHTML='<p class="nota">Esse corte não cabe nesse papel.</p>';$('out').innerHTML='';return;}
+ const n=ops[0].rects.length,u=n*A*B/(W*H)*100;
+ $('res').innerHTML='<div class="res"><div><div class="lbl">Resultado</div><div class="big">Formato '+n+'</div></div><div><div class="lbl" style="text-align:right">Aproveitamento</div><div class="pct">'+u.toFixed(1).replace('.',',')+'%</div></div></div><p class="nota">'+(ops.length<2?'Para esse corte só existe uma forma de chegar ao formato '+n+'.':'Duas formas de cortar, mesmo resultado.')+'</p>';
+ $('out').innerHTML=ops.map((o,i)=>'<div class="op"><div class="oph"><b>Opção '+(i+1)+' · formato '+n+'</b>'+(o.blocks>1?'<span class="chip irr">Irregular</span>':'<span class="chip reg">Regular</span>')+'</div>'+desenho(W,H,o.rects)+'</div>').join('');}
+try{const s=JSON.parse(localStorage.getItem('grampel-corte')||'null');if(s&&s.length===4)['pw','ph','cw','ch'].forEach((k,i)=>$(k).value=s[i]);}catch(e){}
+['pw','ph','cw','ch'].forEach(i=>$(i).addEventListener('input',calc));
+calc();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>

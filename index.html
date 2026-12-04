@@ -145,6 +145,15 @@ body.logado{padding-left:var(--menu-w);transition:padding-left .2s ease}
 }
 
 main{max-width:1240px;margin:0 auto;padding:24px 20px 60px}
+#ferramentas{max-width:1240px;margin:0 auto;padding:0 20px 30px}
+body.em-ferr main{padding-bottom:0}
+.ferr-abas{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.ferr-abas button{border:1px solid var(--linha);background:#fff;color:var(--azul);border-radius:999px;padding:9px 16px;font-weight:600;font-size:14px;cursor:pointer}
+.ferr-abas button.ativa{background:var(--azul);color:#fff;border-color:var(--azul)}
+.ferr-sozinho{margin-left:auto;font-size:13.5px;font-weight:600;color:var(--azul)}
+#ferramentas iframe{display:block;width:100%;height:calc(100vh - 170px);min-height:560px;border:1px solid var(--linha);border-radius:14px;background:#fff}
+#ferramentas iframe.hidden{display:none}
+@media (max-width:900px){#ferramentas{padding:0 12px 20px}#ferramentas iframe{height:calc(100vh - 150px)}}
 
 /* Login */
 .tela-login{min-height:100vh;display:grid;place-items:center;background:var(--azul);padding:24px}
@@ -445,6 +454,7 @@ ol.ordem .on{flex:1;font-weight:500}
       <button data-aba="historico" title="Histórico"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span class="rotulo-menu">Histórico</span></button>
       <button data-aba="cadastros" title="Processos de Produção"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span class="rotulo-menu">Processos de Produção</span></button>
       <button data-aba="usuarios" title="Usuários"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span class="rotulo-menu">Usuários</span></button>
+      <button data-aba="ferramentas" title="Ferramentas"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8-1.3-1.3a4 4 0 0 1-5-5L13 2z" fill="none"/><path d="M3 21l6-6"/><path d="M5 9l4 4"/></svg><span class="rotulo-menu">Ferramentas</span></button>
     </nav>
     <div class="menu-rodape">
       <div class="menu-user" title="Usuário conectado"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span class="rotulo-menu" id="quem-nome"></span></div>
@@ -462,6 +472,15 @@ ol.ordem .on{flex:1;font-weight:500}
   </header>
 </div>
 <main id="app"><div class="aviso"><h2>Carregando…</h2>Conectando ao sistema.</div></main>
+<section id="ferramentas" class="hidden" aria-label="Ferramentas">
+  <div class="ferr-abas">
+    <button data-ferr="corte" class="ativa">Aproveitamento de corte</button>
+    <button data-ferr="etiquetas">Gerar etiquetas</button>
+    <a class="ferr-sozinho" id="ferr-link" href="corte/" target="_blank" rel="noopener">Abrir sozinho ↗</a>
+  </div>
+  <iframe id="fr-corte" title="Aproveitamento de corte" data-src="corte/"></iframe>
+  <iframe id="fr-etiquetas" title="Gerar etiquetas" data-src="etiquetas/" class="hidden"></iframe>
+</section>
 <div id="modal-raiz"></div>
 <input type="file" id="input-pdf" accept="application/pdf,.pdf" multiple hidden>
 
@@ -709,7 +728,7 @@ $('#abas').addEventListener('click', e=>{
 });
 
 /* ===================== Menu lateral ===================== */
-const TITULOS = {producao:'Produção', consulta:'Consulta', mensagens:'Mensagens', historico:'Histórico', cadastros:'Processos de Produção', usuarios:'Usuários'};
+const TITULOS = {producao:'Produção', consulta:'Consulta', mensagens:'Mensagens', historico:'Histórico', cadastros:'Processos de Produção', usuarios:'Usuários', ferramentas:'Ferramentas'};
 const ehCelular = () => window.matchMedia('(max-width:900px)').matches;
 let menuMin = false;
 try { menuMin = localStorage.getItem('grampel_menu_min') === '1'; } catch(e){}
@@ -742,6 +761,25 @@ function inscreverHistorico(){
   S.histInscrito = true; recarregar('historico');
 }
 
+/* ===================== Ferramentas (corte e etiquetas) ===================== */
+// As ferramentas ficam fora do #app para não recarregarem quando o painel atualiza.
+S.ferr = 'corte';
+function mostrarFerramentas(on){
+  const sec = $('#ferramentas'); sec.classList.toggle('hidden', !on); document.body.classList.toggle('em-ferr', on);
+  if (!on) return;
+  ['corte','etiquetas'].forEach(k=>{
+    const fr = $('#fr-'+k), ativo = S.ferr===k;
+    fr.classList.toggle('hidden', !ativo);
+    if (ativo && !fr.getAttribute('src')) fr.setAttribute('src', fr.dataset.src);
+  });
+  sec.querySelectorAll('[data-ferr]').forEach(b=>b.classList.toggle('ativa', b.dataset.ferr===S.ferr));
+  $('#ferr-link').setAttribute('href', S.ferr+'/');
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-ferr]'); if (!b) return;
+  S.ferr = b.dataset.ferr; mostrarFerramentas(true);
+});
+
 /* ===================== Renderização ===================== */
 function render(focoBusca){
   const casca = $('#casca');
@@ -750,12 +788,12 @@ function render(focoBusca){
     app.innerHTML = `<div class="aviso"><h2>Não foi possível acessar os dados</h2>Recarregue a página em alguns instantes. Se persistir, fale com o responsável pelo sistema.</div>`;
     return;
   }
-  if (!S.eu){ casca.classList.add('hidden'); document.body.classList.remove('logado', 'menu-aberto'); renderLogin(); $('#modal-raiz').innerHTML=''; return; }
+  if (!S.eu){ casca.classList.add('hidden'); $('#ferramentas').classList.add('hidden'); document.body.classList.remove('logado', 'menu-aberto'); renderLogin(); $('#modal-raiz').innerHTML=''; return; }
 
   casca.classList.remove('hidden');
   document.body.classList.add('logado');
   $('#quem-nome').textContent = S.eu.nome;
-  const abasPermitidas = S.eu.admin ? null : ['consulta'].concat(msgLiberada() ? ['mensagens'] : []);
+  const abasPermitidas = S.eu.admin ? null : ['consulta','ferramentas'].concat(msgLiberada() ? ['mensagens'] : []);
   const abaAtual = !abasPermitidas || abasPermitidas.includes(S.aba) ? S.aba : 'consulta';
   $('#abas').querySelectorAll('button').forEach(b=>{
     b.classList.toggle('ativa', b.dataset.aba===abaAtual);
@@ -772,7 +810,9 @@ function render(focoBusca){
   app.querySelectorAll('[data-thread-chave]').forEach(el=>{ rolagens[el.dataset.threadChave] = {top:el.scrollTop, fim: el.scrollHeight - el.scrollTop - el.clientHeight < 40}; });
 
   let corpo;
-  if (abaAtual==='mensagens') corpo = telaMensagens();
+  mostrarFerramentas(abaAtual==='ferramentas');
+  if (abaAtual==='ferramentas') corpo = '';
+  else if (abaAtual==='mensagens') corpo = telaMensagens();
   else if (!S.eu.admin || S.aba==='consulta') corpo = telaConsulta();
   else if (S.aba==='producao') corpo = telaProducao();
   else if (S.aba==='historico'){ inscreverHistorico(); corpo = telaHistorico(); }
