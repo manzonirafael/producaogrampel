@@ -90,8 +90,12 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--azul);
 <div class="dois">
 <div class="f"><label for="G">Largura (mm)</label><input id="G" inputmode="decimal" value="15"></div>
 <div class="f"><label for="gForma">Formato</label><select id="gForma">
-<option value="chanfro">Chanfrada 45°</option><option value="suave">Chanfro suave</option><option value="redondo">Cantos redondos</option><option value="reta">Reta</option>
+<option value="chanfro">Chanfrada 45°</option><option value="inclinada">Inclinada (ângulos livres)</option><option value="suave">Chanfro suave</option><option value="redondo">Cantos redondos</option><option value="reta">Reta</option>
 </select></div>
+</div>
+<div class="dois" id="angBox" style="display:none">
+<div class="f"><label for="gA1">Ângulo em cima (°)</label><input id="gA1" inputmode="decimal" value="10"></div>
+<div class="f"><label for="gA2">Ângulo embaixo (°)</label><input id="gA2" inputmode="decimal" value="20"></div>
 </div>
 </div>
 <div class="sec">
@@ -102,9 +106,11 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--azul);
 <option value="chanfro">Chanfrada 45°</option><option value="redondo">Cantos redondos</option><option value="curva">Arredondada</option><option value="reta">Reta</option>
 </select></div>
 </div>
-<label class="chk"><input type="checkbox" id="trava"> Travas de fricção na dobra da aba</label>
+<div class="f"><label for="trava">Travas da aba de segurança</label><select id="trava">
+<option value="nenhuma">Sem travas</option><option value="friccao">Travas de fricção (corte curto na dobra)</option><option value="gancho">Trava gancho em L (aba na largura toda)</option>
+</select></div>
 <div class="f"><label for="pForma">Abas de pó</label><select id="pForma">
-<option value="chanfro">Chanfradas</option><option value="redondo">Cantos redondos</option><option value="reta">Retas</option>
+<option value="chanfro">Chanfradas</option><option value="escalonada">Chanfro duplo (45° + inclinado)</option><option value="redondo">Cantos redondos</option><option value="reta">Retas</option>
 </select></div>
 </div>
 <div class="sec">
@@ -168,7 +174,7 @@ function expandir(poly){
 
 /* ---------- geometria da caixa ---------- */
 function gerar(o){
- const {mod,X,Y,Z,g,e,cT,cP,cF,T,gF,tF,pF,trava}=o;
+ const {mod,X,Y,Z,g,e,cT,cP,cF,T,gF,tF,pF,trava,gA1,gA2}=o;
  const cut=[],cre=[],lab=[];
  const P=[null,[0,X],[X,X+Z],[X+Z,2*X+Z],[2*X+Z,2*X+2*Z]],W=2*X+2*Z;
  // corpo
@@ -176,6 +182,7 @@ function gerar(o){
  cut.push([[W,0],[W,Y]]);
  // aba de colagem
  if(gF==='redondo'){const r=g*0.7;cut.push(expandir([[0,0],[-g,Math.min(1.5,Y/10),r],[-g,Y-Math.min(1.5,Y/10),r],[0,Y]]));}
+ else if(gF==='inclinada'){const rad=Math.PI/180,c1=Math.min(g*Math.tan(cl(gA1,0,60)*rad),Y/3),c2=Math.min(g*Math.tan(cl(gA2,0,60)*rad),Y/3);cut.push([[0,0],[-g,c1],[-g,Y-c2],[0,Y]]);}
  else{const c=gF==='reta'?Math.min(1,Y/10):gF==='suave'?Math.min(g*3.7,Y/4):Math.min(g*0.85,Y/3);cut.push([[0,0],[-g,c],[-g,Y-c],[0,Y]]);}
  lab.push({t:'COLAGEM',x:-g/2,y:Y/2,rot:true,cor:'#ED1C24'});
  // tampa encaixe
@@ -185,16 +192,23 @@ function gerar(o){
    const [a,b]=P[i];
    if(i===lid){
     cre.push([[a,y0],[b,y0]]);
-    const s=cT,l=a+s,r=b-s,t=T;
+    const gancho=trava==='gancho',s=gancho?0:cT,l=a+s,r=b-s,t=T;
     let aba;
     if(tF==='redondo')aba=expandir([[l,Yd(D)],[l,Yd(D+t),t*0.9],[r,Yd(D+t),t*0.9],[r,Yd(D)]]);
     else if(tF==='curva'){const rr=Math.min(t*1.6,(r-l)/2);aba=expandir([[l,Yd(D)],[l+0.5,Yd(D+t),rr],[r-0.5,Yd(D+t),rr],[r,Yd(D)]]);}
     else if(tF==='reta')aba=[[l,Yd(D)],[l+1,Yd(D+t)],[r-1,Yd(D+t)],[r,Yd(D)]];
     else aba=[[l,Yd(D)],[l+t,Yd(D+t)],[r-t,Yd(D+t)],[r,Yd(D)]];
     cut.push([[a,y0],[a,Yd(D)],...aba,[b,Yd(D)],[b,y0]]);
-    const lk=trava?Math.min(3,(r-l)/6):0;
-    if(lk){cut.push([[l,Yd(D)],[l+lk,Yd(D)]]);cut.push([[r-lk,Yd(D)],[r,Yd(D)]]);}
-    cre.push([[l+lk,Yd(D)],[r-lk,Yd(D)]]);
+    if(gancho){
+     const sl=cl(X*0.09,3,8),gp=sl*0.2;
+     cut.push(expandir([[a,Yd(D)],[a+sl,Yd(D),sl*0.2],[a+sl,Yd(D-sl)]]));
+     cut.push(expandir([[b,Yd(D)],[b-sl,Yd(D),sl*0.2],[b-sl,Yd(D-sl)]]));
+     cre.push([[a+sl+gp,Yd(D)],[b-sl-gp,Yd(D)]]);
+    }else{
+     const lk=trava==='friccao'?Math.min(3,(r-l)/6):0;
+     if(lk){cut.push([[l,Yd(D)],[l+lk,Yd(D)]]);cut.push([[r-lk,Yd(D)],[r,Yd(D)]]);}
+     cre.push([[l+lk,Yd(D)],[r-lk,Yd(D)]]);
+    }
     lab.push({t:'ABA DE SEGURANÇA',x:(a+b)/2,y:Yd(D+t/2),cor:'#ED1C24'});
     lab.push({t:'TAMPA',x:(a+b)/2,y:Yd(D/2)});
    }else if(i===2||i===4){
@@ -202,7 +216,14 @@ function gerar(o){
     const h=Math.max(2*Z/3-cP,4),k=Z/3,f=cP+0.5;
     const ladoTampa=(lid===1)?(i===2?'E':'D'):(i===2?'D':'E');
     let pts;
-    if(pF==='reta')pts=[[a,y0],[a+f,Yd(f)],[a+f,Yd(h)],[b-f,Yd(h)],[b-f,Yd(f)],[b,y0]];
+    if(pF==='escalonada'){
+     const w=b-a,hh=Math.max(Z/2-cP,4),o2=cP,o1=Math.max(0.3,cP*0.4),d1=0.11*w,d2=0.13*w,d3=0.083*w;
+     const lado=[[0,0],[o1,0],[o1,Math.min(d1,hh*0.3)],[o1+d2,Math.min(d1+d2,hh*0.55)],[o1+d2+d3,hh]];
+     const tampaLado=[[o2,hh],[o2,Math.min(1.8*o2,hh*0.3)],[0,0]];
+     if(ladoTampa==='D')pts=[...lado.map(([dx,dy])=>[a+dx,Yd(dy)]),...tampaLado.map(([dx,dy])=>[b-dx,Yd(dy)])];
+     else pts=[...tampaLado.slice().reverse().map(([dx,dy])=>[a+dx,Yd(dy)]),...lado.slice().reverse().map(([dx,dy])=>[b-dx,Yd(dy)])];
+    }
+    else if(pF==='reta')pts=[[a,y0],[a+f,Yd(f)],[a+f,Yd(h)],[b-f,Yd(h)],[b-f,Yd(f)],[b,y0]];
     else if(pF==='redondo')pts=ladoTampa==='E'?expandir([[a,y0],[a+f,Yd(f)],[a+f,Yd(h)],[b-f,Yd(h),k],[b-f,Yd(f)],[b,y0]]):expandir([[a,y0],[a+f,Yd(f)],[a+f,Yd(h),k],[b-f,Yd(h)],[b-f,Yd(f)],[b,y0]]);
     else pts=ladoTampa==='E'?[[a,y0],[a+f,Yd(f)],[a+f,Yd(h)],[b-f-k,Yd(h)],[b-f,Yd(h-k)],[b,Yd(h-k)],[b,y0]]:[[a,y0],[a,Yd(h-k)],[a+f,Yd(h-k)],[a+f+k,Yd(h)],[b-f,Yd(h)],[b-f,Yd(f)],[b,y0]];
     cut.push(pts);
@@ -214,9 +235,11 @@ function gerar(o){
   const u=Z,D=2*u/3,H=u/2,s=0.27;
   [P[1],P[3]].forEach(([a,b])=>{
    cre.push([[a,y0],[b,y0]]);
-   const st=Math.min(0.095*u,(D-H)*0.6),r=cl(u*0.02,0.8,1.5),m=a+X/2-cF;
-   cut.push([[a,y0],[a+s*D,y0+D],[m-st,y0+D],[m,y0+D-st],[m,y0+H],[b-H,y0+H],[b-H+(D-H),y0+D],[b-r,y0+D],[b-r,y0+st],[b-r-st*0.4,y0+st*0.6],[b,y0]]);
-   cre.push([[b,y0],[b-H,y0+H]]);
+   const st=Math.min(0.095*u,(D-H)*0.6),m=a+X/2-cF;
+   const r=Math.max(cF,0.3),sh=2*cF,qd=Math.max(1.5,3*cF);
+   const Qx=b-r-qd,Qy=y0+sh+r+qd,Ry=Qy+qd*0.7,Ex=b+sh-H;
+   cut.push([[a,y0],[a+s*D,y0+D],[m-st,y0+D],[m,y0+D-st],[m,y0+H],[Ex,y0+H],[Ex+(D-H),y0+D],[b-r,y0+D],[b-r,Ry],[Qx,Qy],[b,y0]]);
+   cre.push([[Qx,Qy],[Ex,y0+H]]);
   });
   [P[2],P[4]].forEach(([a,b])=>{cre.push([[a,y0],[b-cF,y0]]);cut.push([[a,y0],[a+0.25*H,y0+H],[b-H-cF,y0+H],[b-cF,y0],[b,y0]]);});
   lab.push({t:'FUNDO AUTOMÁTICO',x:X/2,y:y0+D*0.45});
@@ -235,7 +258,7 @@ function esp(){const v=$('esp').value;return v==='outra'?num($('espOutra').value
 function padroes(){const e=esp()||0;if(!manual.cT)$('cT').value=fm(e);if(!manual.cP)$('cP').value=fm(e+0.5);if(!manual.cF)$('cF').value=fm(e);}
 function ler(){
  const o={mod:$('mod').value,X:num($('X').value),Y:num($('Y').value),Z:num($('Z').value),g:num($('G').value),e:esp(),
-  cT:num($('cT').value)||0,cP:num($('cP').value)||0,cF:num($('cF').value)||0,T:num($('T').value),gF:$('gForma').value,tF:$('tForma').value,pF:$('pForma').value,trava:$('trava').checked};
+  cT:num($('cT').value)||0,cP:num($('cP').value)||0,cF:num($('cF').value)||0,T:num($('T').value),gF:$('gForma').value,tF:$('tForma').value,pF:$('pForma').value,trava:$('trava').value,gA1:num($('gA1').value)||0,gA2:num($('gA2').value)||0};
  if(!(o.X>0&&o.Y>0&&o.Z>0))return {erro:'Preencha X, Y e Z com números maiores que zero.'};
  if(!(o.e>0))return {erro:'Escolha a espessura do papel.'};
  if(!(o.g>0))return {erro:'Preencha a largura da aba de colagem.'};
@@ -358,8 +381,9 @@ window.__caixas={gerar,ler,linhas,exportar};
 $('esp').addEventListener('change',()=>{$('espOutraBox').style.display=$('esp').value==='outra'?'block':'none';padroes();desenhar();});
 $('espOutra').addEventListener('input',()=>{padroes();desenhar();});
 $('restaurar').onclick=()=>{manual={cT:false,cP:false,cF:false};padroes();desenhar();};
-['mod','X','Y','Z','G','gForma','T','tForma','pForma','trava','cotas'].forEach(id=>$(id).addEventListener('input',desenhar));
+['mod','X','Y','Z','G','gForma','gA1','gA2','T','tForma','pForma','trava','cotas'].forEach(id=>$(id).addEventListener('input',desenhar));
 $('exportar').onclick=exportar;
+$('gForma').addEventListener('input',()=>{$('angBox').style.display=$('gForma').value==='inclinada'?'grid':'none';});
 padroes();desenhar();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 }
