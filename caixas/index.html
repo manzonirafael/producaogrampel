@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Criar Caixas</title>
+<meta name="theme-color" content="#033584">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Criar Caixas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#033584;--bg:#eef2f8;--card:#fff;--ink:#0e1726;--mut:#5a6475;--line:#d9e0ea;--corte:#ED1C24;--vinco:#00A651}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+header{background:var(--azul);color:#fff;display:flex;align-items:center;gap:12px;padding:10px max(2vw,12px)}
+header img{width:40px;height:40px;border-radius:9px}
+header h1{font:700 22px/1 Inter,sans-serif;margin:0;flex:1}
+.wrap{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:18px;padding:18px max(2vw,12px);max-width:1500px;margin:0 auto;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{font:600 14px Inter,sans-serif;margin:0 0 10px;color:var(--azul)}
+.sec+.sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.f{margin-bottom:10px}
+.f label{display:block;font-size:12.5px;font-weight:500;color:var(--mut);margin-bottom:4px}
+.f input,.f select{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:15px Inter,sans-serif;color:var(--ink);background:#fff}
+.f input:focus,.f select:focus{outline:2px solid #7aa2ef;border-color:transparent}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dois{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0 6px;cursor:pointer}
+.chk input{width:18px;height:18px}
+.dica{font-size:12px;color:var(--mut);margin:-4px 0 8px}
+details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--azul);margin:6px 0 10px}
+.err{color:#c62828;font-size:13px;margin:0 0 8px}
+.prev{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+.prev svg{display:block;width:100%;height:auto;max-height:72vh}
+.info{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:8px 4px 0}
+.info b{color:var(--ink);font-weight:600}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:6px 4px 0}
+.leg i{display:inline-block;width:22px;height:0;border-top:2px solid;vertical-align:4px;margin-right:6px}
+.exp{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.exp .f{margin:0;flex:1;min-width:220px}
+.btn{border:0;border-radius:10px;font:600 15px Inter,sans-serif;padding:0 20px;height:44px;cursor:pointer;background:var(--azul);color:#fff}
+.btn:hover{background:#022a6b}
+.ok{font-size:13px;color:#1d6b32;margin:8px 4px 0;min-height:18px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.lado-dir{order:-1}}
+</style>
+</head>
+<body>
+<header><img src="icons/icon-192.png" alt=""><h1>Criar caixas</h1></header>
+<div class="wrap">
+<div class="card">
+<div class="sec">
+<h2>Modelo</h2>
+<div class="f"><select id="mod" aria-label="Modelo">
+<option value="auto">Tampa encaixe + fundo automático</option>
+<option value="rev">Tampa e fundo encaixe · reverso</option>
+<option value="reto">Tampa e fundo encaixe · mesmo lado</option>
+</select></div>
+</div>
+<div class="sec">
+<h2>Medidas internas (mm)</h2>
+<div class="tres">
+<div class="f"><label for="X">X · frente</label><input id="X" inputmode="decimal" value="80"></div>
+<div class="f"><label for="Z">Z · lateral</label><input id="Z" inputmode="decimal" value="40"></div>
+<div class="f"><label for="Y">Y · altura</label><input id="Y" inputmode="decimal" value="120"></div>
+</div>
+</div>
+<div class="sec">
+<h2>Espessura do papel</h2>
+<div class="dois">
+<div class="f"><select id="esp" aria-label="Espessura do papel">
+<option>0,20</option><option>0,25</option><option selected>0,30</option><option>0,35</option><option>0,40</option><option>0,45</option><option>0,50</option><option>0,55</option><option>0,60</option><option>0,70</option><option>0,80</option><option value="outra">Outra…</option>
+</select></div>
+<div class="f" id="espOutraBox" style="display:none"><input id="espOutra" inputmode="decimal" placeholder="mm" aria-label="Espessura em mm"></div>
+</div>
+<details>
+<summary>Compensações (calculadas pela espessura)</summary>
+<div class="dica">Mudam sozinhas quando você troca a espessura. Se alterar à mão, o valor fica fixo até clicar em Restaurar.</div>
+<div class="f"><label for="cT">Tampa: acréscimo na profundidade e recuo da aba de segurança (mm)</label><input id="cT" inputmode="decimal"></div>
+<div class="f"><label for="cP">Abas de pó: folga (mm)</label><input id="cP" inputmode="decimal"></div>
+<div class="f"><label for="cF">Fundo automático: folga da trava e das abas laterais (mm)</label><input id="cF" inputmode="decimal"></div>
+<button type="button" class="btn" id="restaurar" style="height:36px;font-size:13px;background:#e6ecf6;color:var(--azul)">Restaurar pela espessura</button>
+</details>
+</div>
+<div class="sec">
+<h2>Aba de colagem</h2>
+<div class="dois">
+<div class="f"><label for="G">Largura (mm)</label><input id="G" inputmode="decimal" value="15"></div>
+<div class="f"><label for="gForma">Formato</label><select id="gForma">
+<option value="chanfro">Chanfrada 45°</option><option value="suave">Chanfro suave</option><option value="redondo">Cantos redondos</option><option value="reta">Reta</option>
+</select></div>
+</div>
+</div>
+<div class="sec">
+<h2>Tampa</h2>
+<div class="dois">
+<div class="f"><label for="T">Aba de segurança (mm)</label><input id="T" inputmode="decimal" value="12"></div>
+<div class="f"><label for="tForma">Formato da aba</label><select id="tForma">
+<option value="chanfro">Chanfrada 45°</option><option value="redondo">Cantos redondos</option><option value="curva">Arredondada</option><option value="reta">Reta</option>
+</select></div>
+</div>
+<label class="chk"><input type="checkbox" id="trava"> Travas de fricção na dobra da aba</label>
+<div class="f"><label for="pForma">Abas de pó</label><select id="pForma">
+<option value="chanfro">Chanfradas</option><option value="redondo">Cantos redondos</option><option value="reta">Retas</option>
+</select></div>
+</div>
+<div class="sec">
+<label class="chk"><input type="checkbox" id="cotas" checked> Mostrar medidas e nomes no desenho</label>
+</div>
+</div>
+
+<div class="lado-dir">
+<p class="err" id="err"></p>
+<div class="prev"><svg id="sv" viewBox="0 0 800 600" role="img" aria-label="Desenho da faca"></svg></div>
+<div class="leg"><span><i style="border-color:var(--corte)"></i>Corte · C0 M100 Y100 K0</span><span><i style="border-color:var(--vinco);border-top-style:dashed"></i>Vinco · C100 M0 Y100 K0</span></div>
+<div class="info" id="info"></div>
+<div class="exp">
+<div class="f"><label for="fmt">Exportar como</label><select id="fmt">
+<option value="pdf">PDF vetorial (Illustrator, faqueiro) · cores CMYK</option>
+<option value="dxf">DXF (mesas de corte, AutoCAD) · camadas CORTE e VINCO</option>
+<option value="cf2">CF2 / CFF2 (ArtiosCAD, faqueiros, mesas de corte)</option>
+<option value="svg">SVG vetorial</option>
+<option value="plt">PLT / HPGL (plotters e mesas de corte)</option>
+<option value="png">PNG (imagem, 300 dpi)</option>
+<option value="jpg">JPEG (imagem, 300 dpi)</option>
+</select></div>
+<button class="btn" id="exportar">Exportar</button>
+</div>
+<p class="ok" id="ok"></p>
+</div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const num=v=>parseFloat(String(v).replace(',','.'));
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fm=v=>(Math.round(v*100)/100).toLocaleString('pt-BR');
+
+/* ---------- arredondamento de cantos ---------- */
+function expandir(poly){
+ const out=[];
+ for(let i=0;i<poly.length;i++){
+  const p=poly[i],r=p[2];
+  if(!r||i===0||i===poly.length-1){out.push([p[0],p[1]]);continue;}
+  const a=poly[i-1],b=poly[i+1];
+  let ux=a[0]-p[0],uy=a[1]-p[1],vx=b[0]-p[0],vy=b[1]-p[1];
+  const lu=Math.hypot(ux,uy),lv=Math.hypot(vx,vy);
+  if(lu<1e-6||lv<1e-6){out.push([p[0],p[1]]);continue;}
+  ux/=lu;uy/=lu;vx/=lv;vy/=lv;
+  const th=Math.acos(cl(ux*vx+uy*vy,-1,1));
+  if(th<1e-3||Math.abs(th-Math.PI)<1e-3){out.push([p[0],p[1]]);continue;}
+  let d=r/Math.tan(th/2);const dm=Math.min(lu,lv)*0.98;let rr=r;
+  if(d>dm){d=dm;rr=d*Math.tan(th/2);}
+  const t1=[p[0]+ux*d,p[1]+uy*d],t2=[p[0]+vx*d,p[1]+vy*d];
+  let bx=ux+vx,by=uy+vy;const lb=Math.hypot(bx,by);bx/=lb;by/=lb;
+  const h=rr/Math.sin(th/2),c=[p[0]+bx*h,p[1]+by*h];
+  let a0=Math.atan2(t1[1]-c[1],t1[0]-c[0]),a1=Math.atan2(t2[1]-c[1],t2[0]-c[0]);
+  let da=a1-a0;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
+  const n=Math.max(4,Math.ceil(Math.abs(da)/(Math.PI/24)));
+  for(let k=0;k<=n;k++){const an=a0+da*k/n;out.push([c[0]+rr*Math.cos(an),c[1]+rr*Math.sin(an)]);}
+ }
+ return out;
+}
+
+/* ---------- geometria da caixa ---------- */
+function gerar(o){
+ const {mod,X,Y,Z,g,e,cT,cP,cF,T,gF,tF,pF,trava}=o;
+ const cut=[],cre=[],lab=[];
+ const P=[null,[0,X],[X,X+Z],[X+Z,2*X+Z],[2*X+Z,2*X+2*Z]],W=2*X+2*Z;
+ // corpo
+ [0,X,X+Z,2*X+Z].forEach(x=>cre.push([[x,0],[x,Y]]));
+ cut.push([[W,0],[W,Y]]);
+ // aba de colagem
+ if(gF==='redondo'){const r=g*0.7;cut.push(expandir([[0,0],[-g,Math.min(1.5,Y/10),r],[-g,Y-Math.min(1.5,Y/10),r],[0,Y]]));}
+ else{const c=gF==='reta'?Math.min(1,Y/10):gF==='suave'?Math.min(g*3.7,Y/4):Math.min(g*0.85,Y/3);cut.push([[0,0],[-g,c],[-g,Y-c],[0,Y]]);}
+ lab.push({t:'COLAGEM',x:-g/2,y:Y/2,rot:true,cor:'#ED1C24'});
+ // tampa encaixe
+ function tampa(y0,dir,lid){
+  const D=Z+cT,Yd=v=>y0+dir*v;
+  for(let i=1;i<=4;i++){
+   const [a,b]=P[i];
+   if(i===lid){
+    cre.push([[a,y0],[b,y0]]);
+    const s=cT,l=a+s,r=b-s,t=T;
+    let aba;
+    if(tF==='redondo')aba=expandir([[l,Yd(D)],[l,Yd(D+t),t*0.9],[r,Yd(D+t),t*0.9],[r,Yd(D)]]);
+    else if(tF==='curva'){const rr=Math.min(t*1.6,(r-l)/2);aba=expandir([[l,Yd(D)],[l+0.5,Yd(D+t),rr],[r-0.5,Yd(D+t),rr],[r,Yd(D)]]);}
+    else if(tF==='reta')aba=[[l,Yd(D)],[l+1,Yd(D+t)],[r-1,Yd(D+t)],[r,Yd(D)]];
+    else aba=[[l,Yd(D)],[l+t,Yd(D+t)],[r-t,Yd(D+t)],[r,Yd(D)]];
+    cut.push([[a,y0],[a,Yd(D)],...aba,[b,Yd(D)],[b,y0]]);
+    const lk=trava?Math.min(3,(r-l)/6):0;
+    if(lk){cut.push([[l,Yd(D)],[l+lk,Yd(D)]]);cut.push([[r-lk,Yd(D)],[r,Yd(D)]]);}
+    cre.push([[l+lk,Yd(D)],[r-lk,Yd(D)]]);
+    lab.push({t:'ABA DE SEGURANÇA',x:(a+b)/2,y:Yd(D+t/2),cor:'#ED1C24'});
+    lab.push({t:'TAMPA',x:(a+b)/2,y:Yd(D/2)});
+   }else if(i===2||i===4){
+    cre.push([[a,y0],[b,y0]]);
+    const h=Math.max(2*Z/3-cP,4),k=Z/3,f=cP+0.5;
+    const ladoTampa=(lid===1)?(i===2?'E':'D'):(i===2?'D':'E');
+    let pts;
+    if(pF==='reta')pts=[[a,y0],[a+f,Yd(f)],[a+f,Yd(h)],[b-f,Yd(h)],[b-f,Yd(f)],[b,y0]];
+    else if(pF==='redondo')pts=ladoTampa==='E'?expandir([[a,y0],[a+f,Yd(f)],[a+f,Yd(h)],[b-f,Yd(h),k],[b-f,Yd(f)],[b,y0]]):expandir([[a,y0],[a+f,Yd(f)],[a+f,Yd(h),k],[b-f,Yd(h)],[b-f,Yd(f)],[b,y0]]);
+    else pts=ladoTampa==='E'?[[a,y0],[a+f,Yd(f)],[a+f,Yd(h)],[b-f-k,Yd(h)],[b-f,Yd(h-k)],[b,Yd(h-k)],[b,y0]]:[[a,y0],[a,Yd(h-k)],[a+f,Yd(h-k)],[a+f+k,Yd(h)],[b-f,Yd(h)],[b-f,Yd(f)],[b,y0]];
+    cut.push(pts);
+   }else cut.push([[a,y0],[b,y0]]);
+  }
+ }
+ // fundo automático
+ function fundoAuto(y0){
+  const u=Z,D=2*u/3,H=u/2,s=0.27;
+  [P[1],P[3]].forEach(([a,b])=>{
+   cre.push([[a,y0],[b,y0]]);
+   const st=Math.min(0.095*u,(D-H)*0.6),r=cl(u*0.02,0.8,1.5),m=a+X/2-cF;
+   cut.push([[a,y0],[a+s*D,y0+D],[m-st,y0+D],[m,y0+D-st],[m,y0+H],[b-H,y0+H],[b-H+(D-H),y0+D],[b-r,y0+D],[b-r,y0+st],[b-r-st*0.4,y0+st*0.6],[b,y0]]);
+   cre.push([[b,y0],[b-H,y0+H]]);
+  });
+  [P[2],P[4]].forEach(([a,b])=>{cre.push([[a,y0],[b-cF,y0]]);cut.push([[a,y0],[a+0.25*H,y0+H],[b-H-cF,y0+H],[b-cF,y0],[b,y0]]);});
+  lab.push({t:'FUNDO AUTOMÁTICO',x:X/2,y:y0+D*0.45});
+ }
+ tampa(0,-1,1);
+ if(mod==='auto')fundoAuto(Y);
+ else if(mod==='rev')tampa(Y,1,3);
+ else tampa(Y,1,1);
+ lab.push({t:'X',x:X/2,y:Y*0.18,big:1},{t:'Z',x:X+Z/2,y:Y*0.18,big:1},{t:'X',x:X+Z+X/2,y:Y*0.18,big:1},{t:'Z',x:2*X+1.5*Z,y:Y*0.18,big:1},{t:'Y',x:6,y:Y/2,big:1});
+ return {cut,cre,lab,P,W};
+}
+
+/* ---------- parâmetros ---------- */
+let manual={cT:false,cP:false,cF:false};
+function esp(){const v=$('esp').value;return v==='outra'?num($('espOutra').value):num(v);}
+function padroes(){const e=esp()||0;if(!manual.cT)$('cT').value=fm(e);if(!manual.cP)$('cP').value=fm(e+0.5);if(!manual.cF)$('cF').value=fm(e);}
+function ler(){
+ const o={mod:$('mod').value,X:num($('X').value),Y:num($('Y').value),Z:num($('Z').value),g:num($('G').value),e:esp(),
+  cT:num($('cT').value)||0,cP:num($('cP').value)||0,cF:num($('cF').value)||0,T:num($('T').value),gF:$('gForma').value,tF:$('tForma').value,pF:$('pForma').value,trava:$('trava').checked};
+ if(!(o.X>0&&o.Y>0&&o.Z>0))return {erro:'Preencha X, Y e Z com números maiores que zero.'};
+ if(!(o.e>0))return {erro:'Escolha a espessura do papel.'};
+ if(!(o.g>0))return {erro:'Preencha a largura da aba de colagem.'};
+ if(!(o.T>0))return {erro:'Preencha a altura da aba de segurança.'};
+ if(o.mod==='auto'&&o.X<o.Z)return {erro:'No fundo automático, coloque em X a medida maior da base e em Z a menor.'};
+ if(o.T*2+2*o.cT>=o.X)return {erro:'A aba de segurança está grande demais para essa frente (X).'};
+ return o;
+}
+function limites(r){let a=1e9,b=1e9,c=-1e9,d=-1e9;[...r.cut,...r.cre].forEach(p=>p.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);}));return {x0:a,y0:b,x1:c,y1:d,w:c-a,h:d-b};}
+
+/* ---------- desenho na tela ---------- */
+let atual=null;
+function desenhar(){
+ const o=ler();
+ if(o.erro){$('err').textContent=o.erro;return;}
+ $('err').textContent='';
+ const r=gerar(o),B=limites(r);atual={o,r,B};
+ const cot=$('cotas').checked,m=cot?16:4;
+ const vb=[B.x0-m,B.y0-m-(cot?8:0),B.w+2*m,B.h+2*m+(cot?8:0)];
+ const sw=Math.max(B.w,B.h)/700;
+ const pts=p=>p.map(([x,y])=>x.toFixed(2)+','+y.toFixed(2)).join(' ');
+ let s='<rect x="'+vb[0]+'" y="'+vb[1]+'" width="'+vb[2]+'" height="'+vb[3]+'" fill="#fff"/>';
+ r.cre.forEach(p=>s+='<polyline points="'+pts(p)+'" fill="none" stroke="#00A651" stroke-width="'+sw*1.4+'" stroke-dasharray="'+sw*6+' '+sw*4+'"/>');
+ r.cut.forEach(p=>s+='<polyline points="'+pts(p)+'" fill="none" stroke="#ED1C24" stroke-width="'+sw*1.6+'" stroke-linejoin="round"/>');
+ if(cot){
+  const fs=sw*12;
+  r.lab.forEach(l=>{const size=l.big?fs*1.3:fs*0.85;s+='<text x="'+l.x+'" y="'+l.y+'" text-anchor="middle" dominant-baseline="central" fill="'+(l.cor||'#6b7280')+'" style="font:600 '+size+'px Inter,sans-serif"'+(l.rot?' transform="rotate(-90 '+l.x+' '+l.y+')"':'')+'>'+l.t+'</text>';});
+  const yy=B.y0-m*0.55,ln='stroke="#6b7280" stroke-width="'+sw+'"';
+  s+='<line x1="'+B.x0+'" y1="'+yy+'" x2="'+B.x1+'" y2="'+yy+'" '+ln+'/><line x1="'+B.x0+'" y1="'+(yy-sw*5)+'" x2="'+B.x0+'" y2="'+(yy+sw*5)+'" '+ln+'/><line x1="'+B.x1+'" y1="'+(yy-sw*5)+'" x2="'+B.x1+'" y2="'+(yy+sw*5)+'" '+ln+'/>';
+  s+='<text x="'+(B.x0+B.w/2)+'" y="'+(yy-sw*6)+'" text-anchor="middle" fill="#374151" style="font:600 '+fs+'px Inter,sans-serif">'+fm(B.w)+' mm</text>';
+  const xx=B.x1+m*0.55;
+  s+='<line x1="'+xx+'" y1="'+B.y0+'" x2="'+xx+'" y2="'+B.y1+'" '+ln+'/><line x1="'+(xx-sw*5)+'" y1="'+B.y0+'" x2="'+(xx+sw*5)+'" y2="'+B.y0+'" '+ln+'/><line x1="'+(xx-sw*5)+'" y1="'+B.y1+'" x2="'+(xx+sw*5)+'" y2="'+B.y1+'" '+ln+'/>';
+  s+='<text x="'+(xx+sw*6)+'" y="'+(B.y0+B.h/2)+'" text-anchor="middle" fill="#374151" style="font:600 '+fs+'px Inter,sans-serif" transform="rotate(90 '+(xx+sw*6)+' '+(B.y0+B.h/2)+')">'+fm(B.h)+' mm</text>';
+ }
+ $('sv').setAttribute('viewBox',vb.join(' '));$('sv').innerHTML=s;
+ $('info').innerHTML='<span>Planificado: <b>'+fm(B.w)+' × '+fm(B.h)+' mm</b></span><span>Caixa: <b>'+fm(o.X)+' × '+fm(o.Z)+' × '+fm(o.Y)+' mm</b></span><span>Espessura: <b>'+fm(o.e)+' mm</b></span>';
+}
+
+/* ---------- exportação ---------- */
+function linhas(){
+ const {r,B}=atual,M=[];
+ const tx=([x,y])=>[x-B.x0,y-B.y0];
+ r.cut.forEach(p=>M.push({t:'c',p:p.map(tx)}));
+ r.cre.forEach(p=>M.push({t:'v',p:p.map(tx)}));
+ return {M,W:B.w,H:B.h};
+}
+function nomeArq(ext){const o=atual.o,n={auto:'fundo-automatico',rev:'encaixe-reverso',reto:'encaixe-mesmo-lado'}[o.mod];const d=v=>String(Math.round(v*100)/100).replace('.','-');return 'caixa-'+n+'-'+d(o.X)+'x'+d(o.Z)+'x'+d(o.Y)+'-esp'+o.e.toFixed(2).replace('.','-')+'.'+ext;}
+function baixar(conteudo,tipo,ext){
+ const blob=conteudo instanceof Blob?conteudo:new Blob([conteudo],{type:tipo});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nomeArq(ext);document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+ $('ok').textContent='Arquivo '+a.download+' gerado.';
+}
+const n3=v=>(Math.round(v*1000)/1000).toString();
+function exPDF(){
+ const {M,W,H}=linhas(),mg=10,k=72/25.4,PW=(W+2*mg)*k,PH=(H+2*mg)*k;
+ let c='1 J 1 j 0.5 w\n';
+ [['c','0 1 1 0 K'],['v','1 0 1 0 K']].forEach(([t,cor])=>{
+  c+=cor+'\n';
+  M.filter(m=>m.t===t).forEach(m=>{m.p.forEach(([x,y],i)=>{c+=n3((x+mg)*k)+' '+n3((H-y+mg)*k)+(i?' l\n':' m\n');});c+='S\n';});
+ });
+ const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+  '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+n3(PW)+' '+n3(PH)+'] /TrimBox [0 0 '+n3(PW)+' '+n3(PH)+'] /Contents 4 0 R /Resources << >> >>',
+  '<< /Length '+c.length+' >>\nstream\n'+c+'endstream','<< /Title (Faca '+nomeArq('pdf')+') /Creator (Grampel - Criar Caixas) >>'];
+ let pdf='%PDF-1.4\n',off=[];
+ objs.forEach((o,i)=>{off.push(pdf.length);pdf+=(i+1)+' 0 obj\n'+o+'\nendobj\n';});
+ const x=pdf.length;pdf+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+off.map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('');
+ pdf+='trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R /Info 5 0 R >>\nstartxref\n'+x+'\n%%EOF';
+ baixar(pdf,'application/pdf','pdf');
+}
+function exSVG(){
+ const {M,W,H}=linhas();
+ let s='<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="'+n3(W)+'mm" height="'+n3(H)+'mm" viewBox="0 0 '+n3(W)+' '+n3(H)+'">\n';
+ [['c','CORTE','#ED1C24'],['v','VINCO','#00A651']].forEach(([t,id,cor])=>{
+  s+='<g id="'+id+'" fill="none" stroke="'+cor+'" stroke-width="0.25" stroke-linecap="round" stroke-linejoin="round">\n';
+  M.filter(m=>m.t===t).forEach(m=>s+='<polyline points="'+m.p.map(([x,y])=>n3(x)+','+n3(y)).join(' ')+'"/>\n');
+  s+='</g>\n';});
+ baixar(s+'</svg>\n','image/svg+xml','svg');
+}
+function exDXF(){
+ const {M,H}=linhas();
+ let d='0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n2\n';
+ d+='0\nLAYER\n2\nCORTE\n70\n0\n62\n1\n6\nCONTINUOUS\n0\nLAYER\n2\nVINCO\n70\n0\n62\n3\n6\nCONTINUOUS\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n';
+ M.forEach(m=>{const L=m.t==='c'?'CORTE':'VINCO';for(let i=1;i<m.p.length;i++){const [a,b]=m.p[i-1],[c,e]=m.p[i];d+='0\nLINE\n8\n'+L+'\n10\n'+n3(a)+'\n20\n'+n3(H-b)+'\n30\n0\n11\n'+n3(c)+'\n21\n'+n3(H-e)+'\n31\n0\n';}});
+ d+='0\nENDSEC\n0\nEOF\n';
+ baixar(d,'application/dxf','dxf');
+}
+function exCF2(){
+ const {M,W,H}=linhas(),nm='GRAMPEL';
+ let s='$BOFD\nV2\nORDER\n'+nm+'\nEND\nMAIN,'+nm+'\nUM\nLL,0,0\nUR,'+n3(W)+','+n3(H)+'\nSCALE,1,1\n';
+ M.forEach(m=>{const tp=m.t==='c'?1:2;for(let i=1;i<m.p.length;i++){const [a,b]=m.p[i-1],[c,e]=m.p[i];s+='L,2,'+tp+',0,'+n3(a)+','+n3(H-b)+','+n3(c)+','+n3(H-e)+',0,0\n';}});
+ s+='END\n$EOF\n';
+ baixar(s,'text/plain','cf2');
+}
+function exPLT(){
+ const {M,H}=linhas(),u=40;
+ let s='IN;PA;';
+ [['c',1],['v',2]].forEach(([t,pen])=>{s+='SP'+pen+';';M.filter(m=>m.t===t).forEach(m=>{const q=m.p.map(([x,y])=>Math.round(x*u)+','+Math.round((H-y)*u));s+='PU'+q[0]+';PD'+q.slice(1).join(',')+';';});});
+ s+='PU;SP0;';
+ baixar(s,'application/vnd.hp-hpgl','plt');
+}
+function exImg(tipo){
+ const {M,W,H}=linhas(),mg=5,ppm=300/25.4;
+ let esc=ppm;const maxPx=9000;if((W+2*mg)*esc>maxPx||(H+2*mg)*esc>maxPx)esc=maxPx/Math.max(W+2*mg,H+2*mg);
+ const cv=document.createElement('canvas');cv.width=Math.round((W+2*mg)*esc);cv.height=Math.round((H+2*mg)*esc);
+ const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
+ g.lineCap='round';g.lineJoin='round';g.lineWidth=Math.max(2,0.3*esc);
+ [['v','#00A651'],['c','#ED1C24']].forEach(([t,cor])=>{g.strokeStyle=cor;M.filter(m=>m.t===t).forEach(m=>{g.beginPath();m.p.forEach(([x,y],i)=>{const X=(x+mg)*esc,Y=(y+mg)*esc;i?g.lineTo(X,Y):g.moveTo(X,Y);});g.stroke();});});
+ cv.toBlob(b=>baixar(b,tipo==='jpg'?'image/jpeg':'image/png',tipo),tipo==='jpg'?'image/jpeg':'image/png',0.95);
+}
+function exportar(){
+ if(!atual||ler().erro){$('ok').textContent='';$('err').textContent='Corrija as medidas antes de exportar.';return;}
+ const f=$('fmt').value;
+ ({pdf:exPDF,svg:exSVG,dxf:exDXF,cf2:exCF2,plt:exPLT,png:()=>exImg('png'),jpg:()=>exImg('jpg')})[f]();
+}
+window.__caixas={gerar,ler,linhas,exportar};
+
+/* ---------- eventos ---------- */
+['cT','cP','cF'].forEach(id=>$(id).addEventListener('input',()=>{manual[id]=true;desenhar();}));
+$('esp').addEventListener('change',()=>{$('espOutraBox').style.display=$('esp').value==='outra'?'block':'none';padroes();desenhar();});
+$('espOutra').addEventListener('input',()=>{padroes();desenhar();});
+$('restaurar').onclick=()=>{manual={cT:false,cP:false,cF:false};padroes();desenhar();};
+['mod','X','Y','Z','G','gForma','T','tForma','pForma','trava','cotas'].forEach(id=>$(id).addEventListener('input',desenhar));
+$('exportar').onclick=exportar;
+padroes();desenhar();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>

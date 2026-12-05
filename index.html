@@ -147,11 +147,14 @@ body.logado{padding-left:var(--menu-w);transition:padding-left .2s ease}
 main{max-width:1240px;margin:0 auto;padding:24px 20px 60px}
 #ferramentas{max-width:1240px;margin:0 auto;padding:0 20px 30px}
 body.em-ferr main{padding-bottom:0}
-.ferr-abas{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.ferr-abas button{border:1px solid var(--linha);background:#fff;color:var(--azul);border-radius:999px;padding:9px 16px;font-weight:600;font-size:14px;cursor:pointer}
-.ferr-abas button.ativa{background:var(--azul);color:#fff;border-color:var(--azul)}
-.ferr-sozinho{margin-left:auto;font-size:13.5px;font-weight:600;color:var(--azul)}
-#ferramentas iframe{display:block;width:100%;height:calc(100vh - 170px);min-height:560px;border:1px solid var(--linha);border-radius:14px;background:#fff}
+.menu-grupo .seta-grupo{margin-left:auto;transition:transform .2s;width:16px;height:16px}
+.menu-grupo[aria-expanded="true"] .seta-grupo{transform:rotate(180deg)}
+.submenu{display:flex;flex-direction:column;gap:2px;margin:0 0 4px 14px;padding-left:8px;border-left:1px solid rgba(255,255,255,.22)}
+.submenu.hidden{display:none}
+.menu nav .submenu button{font-size:13.5px;padding:9px 10px}
+body.menu-min .submenu{margin-left:0;padding-left:0;border-left:0}
+body.menu-min .menu-grupo .seta-grupo{display:none}
+#ferramentas iframe{display:block;width:100%;height:calc(100vh - 120px);min-height:560px;border:1px solid var(--linha);border-radius:14px;background:#fff}
 #ferramentas iframe.hidden{display:none}
 @media (max-width:900px){#ferramentas{padding:0 12px 20px}#ferramentas iframe{height:calc(100vh - 150px)}}
 
@@ -454,7 +457,12 @@ ol.ordem .on{flex:1;font-weight:500}
       <button data-aba="historico" title="Histórico"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span class="rotulo-menu">Histórico</span></button>
       <button data-aba="cadastros" title="Processos de Produção"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span class="rotulo-menu">Processos de Produção</span></button>
       <button data-aba="usuarios" title="Usuários"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span class="rotulo-menu">Usuários</span></button>
-      <button data-aba="ferramentas" title="Ferramentas"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8-1.3-1.3a4 4 0 0 1-5-5L13 2z" fill="none"/><path d="M3 21l6-6"/><path d="M5 9l4 4"/></svg><span class="rotulo-menu">Ferramentas</span></button>
+      <button class="menu-grupo" id="grupo-ferr" title="Ferramentas" aria-expanded="false" aria-controls="sub-ferr"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8-1.3-1.3a4 4 0 0 1-5-5L13 2z" fill="none"/><path d="M3 21l6-6"/><path d="M5 9l4 4"/></svg><span class="rotulo-menu">Ferramentas</span><svg class="ic seta-grupo" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="submenu hidden" id="sub-ferr">
+        <button data-ferr-ir="corte" title="Aproveitamento de corte"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v12M4 9h16M4 15h16"/></svg><span class="rotulo-menu">Aproveitamento de corte</span></button>
+        <button data-ferr-ir="etiquetas" title="Gerar etiquetas"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M7 9h6M7 12h10M7 15h8"/></svg><span class="rotulo-menu">Gerar etiquetas</span></button>
+        <button data-ferr-ir="caixas" title="Criar caixas"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span class="rotulo-menu">Criar caixas</span></button>
+      </div>
     </nav>
     <div class="menu-rodape">
       <div class="menu-user" title="Usuário conectado"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span class="rotulo-menu" id="quem-nome"></span></div>
@@ -473,13 +481,9 @@ ol.ordem .on{flex:1;font-weight:500}
 </div>
 <main id="app"><div class="aviso"><h2>Carregando…</h2>Conectando ao sistema.</div></main>
 <section id="ferramentas" class="hidden" aria-label="Ferramentas">
-  <div class="ferr-abas">
-    <button data-ferr="corte" class="ativa">Aproveitamento de corte</button>
-    <button data-ferr="etiquetas">Gerar etiquetas</button>
-    <a class="ferr-sozinho" id="ferr-link" href="corte/" target="_blank" rel="noopener">Abrir sozinho ↗</a>
-  </div>
-  <iframe id="fr-corte" title="Aproveitamento de corte" data-src="corte/"></iframe>
+  <iframe id="fr-corte" title="Aproveitamento de corte" data-src="corte/" class="hidden"></iframe>
   <iframe id="fr-etiquetas" title="Gerar etiquetas" data-src="etiquetas/" class="hidden"></iframe>
+  <iframe id="fr-caixas" title="Criar caixas" data-src="caixas/" class="hidden"></iframe>
 </section>
 <div id="modal-raiz"></div>
 <input type="file" id="input-pdf" accept="application/pdf,.pdf" multiple hidden>
@@ -764,20 +768,25 @@ function inscreverHistorico(){
 /* ===================== Ferramentas (corte e etiquetas) ===================== */
 // As ferramentas ficam fora do #app para não recarregarem quando o painel atualiza.
 S.ferr = 'corte';
+const NOMES_FERR = {corte:'Aproveitamento de corte', etiquetas:'Gerar etiquetas', caixas:'Criar caixas'};
+function tituloAba(aba){ return aba==='ferramentas' ? (NOMES_FERR[S.ferr]||'') : (TITULOS[aba]||''); }
 function mostrarFerramentas(on){
   const sec = $('#ferramentas'); sec.classList.toggle('hidden', !on); document.body.classList.toggle('em-ferr', on);
   if (!on) return;
-  ['corte','etiquetas'].forEach(k=>{
+  Object.keys(NOMES_FERR).forEach(k=>{
     const fr = $('#fr-'+k), ativo = S.ferr===k;
     fr.classList.toggle('hidden', !ativo);
     if (ativo && !fr.getAttribute('src')) fr.setAttribute('src', fr.dataset.src);
   });
-  sec.querySelectorAll('[data-ferr]').forEach(b=>b.classList.toggle('ativa', b.dataset.ferr===S.ferr));
-  $('#ferr-link').setAttribute('href', S.ferr+'/');
 }
-document.addEventListener('click', e=>{
-  const b = e.target.closest('[data-ferr]'); if (!b) return;
-  S.ferr = b.dataset.ferr; mostrarFerramentas(true);
+function abrirGrupoFerr(abrir){
+  const g = $('#grupo-ferr'); g.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+  $('#sub-ferr').classList.toggle('hidden', !abrir);
+}
+$('#grupo-ferr').addEventListener('click', ()=>abrirGrupoFerr($('#grupo-ferr').getAttribute('aria-expanded')!=='true'));
+$('#sub-ferr').addEventListener('click', e=>{
+  const b = e.target.closest('[data-ferr-ir]'); if (!b) return;
+  S.ferr = b.dataset.ferrIr; S.aba = 'ferramentas'; S.confirmar = null; abrirGrupoFerr(true); fecharMenu(); render(true);
 });
 
 /* ===================== Renderização ===================== */
@@ -795,11 +804,12 @@ function render(focoBusca){
   $('#quem-nome').textContent = S.eu.nome;
   const abasPermitidas = S.eu.admin ? null : ['consulta','ferramentas'].concat(msgLiberada() ? ['mensagens'] : []);
   const abaAtual = !abasPermitidas || abasPermitidas.includes(S.aba) ? S.aba : 'consulta';
-  $('#abas').querySelectorAll('button').forEach(b=>{
+  $('#abas').querySelectorAll('button[data-aba]').forEach(b=>{
     b.classList.toggle('ativa', b.dataset.aba===abaAtual);
     b.classList.toggle('hidden', (abasPermitidas && !abasPermitidas.includes(b.dataset.aba)) || (b.dataset.aba==='mensagens' && !msgLiberada()) || (S.eu.admin && b.dataset.aba==='consulta'));
   });
-  $('#titulo-aba').textContent = TITULOS[abaAtual] || '';
+  $('#titulo-aba').textContent = tituloAba(abaAtual);
+  $('#abas').querySelectorAll('[data-ferr-ir]').forEach(b=>b.classList.toggle('ativa', abaAtual==='ferramentas' && b.dataset.ferrIr===S.ferr));
 
   const ativo = document.activeElement;
   const idFoco = ativo && ativo.id && ativo.id.startsWith('busca-') ? ativo.id : null;
@@ -824,7 +834,7 @@ function render(focoBusca){
   const rascunhos = {};
   app.querySelectorAll('[data-rascunho]').forEach(el=>{ rascunhos[el.dataset.rascunho] = el.type==='radio' ? (el.checked?el.value:rascunhos[el.dataset.rascunho]) : el.type==='checkbox' ? el.checked : el.value; });
 
-  const cabPagina = `<div class="cab-pagina"><h1>${esc(TITULOS[abaAtual]||'')}</h1><button class="data-btn" data-abrir-cal title="Abrir calendário de entregas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M8 14h2M12 14h2M16 14h0M8 17h2M12 17h2"/></svg><span data-hoje></span></button></div>`;
+  const cabPagina = `<div class="cab-pagina"><h1>${esc(tituloAba(abaAtual))}</h1><button class="data-btn" data-abrir-cal title="Abrir calendário de entregas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M8 14h2M12 14h2M16 14h0M8 17h2M12 17h2"/></svg><span data-hoje></span></button></div>`;
   app.innerHTML = cabPagina + (S.lentoAviso ? `<div class="faixa">A conexão está lenta — os dados podem ainda não estar atualizados.</div>` : '') + corpo;
   atualizarData();
 
