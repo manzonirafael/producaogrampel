@@ -214,7 +214,7 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 <div class="ed-h" style="margin-top:10px">Camadas</div>
 <div id="edCamadas"></div>
 <div class="ed-h" style="margin-top:10px">Atalhos</div>
-<div class="ed-dica">V seleção · \ linha · M retângulo · L elipse · H mão · Z zoom<br>Ctrl+Z desfaz · Ctrl+Y refaz<br>Ctrl+C / Ctrl+V copia e cola<br>Ctrl+D duplica · Ctrl+A tudo<br>Setas movem 0,5 mm (Shift: 5 mm)<br>Delete apaga · Esc solta</div>
+<div class="ed-dica">V seleção · \ linha · M retângulo · L elipse · H mão · Z zoom<br>Ctrl+Z desfaz · Ctrl+Y refaz<br>Ctrl+C / Ctrl+V copia e cola<br>Enter: mover com medidas / copiar<br>Ctrl+D repete o último movimento<br>Alt + arrastar duplica · Ctrl+A tudo<br>Setas movem 0,5 mm (Shift: 5 mm)<br>Delete apaga · Esc solta</div>
 </div>
 </div>
 <div class="ed-status"><span id="edPos">X — · Y —</span><span id="edZoom"></span><span id="edCont"></span><span style="flex:1"></span><span>Os pontos grudam nas pontas, cantos e meios dos outros traços.</span></div>
@@ -1233,7 +1233,9 @@ edSv.addEventListener('pointerdown',e=>{
    if(e.shiftKey){if(ED.sel.has(alvo.id))ED.sel.delete(alvo.id);else ED.sel.add(alvo.id);}
    else if(!ED.sel.has(alvo.id))ED.sel=new Set([alvo.id]);
    let anc=[];edSelObjs().forEach(o=>edChaves(o).forEach(q=>anc.push(q)));anc.sort((u,v)=>Math.hypot(u[0]-P[0],u[1]-P[1])-Math.hypot(v[0]-P[0],v[1]-P[1]));anc=[[P[0],P[1]]].concat(anc.slice(0,80));
-   edArr={t:'mov',P0:P,anc,orig:JSON.stringify(edSelObjs()),mexeu:false};edDesenhar();return;
+   let copias=null;
+   if(e.altKey){const novos=JSON.parse(JSON.stringify(edSelObjs()));ED.sel.clear();copias=[];novos.forEach(o=>{o.id=edId();ED.obj.push(o);ED.sel.add(o.id);copias.push(o.id);});}
+   edArr={t:'mov',P0:P,anc,orig:JSON.stringify(edSelObjs()),mexeu:false,copias};edDesenhar();return;
   }
   if(!e.shiftKey)ED.sel.clear();
   edArr={t:'marq',a:P};ED.marq=[P,P];edDesenhar();return;
@@ -1259,7 +1261,7 @@ edSv.addEventListener('pointermove',e=>{
   let dx=P[0]-A.P0[0],dy=P[1]-A.P0[1];
   if(e.shiftKey){if(Math.abs(dx)>Math.abs(dy))dy=0;else dx=0;ED.snap=null;}
   else{const g=edImaGrupo(A.anc.slice(1).length?A.anc.slice(1):A.anc,dx,dy,ED.sel);dx=g.dx;dy=g.dy;ED.snap=g.snap;}
-if(Math.hypot(dx,dy)*k>2)A.mexeu=true;ED.dXY=A.mexeu?[P,dx,dy]:null;
+  A.dx=dx;A.dy=dy;if(Math.hypot(dx,dy)*k>2)A.mexeu=true;ED.dXY=A.mexeu?[P,dx,dy]:null;
   if(A.mexeu)S.forEach(o=>edMover(o,dx,dy));
  }else if(A.t==='ponta'){
   const o=S[0],outra=A.w==='a'?o.b:o.a;let q;
@@ -1297,15 +1299,51 @@ edSv.addEventListener('pointerup',e=>{
   if((R.x1-R.x0)*ED.v.k>3||(R.y1-R.y0)*ED.v.k>3)ED.obj.forEach(o=>{if(edVisivel(o)&&edGeo(o).some(p=>p.some((q,i)=>i&&edSegRet(p[i-1],q,R))))ED.sel.add(o.id);});
   edDesenhar();return;}
  ED.snap=null;ED.dXY=null;ED.raioTxt=null;
- if(A.t==='mov'&&!A.mexeu){edDesenhar();return;}
+ if(A.t==='mov'&&!A.mexeu){if(A.copias){const c=new Set(A.copias);ED.obj=ED.obj.filter(o=>!c.has(o.id));ED.sel.clear();}edDesenhar();return;}
+ if(A.t==='mov')ED.ultimaT={dx:A.dx,dy:A.dy,copia:!!A.copias};
+ if(A.copias){edGravar();edTipos();return;}
  if(JSON.stringify(edSelObjs())!==A.orig)edGravar();else edDesenhar();
 });
 edSv.addEventListener('wheel',e=>{e.preventDefault();edZoomEm(edMundo(e),e.deltaY<0?1.15:1/1.15);},{passive:false});
 edSv.addEventListener('contextmenu',e=>e.preventDefault());
+/* mover com medidas (Enter) e repetir (Ctrl+D) */
+function edDeslocar(dx,dy,copia){
+ const S=edSelObjs();if(!S.length)return;
+ if(copia){const novos=JSON.parse(JSON.stringify(S));ED.sel.clear();novos.forEach(o=>{o.id=edId();edMover(o,dx,dy);ED.obj.push(o);ED.sel.add(o.id);});}
+ else S.forEach(o=>edMover(o,dx,dy));
+ ED.ultimaT={dx,dy,copia};edGravar();edTipos();
+}
+function edRepetir(){
+ const T=ED.ultimaT;
+ if(!T){$('edCont').textContent='Nada para repetir: use Enter (Mover) ou Alt + arrastar primeiro.';return;}
+ if(!ED.sel.size){$('edCont').textContent='Selecione o objeto para repetir o movimento.';return;}
+ edDeslocar(T.dx,T.dy,T.copia);
+}
+function edJanelaMover(){
+ const pop=$('edPop'),S=edSelObjs();if(!S.length)return;
+ const T=ED.ultimaT||{dx:0,dy:0},orig=JSON.stringify(S),f=v=>fm(Math.round(v*1000)/1000);
+ pop.innerHTML='<h3>Mover</h3><div class="g2"><div class="f"><label>Horizontal (mm)</label><input id="mvH" inputmode="decimal"></div><div class="f"><label>Vertical (mm)</label><input id="mvV" inputmode="decimal"></div><div class="f"><label>Distância (mm)</label><input id="mvD" inputmode="decimal"></div><div class="f"><label>Ângulo (°)</label><input id="mvA" inputmode="decimal"></div></div><label class="chk"><input type="checkbox" id="mvVis" checked> Visualizar</label><div class="imp"><button type="button" class="bt2" id="mvCop">Copiar</button><button type="button" class="bt2 pri" id="mvOk">OK</button><button type="button" class="bt2" id="mvNao">Cancelar</button></div><div class="ed-dica" style="margin-top:6px">Vertical positivo desce. Ângulo 0° = para a direita, 90° = para cima.</div>';
+ const r=$('edArea').getBoundingClientRect();pop.style.width='290px';pop.style.left=Math.max(10,r.width-310)+'px';pop.style.top='12px';pop.classList.remove('oculto');
+ let dx=T.dx,dy=T.dy;
+ const preencher=quem=>{if(quem!=='hv'){$('mvH').value=f(dx);$('mvV').value=f(dy);}if(quem!=='da'){$('mvD').value=f(Math.hypot(dx,dy));$('mvA').value=f(Math.hypot(dx,dy)?((-Math.atan2(dy,dx)*180/Math.PI)%360+360)%360:0);}};
+ const restaurar=()=>{const O=JSON.parse(orig);edSelObjs().forEach((o,i)=>Object.assign(o,O[i]));};
+ const ver=()=>{restaurar();if($('mvVis').checked)edSelObjs().forEach(o=>edMover(o,dx,dy));edDesenhar();};
+ preencher();ver();
+ ['mvH','mvV'].forEach(id=>$(id).addEventListener('input',()=>{dx=num($('mvH').value)||0;dy=num($('mvV').value)||0;preencher('hv');ver();}));
+ ['mvD','mvA'].forEach(id=>$(id).addEventListener('input',()=>{const d=num($('mvD').value)||0,a=(num($('mvA').value)||0)*Math.PI/180;dx=d*Math.cos(a);dy=-d*Math.sin(a);if(Math.abs(dx)<1e-9)dx=0;if(Math.abs(dy)<1e-9)dy=0;preencher('da');ver();}));
+ $('mvVis').onchange=ver;
+ const fechar=()=>{ED.cancelMover=null;pop.classList.add('oculto');pop.onkeydown=null;};
+ ED.cancelMover=()=>$('mvNao').click();
+ $('mvNao').onclick=()=>{restaurar();fechar();edDesenhar();};
+ $('mvOk').onclick=()=>{restaurar();fechar();edDeslocar(dx,dy,false);};
+ $('mvCop').onclick=()=>{restaurar();fechar();edDeslocar(dx,dy,true);};
+ pop.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();$('mvOk').click();}if(ev.key==='Escape'){ev.preventDefault();$('mvNao').click();}};
+ setTimeout(()=>{$('mvH').focus();$('mvH').select();},0);
+}
 /* janelinha para digitar medidas (clique sem arrastar) */
-function edPopFechar(){$('edPop').classList.add('oculto');}
+function edPopFechar(){if(ED.cancelMover){ED.cancelMover();return;}$('edPop').classList.add('oculto');}
 function edPopMedidas(a,e){
- const t=ED.tool,pop=$('edPop'),r=$('edArea').getBoundingClientRect();
+ const t=ED.tool,pop=$('edPop'),r=$('edArea').getBoundingClientRect();pop.style.width='';
  const campos=t==='line'?[['pmC','Comprimento (mm)','100'],['pmA','Ângulo (°)','0']]:[['pmL','Largura (mm)','100'],['pmH','Altura (mm)','50']];
  pop.innerHTML='<h3>'+({line:'Linha',rect:'Retângulo',ell:'Elipse'})[t]+'</h3><div class="g2">'+campos.map(([id,l,v])=>'<div class="f"><label>'+l+'</label><input id="'+id+'" inputmode="decimal" value="'+(ED.ultimo&&ED.ultimo[t]&&ED.ultimo[t][id]||v)+'"></div>').join('')+'</div><div class="imp"><button type="button" class="bt2 pri" id="pmOk">Criar</button><button type="button" class="bt2" id="pmNao">Cancelar</button></div>';
  pop.style.left=Math.min(e.clientX-r.left+12,r.width-230)+'px';pop.style.top=Math.min(e.clientY-r.top+12,r.height-150)+'px';pop.classList.remove('oculto');
@@ -1330,18 +1368,21 @@ document.addEventListener('keydown',e=>{
  if(c&&(K==='a'||K==='A')){e.preventDefault();ED.sel=new Set(ED.obj.filter(edVisivel).map(o=>o.id));edDesenhar();return;}
  if(c&&(K==='c'||K==='C')){ED.clip=JSON.stringify(edSelObjs());return;}
  if(c&&(K==='x'||K==='X')){ED.clip=JSON.stringify(edSelObjs());edApagar();return;}
- if(c&&(K==='v'||K==='V'||K==='d'||K==='D')){e.preventDefault();const fonte=(K==='d'||K==='D')?JSON.stringify(edSelObjs()):ED.clip;if(!fonte)return;const L=JSON.parse(fonte);if(!L.length)return;ED.sel.clear();L.forEach(o=>{o.id=edId();edMover(o,5,5);ED.obj.push(o);ED.sel.add(o.id);});if(K==='v'||K==='V')ED.clip=JSON.stringify(L);edGravar();edTipos();return;}
+ if(c&&(K==='d'||K==='D')){e.preventDefault();edRepetir();return;}
+ if(c&&(K==='v'||K==='V')){e.preventDefault();const fonte=ED.clip;if(!fonte)return;const L=JSON.parse(fonte);if(!L.length)return;ED.sel.clear();L.forEach(o=>{o.id=edId();edMover(o,5,5);ED.obj.push(o);ED.sel.add(o.id);});ED.clip=JSON.stringify(L);edGravar();edTipos();return;}
  if(c&&K==='0'){e.preventDefault();edVerTudo();return;}
  if(c&&(K==='+'||K==='=')){e.preventDefault();const r=edSv.getBoundingClientRect();edZoomEm([ED.v.x0+r.width/2/ED.v.k,ED.v.y0+r.height/2/ED.v.k],1.4);return;}
  if(c&&K==='-'){e.preventDefault();const r=edSv.getBoundingClientRect();edZoomEm([ED.v.x0+r.width/2/ED.v.k,ED.v.y0+r.height/2/ED.v.k],1/1.4);return;}
  if(c)return;
  if(K==='Delete'||K==='Backspace'){e.preventDefault();edApagar();return;}
+ if(K==='Enter'&&ED.sel.size){e.preventDefault();edJanelaMover();return;}
+ if(K==='Alt'){e.preventDefault();return;}
  if(K==='Escape'){ED.sel.clear();ED.prev=null;edArr=null;edPopFechar();edDesenhar();return;}
  if(K.startsWith('Arrow')&&ED.sel.size){e.preventDefault();const d=e.shiftKey?5:0.5;edSelObjs().forEach(o=>edMover(o,K==='ArrowLeft'?-d:K==='ArrowRight'?d:0,K==='ArrowUp'?-d:K==='ArrowDown'?d:0));edGravar();return;}
  const mapa={v:'sel',V:'sel','\\':'line',m:'rect',M:'rect',l:'ell',L:'ell',h:'hand',H:'hand',z:'zoom',Z:'zoom'};
  if(mapa[K])edFerramenta(mapa[K]);
 });
-document.addEventListener('keyup',e=>{if(e.key===' '&&ED.espaco){ED.espaco=false;edFerramenta(ED.tool);}});
+document.addEventListener('keyup',e=>{if(vista==='livre'&&e.key==='Alt')e.preventDefault();if(e.key===' '&&ED.espaco){ED.espaco=false;edFerramenta(ED.tool);}});
 window.addEventListener('resize',()=>{if(vista==='livre'){edVB();edDesenhar();}});
 /* trazer faca / abrir arquivo */
 function edDeLinhas(listas,manter){
