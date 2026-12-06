@@ -97,6 +97,12 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 .ed-pop h3{font:700 12px Inter,sans-serif;color:var(--azul);margin:0 0 6px}
 .ed-pop .imp{margin-top:8px}
 .ed-pan{right:12px;top:12px}
+.ed-cantos{display:grid;grid-template-columns:12px 1fr 28px 1fr 12px;grid-template-rows:30px 30px;gap:4px;align-items:center}
+.ed-cantos input{width:100%;height:28px;border:1px solid var(--line);border-radius:7px;padding:0 6px;font:13px Inter,sans-serif}
+.ed-cantos button{grid-row:1/3;grid-column:3;width:28px;height:28px;border:1px solid var(--line);border-radius:7px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.ed-cantos button svg{width:16px;height:16px;stroke:currentColor}
+.ed-cantos button.on{background:var(--azul);border-color:var(--azul);color:#fff}
+.ec{width:10px;height:10px;border:0 solid #8a94a6}.ec0{border-width:2px 0 0 2px;border-top-left-radius:6px}.ec1{border-width:2px 2px 0 0;border-top-right-radius:6px}.ec2{border-width:0 2px 2px 0;border-bottom-right-radius:6px}.ec3{border-width:0 0 2px 2px;border-bottom-left-radius:6px}
 .ed-cor{display:grid;grid-template-columns:18px 86px repeat(4,44px);gap:4px;align-items:center;font-size:12px;margin:3px 0}
 .ed-cor input{width:44px;height:26px;border:1px solid var(--line);border-radius:6px;padding:0 4px;font:12px Inter,sans-serif}
 .ed-cor span.sw{width:16px;height:16px;border-radius:4px}
@@ -181,8 +187,8 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 <div class="ed-tools" id="edTools">
 <button type="button" data-tool="sel" title="Seleção (V): clique, arraste para mover, puxe os quadradinhos para mudar o tamanho. Shift soma à seleção." class="on"><svg viewBox="0 0 24 24"><path d="M6 3l12 9-6 1 3 7-3 1-3-7-3 4z"/></svg></button>
 <button type="button" data-tool="line" title="Linha (\): arraste para desenhar, ou clique uma vez para digitar comprimento e ângulo. Shift trava em 45°."><svg viewBox="0 0 24 24"><path d="M5 19L19 5" fill="none" stroke-width="2"/></svg></button>
-<button type="button" data-tool="rect" title="Retângulo (M): arraste, ou clique para digitar as medidas. Shift faz quadrado, Alt desenha a partir do centro."><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" fill="none" stroke-width="2"/></svg></button>
-<button type="button" data-tool="rrect" title="Retângulo arredondado: igual ao retângulo, com raio nos cantos."><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="4" fill="none" stroke-width="2"/></svg></button>
+<button type="button" data-tool="rect" title="Retângulo (M): arraste, ou clique para digitar as medidas. Shift faz quadrado, Alt desenha a partir do centro. Depois de criado, arredonde os cantos no painel da direita ou puxando as bolinhas dos cantos."><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" fill="none" stroke-width="2"/></svg></button>
+
 <button type="button" data-tool="ell" title="Elipse (L): arraste, ou clique para digitar as medidas. Shift faz círculo, Alt desenha a partir do centro."><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="6" fill="none" stroke-width="2"/></svg></button>
 <button type="button" data-tool="hand" title="Mão (H): arraste para mover a tela. Também funciona segurando a barra de espaço."><svg viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 013 0v5V4.5a1.5 1.5 0 013 0V11V6a1.5 1.5 0 013 0v8c0 4-3 7-6.5 7S6 19 5 17l-2-4a1.5 1.5 0 012.6-1.5L8 14" fill="none" stroke-width="1.6"/></svg></button>
 <button type="button" data-tool="zoom" title="Zoom (Z): clique para aproximar, Alt + clique para afastar. A rodinha do mouse também dá zoom."><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke-width="2"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5" fill="none" stroke-width="2"/></svg></button>
@@ -201,7 +207,10 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 <div class="ed-props">
 <div class="ed-h">Posição e tamanho (mm)</div>
 <div class="g2"><div class="f"><label>X</label><input id="epX" inputmode="decimal"></div><div class="f"><label>Y</label><input id="epY" inputmode="decimal"></div><div class="f"><label>Largura</label><input id="epL" inputmode="decimal"></div><div class="f"><label>Altura</label><input id="epA" inputmode="decimal"></div></div>
-<div class="f oculto" id="epRBox" style="margin-top:6px"><label>Raio dos cantos</label><input id="epR" inputmode="decimal"></div>
+<div class="oculto" id="epRBox"><div class="ed-h" style="margin-top:10px">Cantos do retângulo (mm)</div>
+<div class="ed-cantos"><span class="ec ec0"></span><input id="epR0" inputmode="decimal" title="Canto de cima, à esquerda"><button type="button" id="epRLig" class="on" title="Ligado: os 4 cantos com o mesmo raio. Clique para soltar e mudar cada canto."><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.6 0l3-3a4 4 0 00-5.6-5.6l-1 1M14 10a4 4 0 00-5.6 0l-3 3a4 4 0 005.6 5.6l1-1" fill="none" stroke-width="2"/></svg></button><input id="epR1" inputmode="decimal" title="Canto de cima, à direita"><span class="ec ec1"></span>
+<span class="ec ec3"></span><input id="epR3" inputmode="decimal" title="Canto de baixo, à esquerda"><span></span><input id="epR2" inputmode="decimal" title="Canto de baixo, à direita"><span class="ec ec2"></span></div>
+<label class="chk"><input type="checkbox" id="epRDim"> Dimensionar cantos</label></div>
 <div class="ed-h" style="margin-top:10px">Camadas</div>
 <div id="edCamadas"></div>
 <div class="ed-h" style="margin-top:10px">Atalhos</div>
@@ -1041,41 +1050,77 @@ window.__ed=ED;let edUid=1;const edId=()=>'o'+(edUid++);
 const edSv=$('edSv');
 function edGeo(o){
  if(o.k==='line')return [[o.a,o.b]];
- if(o.k==='rect'){const x0=Math.min(o.x,o.x+o.w),y0=Math.min(o.y,o.y+o.h),x1=Math.max(o.x,o.x+o.w),y1=Math.max(o.y,o.y+o.h);return [o.r>0.05?retRedondo(x0,y0,x1,y1,o.r):[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]]];}
+ if(o.k==='rect'){const x0=Math.min(o.x,o.x+o.w),y0=Math.min(o.y,o.y+o.h),x1=Math.max(o.x,o.x+o.w),y1=Math.max(o.y,o.y+o.h);return [retCantos(x0,y0,x1,y1,edRaios(o))];}
  if(o.k==='ell'){const cx=o.x+o.w/2,cy=o.y+o.h/2,rx=Math.abs(o.w/2),ry=Math.abs(o.h/2),p=[];for(let i=0;i<=96;i++){const a=i/96*2*Math.PI;p.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)]);}return [p];}
  if(o.k==='path')return [o.closed?[...o.pts,o.pts[0]]:o.pts];
  return [];
+}
+function edRaios(o){const m=Math.min(Math.abs(o.w),Math.abs(o.h))/2,r=o.rc||[o.r||0,o.r||0,o.r||0,o.r||0];return r.map(v=>Math.max(0,Math.min(+v||0,m)));}
+function retCantos(x0,y0,x1,y1,r){
+ const p=[],C=[[x0+r[0],y0+r[0],r[0],Math.PI],[x1-r[1],y0+r[1],r[1],1.5*Math.PI],[x1-r[2],y1-r[2],r[2],0],[x0+r[3],y1-r[3],r[3],0.5*Math.PI]];
+ C.forEach(([cx,cy,rr,a0])=>{if(rr<0.01){p.push([cx,cy]);return;}const n=Math.max(4,Math.ceil(rr*1.2));for(let i=0;i<=n;i++){const a=a0+Math.PI/2*i/n;p.push([cx+rr*Math.cos(a),cy+rr*Math.sin(a)]);}});
+ p.push([p[0][0],p[0][1]]);return p;
 }
 function edCaixa(lista){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;lista.forEach(o=>edGeo(o).forEach(p=>p.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);})));return x0>x1?null:{x0,y0,x1,y1,w:x1-x0,h:y1-y0};}
 function edMover(o,dx,dy){if(o.k==='line'){o.a=[o.a[0]+dx,o.a[1]+dy];o.b=[o.b[0]+dx,o.b[1]+dy];}else if(o.k==='path')o.pts=o.pts.map(([x,y])=>[x+dx,y+dy]);else{o.x+=dx;o.y+=dy;}}
 function edEscalar(o,B0,B1){
  const sx=B0.w>1e-6?B1.w/B0.w:1,sy=B0.h>1e-6?B1.h/B0.h:1,f=([x,y])=>[B1.x0+(x-B0.x0)*sx,B1.y0+(y-B0.y0)*sy];
  if(o.k==='line'){o.a=f(o.a);o.b=f(o.b);}else if(o.k==='path')o.pts=o.pts.map(f);
- else{const p=f([o.x,o.y]),q=f([o.x+o.w,o.y+o.h]);o.x=p[0];o.y=p[1];o.w=q[0]-p[0];o.h=q[1]-p[1];}
+ else{const p=f([o.x,o.y]),q=f([o.x+o.w,o.y+o.h]);o.x=p[0];o.y=p[1];o.w=q[0]-p[0];o.h=q[1]-p[1];if(o.k==='rect'&&ED.dimCantos){const k=Math.min(Math.abs(sx),Math.abs(sy));o.rc=edRaios(Object.assign({},o,{w:1e9,h:1e9})).map(v=>v*k);}}
 }
-function edChaves(o){
- if(o.k==='line')return [o.a,o.b,[(o.a[0]+o.b[0])/2,(o.a[1]+o.b[1])/2]];
+function edChaves(o){ // [x, y, nome]
+ if(o.k==='line')return [[...o.a,'âncora'],[...o.b,'âncora'],[(o.a[0]+o.b[0])/2,(o.a[1]+o.b[1])/2,'meio']];
  if(o.k==='rect'||o.k==='ell'){const x0=Math.min(o.x,o.x+o.w),y0=Math.min(o.y,o.y+o.h),x1=Math.max(o.x,o.x+o.w),y1=Math.max(o.y,o.y+o.h),cx=(x0+x1)/2,cy=(y0+y1)/2;
-  return o.k==='ell'?[[cx,y0],[x1,cy],[cx,y1],[x0,cy],[cx,cy]]:[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[cx,y0],[x1,cy],[cx,y1],[x0,cy],[cx,cy]];}
- if(o.k==='path')return o.pts.length>400?[o.pts[0],o.pts[o.pts.length-1]]:o.pts;
+  if(o.k==='ell')return [[cx,y0,'âncora'],[x1,cy,'âncora'],[cx,y1,'âncora'],[x0,cy,'âncora'],[cx,cy,'centro']];
+  const r=edRaios(o),L=[[cx,y0,'meio'],[x1,cy,'meio'],[cx,y1,'meio'],[x0,cy,'meio'],[cx,cy,'centro']];
+  [[x0,y0,1,1,r[0]],[x1,y0,-1,1,r[1]],[x1,y1,-1,-1,r[2]],[x0,y1,1,-1,r[3]]].forEach(([x,y,sx,sy,rr])=>{if(rr<0.01)L.push([x,y,'âncora']);else L.push([x+sx*rr,y,'âncora'],[x,y+sy*rr,'âncora'],[x,y,'canto']);});
+  return L;}
+ if(o.k==='path')return (o.pts.length>400?[o.pts[0],o.pts[o.pts.length-1]]:o.pts).map(q=>[q[0],q[1],'âncora']);
  return [];
 }
 const edVisivel=o=>ED.vis[o.tipo];
 const edSelObjs=()=>ED.obj.filter(o=>ED.sel.has(o.id));
 function edToque(o,P,tol){for(const p of edGeo(o))for(let i=1;i<p.length;i++)if(distSeg(P,p[i-1],p[i])<tol)return true;return false;}
-// imã: pontas, cantos e meios; se não achar, gruda na linha mais perto
-function edIma(P,excl){
- const tol=9/ED.v.k;let best=null,bd=tol;
- ED.obj.forEach(o=>{if(!edVisivel(o)||(excl&&excl.has(o.id)))return;edChaves(o).forEach(q=>{const d=Math.hypot(q[0]-P[0],q[1]-P[1]);if(d<bd){bd=d;best={p:[q[0],q[1]],tipo:'ponto'};}});});
+// guias inteligentes: âncora, meio, centro, interseção, caminho, alinhamento e ângulo
+function edInterSeg([A,B],[C,D]){const r=[B[0]-A[0],B[1]-A[1]],q=[D[0]-C[0],D[1]-C[1]],den=r[0]*q[1]-r[1]*q[0];if(Math.abs(den)<1e-12)return null;const t=((C[0]-A[0])*q[1]-(C[1]-A[1])*q[0])/den,u=((C[0]-A[0])*r[1]-(C[1]-A[1])*r[0])/den;return t>=-1e-9&&t<=1+1e-9&&u>=-1e-9&&u<=1+1e-9?[A[0]+t*r[0],A[1]+t*r[1]]:null;}
+function edProj(P,A,B){const dx=B[0]-A[0],dy=B[1]-A[1],L=dx*dx+dy*dy;let t=L?((P[0]-A[0])*dx+(P[1]-A[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));return [A[0]+t*dx,A[1]+t*dy];}
+let edCacheAlvos=null;
+function edAlvos(excl){const ch=[...(excl||[])].join()+'|'+ED.ver+'|'+ED.obj.length+'|'+JSON.stringify(ED.vis);if(edCacheAlvos&&edCacheAlvos.ch===ch)return edCacheAlvos;const vis=ED.obj.filter(o=>edVisivel(o)&&!(excl&&excl.has(o.id)));const pts=[],segs=[];vis.forEach(o=>{edChaves(o).forEach(q=>pts.push(q));edGeo(o).forEach(p=>{for(let i=1;i<p.length;i++)segs.push([p[i-1],p[i]]);});});edCacheAlvos={ch,pts,segs};return edCacheAlvos;}
+function edIma(P,excl,op){
+ op=op||{};const tol=9/ED.v.k,{pts,segs}=edAlvos(excl);
+ const extra=op.origem?[[op.origem[0],op.origem[1],'âncora']]:[];
+ let best=null,bd=tol;
+ for(const q of pts.concat(extra)){const d=Math.hypot(q[0]-P[0],q[1]-P[1]);if(d<bd){bd=d;best={p:[q[0],q[1]],tipo:'ponto',rot:q[2],d};}}
  if(best)return best;
- bd=tol*0.7;
- ED.obj.forEach(o=>{if(!edVisivel(o)||(excl&&excl.has(o.id)))return;edGeo(o).forEach(p=>{for(let i=1;i<p.length;i++){const A=p[i-1],B=p[i],dx=B[0]-A[0],dy=B[1]-A[1],L=dx*dx+dy*dy;if(!L)continue;let t=((P[0]-A[0])*dx+(P[1]-A[1])*dy)/L;t=Math.max(0,Math.min(1,t));const q=[A[0]+t*dx,A[1]+t*dy],d=Math.hypot(q[0]-P[0],q[1]-P[1]);if(d<bd){bd=d;best={p:q,tipo:'linha'};}}});});
- return best||{p:P,tipo:null};
+ const perto=segs.filter(([A,B])=>distSeg(P,A,B)<tol);
+ for(let i=0;i<perto.length&&i<60;i++)for(let j=i+1;j<perto.length&&j<60;j++){const X=edInterSeg(perto[i],perto[j]);if(X){const d=Math.hypot(X[0]-P[0],X[1]-P[1]);if(d<bd&&Math.hypot(X[0]-perto[i][0][0],X[1]-perto[i][0][1])>1e-6&&Math.hypot(X[0]-perto[i][1][0],X[1]-perto[i][1][1])>1e-6){bd=d;best={p:X,tipo:'ponto',rot:'interseção',d};}}}
+ if(best)return best;
+ bd=tol*0.8;for(const [A,B] of perto){const q=edProj(P,A,B),d=Math.hypot(q[0]-P[0],q[1]-P[1]);if(d<bd){bd=d;best={p:q,tipo:'linha',rot:'caminho',d};}}
+ if(best||op.soPontos)return best||{p:P,tipo:null,d:Infinity};
+ // alinhamento horizontal / vertical com outros pontos
+ const lim=tol*0.8;let gx=null,gy=null,ex=lim,ey=lim;
+ for(const q of pts.concat(extra)){const ax=Math.abs(q[0]-P[0]),ay=Math.abs(q[1]-P[1]);if(ax<ex){ex=ax;gx=q;}if(ay<ey){ey=ay;gy=q;}}
+ if(op.origem&&!gx&&!gy){const a=op.origem;for(let k=0;k<8;k++){const ang=k*Math.PI/4,u=[Math.cos(ang),Math.sin(ang)],t=(P[0]-a[0])*u[0]+(P[1]-a[1])*u[1];if(t<=0)continue;const q=[a[0]+t*u[0],a[1]+t*u[1]];if(Math.hypot(q[0]-P[0],q[1]-P[1])<lim)return {p:q,tipo:'guia',rot:(k*45)+'°',guias:[a],d:0};}}
+ if(gx||gy){const p=[gx?gx[0]:P[0],gy?gy[1]:P[1]];return {p,tipo:'guia',rot:gx&&gy?'interseção':'alinhado',guias:[gx,gy].filter(Boolean),d:0};}
+ return {p:P,tipo:null,d:Infinity};
+}
+// imã para um grupo que está sendo movido: testa todos os pontos da seleção
+function edImaGrupo(anc,dx,dy,excl){
+ let best=null;
+ for(const q of anc){const s=edIma([q[0]+dx,q[1]+dy],excl,{soPontos:true});if(s.tipo&&(!best||(s.tipo==='ponto')>(best.s.tipo==='ponto')||((s.tipo==='ponto')===(best.s.tipo==='ponto')&&s.d<best.s.d)))best={q,s};}
+ if(best)return {dx:best.s.p[0]-best.q[0],dy:best.s.p[1]-best.q[1],snap:best.s};
+ const {pts}=edAlvos(excl),lim=9/ED.v.k*0.8;let bx=null,by=null,ex=lim,ey=lim;
+ for(const q of anc){const X=q[0]+dx,Y=q[1]+dy;for(const t of pts){const ax=Math.abs(t[0]-X),ay=Math.abs(t[1]-Y);if(ax<ex){ex=ax;bx={q,t};}if(ay<ey){ey=ay;by={q,t};}}}
+ if(!bx&&!by)return {dx,dy,snap:null};
+ const ndx=bx?bx.t[0]-bx.q[0]:dx,ndy=by?by.t[1]-by.q[1]:dy,guias=[];
+ const pr=(bx||by).q,p=[pr[0]+ndx,pr[1]+ndy];
+ if(bx)guias.push([bx.t,[bx.q[0]+ndx,bx.q[1]+ndy]]);if(by)guias.push([by.t,[by.q[0]+ndx,by.q[1]+ndy]]);
+ return {dx:ndx,dy:ndy,snap:{p,tipo:'guia',rot:bx&&by?'interseção':'alinhado',pares:guias}};
 }
 function edTrava45(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ang=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4);return [a[0]+L*Math.cos(ang),a[1]+L*Math.sin(ang)];}
 /* histórico */
-function edGravar(){ED.hist=ED.hist.slice(0,ED.hp+1);ED.hist.push(JSON.stringify(ED.obj));if(ED.hist.length>200)ED.hist.shift();ED.hp=ED.hist.length-1;ED.sujo=true;edDesenhar();}
-function edVoltar(d){const n=ED.hp+d;if(n<0||n>=ED.hist.length)return;ED.hp=n;ED.obj=JSON.parse(ED.hist[n]);ED.sel=new Set([...ED.sel].filter(id=>ED.obj.some(o=>o.id===id)));ED.sujo=true;edDesenhar();}
+function edGravar(){ED.ver=(ED.ver||0)+1;ED.hist=ED.hist.slice(0,ED.hp+1);ED.hist.push(JSON.stringify(ED.obj));if(ED.hist.length>200)ED.hist.shift();ED.hp=ED.hist.length-1;ED.sujo=true;edDesenhar();}
+function edVoltar(d){const n=ED.hp+d;if(n<0||n>=ED.hist.length)return;ED.ver=(ED.ver||0)+1;ED.hp=n;ED.obj=JSON.parse(ED.hist[n]);ED.sel=new Set([...ED.sel].filter(id=>ED.obj.some(o=>o.id===id)));ED.sujo=true;edDesenhar();}
 /* vista */
 function edVB(){const r=edSv.getBoundingClientRect();if(!r.width)return;const v=ED.v;edSv.setAttribute('viewBox',[v.x0,v.y0,r.width/v.k,r.height/v.k].join(' '));
  const g=v.k*10>=40?10:v.k*50>=40?50:100;const pat=$('edGrade');pat.setAttribute('width',g);pat.setAttribute('height',g);$('edGradeP').setAttribute('d','M'+g+' 0H0V'+g);$('edGradeP').setAttribute('stroke-width',1/v.k);
@@ -1110,16 +1155,24 @@ function edSobre(){
  if(ED.prev&&ED.prev.k==='line'){const [a,b]=[ED.prev.a,ED.prev.b],L=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=-Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;s+=edEtiqueta(b,fm(Math.round(L*10)/10)+' mm · '+fm(Math.round(((ang%360)+360)%360*10)/10)+'°');}
  else if(ED.prev){const B=edCaixa([ED.prev]);s+=edEtiqueta([B.x1,B.y1],fm(Math.round(B.w*10)/10)+' × '+fm(Math.round(B.h*10)/10)+' mm');}
  if(ED.marq){const [a,b]=ED.marq;s+='<rect x="'+Math.min(a[0],b[0])+'" y="'+Math.min(a[1],b[1])+'" width="'+Math.abs(b[0]-a[0])+'" height="'+Math.abs(b[1]-a[1])+'" fill="rgba(31,111,235,.07)" stroke="'+azul+'" stroke-width="'+(1/k)+'"/>';}
- if(ED.snap&&ED.snap.tipo){const p=ED.snap.p,r=5/k;s+=ED.snap.tipo==='ponto'?'<rect x="'+(p[0]-r)+'" y="'+(p[1]-r)+'" width="'+2*r+'" height="'+2*r+'" fill="none" stroke="#d9480f" stroke-width="'+(1.4/k)+'"/>':'<path d="M'+(p[0]-r)+' '+(p[1]-r)+'L'+(p[0]+r)+' '+(p[1]+r)+'M'+(p[0]-r)+' '+(p[1]+r)+'L'+(p[0]+r)+' '+(p[1]-r)+'" stroke="#d9480f" stroke-width="'+(1.4/k)+'"/>';}
+ if(ED.snap&&ED.snap.tipo){const p=ED.snap.p,r=4/k,mg='#e0218a',w=1/k;
+  if(ED.snap.tipo==='guia'){const pares=ED.snap.pares||(ED.snap.guias||[]).map(g=>[g,p]);pares.forEach(([g,q])=>{const dx=q[0]-g[0],dy=q[1]-g[1],L=Math.hypot(dx,dy)||1,ext=30/k;s+='<line x1="'+(g[0]-dx/L*ext)+'" y1="'+(g[1]-dy/L*ext)+'" x2="'+(q[0]+dx/L*ext)+'" y2="'+(q[1]+dy/L*ext)+'" stroke="'+mg+'" stroke-width="'+w+'"/>';});}
+  else if(ED.snap.tipo==='ponto')s+='<rect x="'+(p[0]-r)+'" y="'+(p[1]-r)+'" width="'+2*r+'" height="'+2*r+'" fill="none" stroke="'+mg+'" stroke-width="'+(1.3*w)+'"/>';
+  if(ED.snap.rot)s+='<text x="'+(p[0]+7/k)+'" y="'+(p[1]-7/k)+'" fill="'+mg+'" style="font:600 '+(11/k)+'px Inter,sans-serif">'+ED.snap.rot+'</text>';}
+ if(ED.raioTxt)s+=edEtiqueta(ED.raioTxt[0],ED.raioTxt[1]);
+ if(ED.dXY){const [p,dx,dy]=ED.dXY;s+=edEtiqueta(p,'dX '+fm(Math.round(dx*10)/10)+' · dY '+fm(Math.round(dy*10)/10)+' mm');}
+ const S1=edSelObjs();if(S1.length===1&&S1[0].k==='rect'&&ED.tool==='sel')edWidgets(S1[0]).forEach(w=>s+='<circle cx="'+w.p[0]+'" cy="'+w.p[1]+'" r="'+3.5/k+'" fill="#fff" stroke="#1f6feb" stroke-width="'+(1.2/k)+'"/><circle cx="'+w.p[0]+'" cy="'+w.p[1]+'" r="'+1.2/k+'" fill="#1f6feb"/>');
  $('edOv').innerHTML=s;
 }
+function edWidgets(o){const x0=Math.min(o.x,o.x+o.w),y0=Math.min(o.y,o.y+o.h),x1=Math.max(o.x,o.x+o.w),y1=Math.max(o.y,o.y+o.h),r=edRaios(o),k=ED.v.k,m=Math.min(x1-x0,y1-y0)/2;
+ if(m*k<24)return [];return [[x0,y0,1,1],[x1,y0,-1,1],[x1,y1,-1,-1],[x0,y1,1,-1]].map(([x,y,sx,sy],i)=>{const d=Math.min(Math.max(r[i],14/k),m);return {i,c:[x,y],sx,sy,p:[x+sx*d,y+sy*d]};});}
 function edEtiqueta(p,t){const k=ED.v.k,fs=11/k,w=t.length*fs*0.58+10/k;return '<g transform="translate('+(p[0]+10/k)+','+(p[1]+10/k)+')"><rect width="'+w+'" height="'+fs*1.7+'" rx="'+3/k+'" fill="#0e1726" opacity=".85"/><text x="'+5/k+'" y="'+fs*1.2+'" fill="#fff" style="font:600 '+fs+'px Inter,sans-serif">'+t+'</text></g>';}
 /* painel de propriedades */
 function edProps(){
  const S=edSelObjs(),B=edCaixa(S),f=v=>fm(Math.round(v*100)/100);
  ['epX','epY','epL','epA'].forEach(id=>{if(document.activeElement!==$(id))$(id).value='';});
  if(B&&document.activeElement!==$('epX')){$('epX').value=f(B.x0);$('epY').value=f(B.y0);$('epL').value=f(B.w);$('epA').value=f(B.h);}
- const r=S.length===1&&S[0].k==='rect';$('epRBox').classList.toggle('oculto',!r);if(r&&document.activeElement!==$('epR'))$('epR').value=f(S[0].r||0);
+ const r=S.length===1&&S[0].k==='rect';$('epRBox').classList.toggle('oculto',!r);if(r){const R=edRaios(S[0]);[0,1,2,3].forEach(i=>{if(document.activeElement!==$('epR'+i))$('epR'+i).value=f(R[i]);});}$('epRLig').classList.toggle('on',ED.cantosLig!==false);$('epRDim').checked=!!ED.dimCantos;
  const lin=S.length===1&&S[0].k==='line';
  if(document.activeElement!==$('edComp')&&document.activeElement!==$('edAng')){
   if(lin){const o=S[0],dx=o.b[0]-o.a[0],dy=o.b[1]-o.a[1];$('edComp').value=f(Math.hypot(dx,dy));$('edAng').value=f(((-Math.atan2(dy,dx)*180/Math.PI)%360+360)%360);}
@@ -1133,8 +1186,10 @@ function edAplicarCaixa(){
  if(B0.w<1e-6)B1.w=0;if(B0.h<1e-6)B1.h=0;B1.x1=B1.x0+B1.w;B1.y1=B1.y0+B1.h;
  S.forEach(o=>edEscalar(o,B0,B1));edGravar();
 }
-['epX','epY','epL','epA','epR'].forEach(id=>{$(id).addEventListener('change',id==='epR'?()=>{}:edAplicarCaixa);$(id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape')$(id).blur();});});
-$('epR').addEventListener('change',()=>{const S=edSelObjs();if(S.length===1&&S[0].k==='rect'){S[0].r=Math.max(0,num($('epR').value)||0);edGravar();}});
+['epX','epY','epL','epA','epR0','epR1','epR2','epR3'].forEach(id=>{if(!id.startsWith('epR'))$(id).addEventListener('change',edAplicarCaixa);$(id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape')$(id).blur();});});
+[0,1,2,3].forEach(i=>$('epR'+i).addEventListener('change',()=>{const S=edSelObjs();if(S.length!==1||S[0].k!=='rect')return;const v=Math.max(0,num($('epR'+i).value)||0),R=edRaios(S[0]);if(ED.cantosLig!==false)S[0].rc=[v,v,v,v];else{R[i]=v;S[0].rc=R;}delete S[0].r;edGravar();}));
+$('epRLig').onclick=()=>{ED.cantosLig=ED.cantosLig===false;edProps();};
+$('epRDim').onchange=()=>{ED.dimCantos=$('epRDim').checked;};
 function edAplicarLinha(){
  const S=edSelObjs();if(S.length!==1||S[0].k!=='line')return;const o=S[0];
  const L=num($('edComp').value),A=num($('edAng').value);if(!(L>0)||!isFinite(A))return;
@@ -1158,7 +1213,7 @@ function edNovo(o){o.id=edId();o.tipo=o.tipo||ED.tipo;ED.obj.push(o);ED.sel=new 
 function edCaixaDe(a,b,sh,alt,k,r){
  let dx=b[0]-a[0],dy=b[1]-a[1];if(sh){const m=Math.max(Math.abs(dx),Math.abs(dy));dx=Math.sign(dx||1)*m;dy=Math.sign(dy||1)*m;}
  const o=alt?{k,x:a[0]-dx,y:a[1]-dy,w:2*dx,h:2*dy}:{k,x:a[0],y:a[1],w:dx,h:dy};
- if(o.w<0){o.x+=o.w;o.w=-o.w;}if(o.h<0){o.y+=o.h;o.h=-o.h;}if(k==='rect')o.r=r||0;return o;
+ if(o.w<0){o.x+=o.w;o.w=-o.w;}if(o.h<0){o.y+=o.h;o.h=-o.h;}if(k==='rect')o.rc=[0,0,0,0];return o;
 }
 let edArr=null;
 edSv.addEventListener('pointerdown',e=>{
@@ -1168,6 +1223,7 @@ edSv.addEventListener('pointerdown',e=>{
  if(ED.espaco||ED.tool==='hand'||e.button===1){edArr={t:'pan',sx:e.clientX,sy:e.clientY,x0:ED.v.x0,y0:ED.v.y0};edSv.style.cursor='grabbing';return;}
  if(ED.tool==='zoom'){edZoomEm(P,e.altKey?1/1.6:1.6);return;}
  if(ED.tool==='sel'){
+  {const S1=edSelObjs();if(S1.length===1&&S1[0].k==='rect'){const w=edWidgets(S1[0]).find(w=>Math.hypot(w.p[0]-P[0],w.p[1]-P[1])<6/k);if(w){edArr={t:'canto',w,P0:P,R0:edRaios(S1[0]),orig:JSON.stringify(S1)};return;}}}
   const h=edAlcas().find(h=>Math.abs(h.p[0]-P[0])<6/k&&Math.abs(h.p[1]-P[1])<6/k);
   const orig=JSON.stringify(edSelObjs());
   if(h&&(h.id==='a'||h.id==='b')){edArr={t:'ponta',w:h.id,orig};return;}
@@ -1176,7 +1232,7 @@ edSv.addEventListener('pointerdown',e=>{
   if(alvo){
    if(e.shiftKey){if(ED.sel.has(alvo.id))ED.sel.delete(alvo.id);else ED.sel.add(alvo.id);}
    else if(!ED.sel.has(alvo.id))ED.sel=new Set([alvo.id]);
-   let anc=P,bd=tol*1.5;edSelObjs().forEach(o=>edChaves(o).forEach(q=>{const d=Math.hypot(q[0]-P[0],q[1]-P[1]);if(d<bd){bd=d;anc=q;}}));
+   let anc=[];edSelObjs().forEach(o=>edChaves(o).forEach(q=>anc.push(q)));anc.sort((u,v)=>Math.hypot(u[0]-P[0],u[1]-P[1])-Math.hypot(v[0]-P[0],v[1]-P[1]));anc=[[P[0],P[1]]].concat(anc.slice(0,80));
    edArr={t:'mov',P0:P,anc,orig:JSON.stringify(edSelObjs()),mexeu:false};edDesenhar();return;
   }
   if(!e.shiftKey)ED.sel.clear();
@@ -1191,24 +1247,29 @@ edSv.addEventListener('pointermove',e=>{
  const A=edArr;
  if(A.t==='pan'){ED.v.x0=A.x0-(e.clientX-A.sx)/k;ED.v.y0=A.y0-(e.clientY-A.sy)/k;edVB();return;}
  if(A.t==='novo'){
-  let sn=edIma(P),b=sn.p;ED.snap=sn;
+  let sn=edIma(P,null,ED.tool==='line'?{origem:A.a}:{}),b=sn.p;ED.snap=sn;
   if(ED.tool==='line'){if(e.shiftKey){b=edTrava45(A.a,P);ED.snap=null;}ED.prev={k:'line',a:A.a,b,tipo:ED.tipo};}
-  else ED.prev=Object.assign(edCaixaDe(A.a,b,e.shiftKey,e.altKey,ED.tool==='ell'?'ell':'rect',ED.tool==='rrect'?3:0),{tipo:ED.tipo});
+  else ED.prev=Object.assign(edCaixaDe(A.a,b,e.shiftKey,e.altKey,ED.tool==='ell'?'ell':'rect'),{tipo:ED.tipo});
   edSobre();return;
  }
  if(A.t==='marq'){ED.marq=[A.a,P];edSobre();return;}
  const S=edSelObjs(),orig=JSON.parse(A.orig);
  S.forEach((o,i)=>Object.assign(o,JSON.parse(JSON.stringify(orig[i]))));
  if(A.t==='mov'){
-  let alvo=[A.anc[0]+P[0]-A.P0[0],A.anc[1]+P[1]-A.P0[1]];
-  if(e.shiftKey){const dx=alvo[0]-A.anc[0],dy=alvo[1]-A.anc[1];if(Math.abs(dx)>Math.abs(dy))alvo[1]=A.anc[1];else alvo[0]=A.anc[0];ED.snap=null;}
-  else{const sn=edIma(alvo,ED.sel);ED.snap=sn.tipo?sn:null;alvo=sn.p;}
-  const dx=alvo[0]-A.anc[0],dy=alvo[1]-A.anc[1];if(Math.hypot(dx,dy)*k>2)A.mexeu=true;
+  let dx=P[0]-A.P0[0],dy=P[1]-A.P0[1];
+  if(e.shiftKey){if(Math.abs(dx)>Math.abs(dy))dy=0;else dx=0;ED.snap=null;}
+  else{const g=edImaGrupo(A.anc.slice(1).length?A.anc.slice(1):A.anc,dx,dy,ED.sel);dx=g.dx;dy=g.dy;ED.snap=g.snap;}
+if(Math.hypot(dx,dy)*k>2)A.mexeu=true;ED.dXY=A.mexeu?[P,dx,dy]:null;
   if(A.mexeu)S.forEach(o=>edMover(o,dx,dy));
  }else if(A.t==='ponta'){
   const o=S[0],outra=A.w==='a'?o.b:o.a;let q;
+  if(!e.shiftKey){const sn=edIma(P,ED.sel,{origem:outra});ED.snap=sn.tipo?sn:null;q=sn.p;o[A.w]=q;edDesenhar();return;}
   if(e.shiftKey){q=edTrava45(outra,P);ED.snap=null;}else{const sn=edIma(P,ED.sel);ED.snap=sn.tipo?sn:null;q=sn.p;}
   o[A.w]=q;
+ }else if(A.t==='canto'){
+  const w=A.w,d=((P[0]-A.P0[0])*w.sx+(P[1]-A.P0[1])*w.sy)/2,o=S[0],m=Math.min(Math.abs(o.w),Math.abs(o.h))/2,R=[...A.R0];
+  if(ED.cantosLig!==false){const v=cl(R[w.i]+d,0,m);o.rc=[v,v,v,v];}else{R[w.i]=cl(R[w.i]+d,0,m);o.rc=R;}delete o.r;ED.snap={p:w.c,tipo:null};ED.dXY=null;
+  ED.raioTxt=[P,'Raio '+fm(Math.round(o.rc[w.i]*10)/10)+' mm'];
  }else if(A.t==='tam'){
   const sn=edIma(P,ED.sel);ED.snap=sn.tipo?sn:null;const q=sn.p,B=A.B0;let x0=B.x0,y0=B.y0,x1=B.x1,y1=B.y1;
   if(A.h.i===0)x0=Math.min(q[0],x1-0.1);if(A.h.i===2)x1=Math.max(q[0],x0+0.1);if(A.h.j===0)y0=Math.min(q[1],y1-0.1);if(A.h.j===2)y1=Math.max(q[1],y0+0.1);
@@ -1235,7 +1296,7 @@ edSv.addEventListener('pointerup',e=>{
  if(A.t==='marq'){const [a,b]=ED.marq,R={x0:Math.min(a[0],b[0]),y0:Math.min(a[1],b[1]),x1:Math.max(a[0],b[0]),y1:Math.max(a[1],b[1])};ED.marq=null;
   if((R.x1-R.x0)*ED.v.k>3||(R.y1-R.y0)*ED.v.k>3)ED.obj.forEach(o=>{if(edVisivel(o)&&edGeo(o).some(p=>p.some((q,i)=>i&&edSegRet(p[i-1],q,R))))ED.sel.add(o.id);});
   edDesenhar();return;}
- ED.snap=null;
+ ED.snap=null;ED.dXY=null;ED.raioTxt=null;
  if(A.t==='mov'&&!A.mexeu){edDesenhar();return;}
  if(JSON.stringify(edSelObjs())!==A.orig)edGravar();else edDesenhar();
 });
@@ -1245,13 +1306,13 @@ edSv.addEventListener('contextmenu',e=>e.preventDefault());
 function edPopFechar(){$('edPop').classList.add('oculto');}
 function edPopMedidas(a,e){
  const t=ED.tool,pop=$('edPop'),r=$('edArea').getBoundingClientRect();
- const campos=t==='line'?[['pmC','Comprimento (mm)','100'],['pmA','Ângulo (°)','0']]:[['pmL','Largura (mm)','100'],['pmH','Altura (mm)','50']].concat(t==='rrect'?[['pmR','Raio (mm)','3']]:[]);
- pop.innerHTML='<h3>'+({line:'Linha',rect:'Retângulo',rrect:'Retângulo arredondado',ell:'Elipse'})[t]+'</h3><div class="g2">'+campos.map(([id,l,v])=>'<div class="f"><label>'+l+'</label><input id="'+id+'" inputmode="decimal" value="'+(ED.ultimo&&ED.ultimo[t]&&ED.ultimo[t][id]||v)+'"></div>').join('')+'</div><div class="imp"><button type="button" class="bt2 pri" id="pmOk">Criar</button><button type="button" class="bt2" id="pmNao">Cancelar</button></div>';
+ const campos=t==='line'?[['pmC','Comprimento (mm)','100'],['pmA','Ângulo (°)','0']]:[['pmL','Largura (mm)','100'],['pmH','Altura (mm)','50']];
+ pop.innerHTML='<h3>'+({line:'Linha',rect:'Retângulo',ell:'Elipse'})[t]+'</h3><div class="g2">'+campos.map(([id,l,v])=>'<div class="f"><label>'+l+'</label><input id="'+id+'" inputmode="decimal" value="'+(ED.ultimo&&ED.ultimo[t]&&ED.ultimo[t][id]||v)+'"></div>').join('')+'</div><div class="imp"><button type="button" class="bt2 pri" id="pmOk">Criar</button><button type="button" class="bt2" id="pmNao">Cancelar</button></div>';
  pop.style.left=Math.min(e.clientX-r.left+12,r.width-230)+'px';pop.style.top=Math.min(e.clientY-r.top+12,r.height-150)+'px';pop.classList.remove('oculto');
  const ok=()=>{
   const v=id=>num($(id).value);ED.ultimo=ED.ultimo||{};ED.ultimo[t]={};campos.forEach(([id])=>ED.ultimo[t][id]=$(id).value);
   if(t==='line'){const L=v('pmC'),ang=(v('pmA')||0)*Math.PI/180;if(!(L>0))return;edNovo({k:'line',a:a,b:[a[0]+L*Math.cos(ang),a[1]-L*Math.sin(ang)]});}
-  else{const w=v('pmL'),h=v('pmH');if(!(w>0&&h>0))return;const o={k:t==='ell'?'ell':'rect',x:a[0],y:a[1],w,h};if(t==='rrect')o.r=Math.max(0,v('pmR')||0);if(t==='rect')o.r=0;edNovo(o);}
+  else{const w=v('pmL'),h=v('pmH');if(!(w>0&&h>0))return;const o={k:t==='ell'?'ell':'rect',x:a[0],y:a[1],w,h};if(t==='rect')o.rc=[0,0,0,0];edNovo(o);}
   edPopFechar();
  };
  $('pmOk').onclick=ok;$('pmNao').onclick=edPopFechar;
