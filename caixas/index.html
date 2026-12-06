@@ -22,6 +22,15 @@ header img{width:32px;height:32px;border-radius:7px}
 header h1{font:700 18px/1 Inter,sans-serif;margin:0;flex:1}
 .hexp{display:flex;gap:8px;align-items:center}
 .hexp select{height:34px;border:0;border-radius:8px;padding:0 10px;font:600 13px Inter,sans-serif;width:96px}
+.dd{position:relative}
+.dd-bt{height:34px;min-width:96px;border:0;border-radius:8px;background:#fff;color:var(--ink);font:600 13px Inter,sans-serif;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+.dd-lista{display:none;position:absolute;right:0;top:38px;margin:0;padding:4px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);min-width:120px;z-index:20}
+.dd.aberto .dd-lista{display:block}
+.dd-lista li{padding:7px 12px;border-radius:7px;color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}
+.dd-lista li:hover,.dd-lista li.sel{background:#e6ecf6;color:var(--azul)}
+.dd-tip{display:none;position:absolute;right:130px;width:280px;background:#0e1726;color:#fff;font:12.5px/1.45 Inter,sans-serif;padding:10px 12px;border-radius:10px;z-index:21;pointer-events:none}
+.dd-tip.on{display:block}
+.dd-tip::after{content:"";position:absolute;right:-6px;top:14px;border:6px solid transparent;border-right:0;border-left-color:#0e1726}
 .hexp .btn{height:34px;background:#fff;color:var(--azul);border:0;border-radius:8px;font:700 13px Inter,sans-serif;padding:0 16px;cursor:pointer}
 .wrap{flex:1;display:grid;grid-template-columns:340px minmax(0,1fr);gap:12px;padding:10px 12px 12px;min-height:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;overflow:auto}
@@ -47,8 +56,17 @@ header h1{font:700 18px/1 Inter,sans-serif;margin:0;flex:1}
 </head>
 <body>
 <header><img src="icons/icon-192.png" alt=""><h1>Criar caixas</h1>
-<div class="hexp"><select id="fmt">
-<option value="pdf">PDF</option><option value="dxf">DXF</option><option value="cf2">CF2</option><option value="svg">SVG</option><option value="plt">PLT</option><option value="png">PNG</option><option value="jpg">JPEG</option></select><button class="btn" id="exportar">Exportar</button></div></header>
+<div class="hexp"><input type="hidden" id="fmt" value="pdf">
+<div class="dd" id="dd"><button type="button" class="dd-bt" id="ddBt" aria-haspopup="listbox" aria-expanded="false"><span id="ddTxt">PDF</span><span aria-hidden="true">▾</span></button>
+<ul class="dd-lista" id="ddLista" role="listbox">
+<li role="option" data-v="pdf">PDF</li>
+<li role="option" data-v="dxf" data-tip="Desenho técnico em linhas, aceito pela maioria das mesas de corte, plotters e programas de CAD (AutoCAD, ArtiosCAD). Vem com as camadas CORTE e VINCO separadas.">DXF</li>
+<li role="option" data-v="cf2" data-tip="Formato padrão das facas de corte e vinco. É o que os faqueiros e softwares de embalagem (ArtiosCAD, Prinect) usam para fabricar a faca. Cada linha já vai marcada como corte ou vinco.">CF2</li>
+<li role="option" data-v="svg" data-tip="Desenho vetorial que abre no navegador, no Illustrator, no CorelDRAW e no Inkscape. Bom para editar a faca ou montar a arte por cima.">SVG</li>
+<li role="option" data-v="plt" data-tip="Formato HPGL usado por plotters de recorte e algumas mesas de corte mais antigas. Corte vai na caneta 1 e vinco na caneta 2.">PLT</li>
+<li role="option" data-v="png">PNG</li>
+<li role="option" data-v="jpg">JPEG</li>
+</ul><div class="dd-tip" id="ddTip" role="tooltip"></div></div><button class="btn" id="exportar">Exportar</button></div></header>
 <div class="wrap">
 <div class="card">
 <div class="sec"><h2>MODELO</h2>
@@ -329,6 +347,18 @@ $('espOutra').addEventListener('input',()=>{padroes();desenhar();});
 $('restaurar').onclick=()=>{manual={cT:false,cP:false,cF:false};padroes();desenhar();};
 ['mod','cantoF','X','Y','Z','G','gForma','gA1','gA2','T','tForma','pForma','trava','cotas'].forEach(id=>$(id).addEventListener('input',desenhar));
 $('exportar').onclick=exportar;
+{const dd=$('dd'),bt=$('ddBt'),lista=$('ddLista'),tip=$('ddTip');
+ const fechar=()=>{dd.classList.remove('aberto');bt.setAttribute('aria-expanded','false');tip.classList.remove('on');};
+ bt.onclick=e=>{e.stopPropagation();const ab=!dd.classList.contains('aberto');dd.classList.toggle('aberto',ab);bt.setAttribute('aria-expanded',ab?'true':'false');};
+ lista.querySelectorAll('li').forEach(li=>{
+  li.onclick=()=>{$('fmt').value=li.dataset.v;$('ddTxt').textContent=li.textContent;lista.querySelectorAll('li').forEach(x=>x.classList.toggle('sel',x===li));fechar();};
+  li.onmouseenter=()=>{if(!li.dataset.tip){tip.classList.remove('on');return;}tip.textContent=li.dataset.tip;tip.style.top=(38+li.offsetTop+li.offsetHeight/2-20)+'px';tip.style.right=(lista.offsetWidth+10)+'px';tip.classList.add('on');};
+  li.onmouseleave=()=>tip.classList.remove('on');
+ });
+ lista.querySelector('li').classList.add('sel');
+ document.addEventListener('click',e=>{if(!dd.contains(e.target))fechar();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar();});
+}
 $('mod').addEventListener('input',()=>{$('cantoBox').style.display=$('mod').value==='auto'?'block':'none';});
 $('gForma').addEventListener('input',()=>{$('angBox').style.display=$('gForma').value==='inclinada'?'grid':'none';});
 padroes();desenhar();
