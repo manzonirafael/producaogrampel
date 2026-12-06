@@ -464,23 +464,27 @@ function encaixar(o,r){
  const rots=$('sentido').value==='auto'?[0,90]:[+$('sentido').value];
  const modo=$('modoEnc').value;
  let melhor=null;
- const contar=(U,px,py,s)=>{ // posições das facas de uma rede de unidades
+ const contar=(U,px,py,s,fx,fy)=>{ // posições das facas de uma rede de unidades (fx, fy = deslocamento da rede)
   const pos=[];if(px<=0||py<=0)return pos;
-  for(let i=-1;i*py<=UHc+py;i++){
-   let x0=((i*s)%px+px)%px-px;
-   for(let x=x0;x<=UWc;x+=px)U.forEach(m=>{const X=x+m.x,Y=i*py+m.y;if(X>=0&&Y>=0&&X+m.v.w<=UWc&&Y+m.v.h<=UHc)pos.push({v:m.v,X,Y});});
+  for(let i=-2;i*py+fy<=UHc+py;i++){
+   const y=i*py+fy;let x0=((i*s+fx)%px+px)%px-2*px;
+   for(let x=x0;x<=UWc;x+=px)U.forEach(m=>{const X=x+m.x,Y=y+m.y;if(X>=0&&Y>=0&&X+m.v.w<=UWc&&Y+m.v.h<=UHc)pos.push({v:m.v,X,Y});});
   }
   return pos;
  };
+ const cands=[];
  const avaliar=(U,tipo,rot)=>{
   const Ud=perfilConj(U,true),Ur=perfilConj(U,false);
-  const px=Math.max(dxMin(Ud,Ur,0),1);
+  const largU=Ur.T.length,altU=Ur.L.length;
+  // passo horizontal: confere vizinhos a 1, 2, 3… passos (facas muito encaixadas)
+  let px=Math.max(dxMin(Ud,Ur,0),1);
   const passo=Math.max(1,Math.floor(px/24));
   for(let s=0;s<px;s+=passo){
-   let py=Math.max(dyMin(Ud,Ur,s),dyMin(Ud,Ur,s-px),dyMin(Ud,Ur,s+px),1);
-   if(!isFinite(py))continue;
-   const pos=contar(U,px,py,s);
-   if(!melhor||pos.length>melhor.pos.length)melhor={pos,tipo,rot};
+   let py=1;
+   for(let it=0;it<6;it++){let mudou=false;
+    for(let k=1;k*py<=altU+Ud.L.length;k++){const base=((k*s)%px+px)%px,jm=Math.ceil((largU+Ud.T.length)/px)+1;for(let j=-jm;j<=jm;j++){const d=dyMin(Ud,Ur,base+j*px);if(isFinite(d)&&Math.ceil(d/k)>py){py=Math.ceil(d/k);mudou=true;}}}
+    if(!mudou)break;}
+   cands.push({U,px,py,s,tipo,rot,dens:U.length/(px*py)});
   }
  };
  rots.forEach(rot=>{
@@ -488,13 +492,21 @@ function encaixar(o,r){
   if(A.w>UWc&&A.h>UHc)return;
   if(modo==='auto'||modo==='iguais')avaliar([{v:A,x:0,y:0}],'iguais',rot);
   if(modo==='auto'||modo==='lado'){
-   const st=Math.max(2,Math.floor(A.h/50));
-   for(let oy=-B.h;oy<=A.h;oy+=st){const ox=dxMin(A.Pd,B.Pr,oy);if(!isFinite(ox))continue;avaliar([{v:A,x:0,y:0},{v:B,x:ox,y:oy}],'lado',rot);}
+   const st=Math.max(1,Math.floor(A.h/80));
+   for(let oy=-Math.floor(A.h*0.5);oy<=Math.floor(A.h*0.5);oy+=st){const ox=dxMin(A.Pd,B.Pr,oy);if(!isFinite(ox))continue;avaliar([{v:A,x:0,y:0},{v:B,x:ox,y:oy}],'lado',rot);}
   }
   if(modo==='auto'||modo==='fileira'){
-   const st=Math.max(2,Math.floor(A.w/50));
-   for(let ox=-B.w;ox<=A.w;ox+=st){const oy=dyMin(A.Pd,B.Pr,ox);if(!isFinite(oy))continue;avaliar([{v:A,x:0,y:0},{v:B,x:ox,y:oy}],'fileira',rot);}
+   const st=Math.max(1,Math.floor(A.w/80));
+   for(let ox=-Math.floor(A.w*0.5);ox<=Math.floor(A.w*0.5);ox+=st){const oy=dyMin(A.Pd,B.Pr,ox);if(!isFinite(oy))continue;avaliar([{v:A,x:0,y:0},{v:B,x:ox,y:oy}],'fileira',rot);}
   }
+ });
+ // as redes mais densas são testadas em várias posições na folha
+ cands.forEach(c=>{const pos=contar(c.U,c.px,c.py,c.s,0,0);c.n0=pos.length;if(!melhor||pos.length>melhor.pos.length)melhor={pos,tipo:c.tipo,rot:c.rot};});
+ const porN=[...cands].sort((p,q)=>(q.n0-p.n0)||(q.dens-p.dens)).slice(0,30),porD=[...cands].sort((p,q)=>q.dens-p.dens).slice(0,30);
+ const vistos=new Set();
+ [...porN,...porD].forEach(c=>{
+  const chave=c.tipo+c.rot+'|'+c.px+'|'+c.py+'|'+c.s+'|'+c.U.map(m=>m.x+','+m.y).join(';');if(vistos.has(chave))return;vistos.add(chave);
+  const nf=12;for(let a=0;a<nf;a++)for(let b2=0;b2<nf;b2++){const pos=contar(c.U,c.px,c.py,c.s,Math.floor(c.px*a/nf),Math.floor(c.py*b2/nf));if(!melhor||pos.length>melhor.pos.length)melhor={pos,tipo:c.tipo,rot:c.rot};}
  });
  if(melhor)melhor.pos=melhor.pos.map(p=>({x:mg+p.X*RES,y:mg+p.Y*RES,S:p.v.S,rot:p.v.rot,area:p.v.Pr.area}));
  return {Wf,Hf,pin,mg,UW,UH,melhor,ab};
