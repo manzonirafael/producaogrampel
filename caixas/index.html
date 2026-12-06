@@ -59,6 +59,9 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--azul);
 <option value="rev">Tampa e fundo encaixe · reverso</option>
 <option value="reto">Tampa e fundo encaixe · mesmo lado</option>
 </select></div>
+<div class="f" id="cantoBox"><label for="cantoF">Canto do fundo automático (encontro dos vincos)</label><select id="cantoF">
+<option value="redondo">Arredondado (raio 0,6 mm)</option><option value="vivo">Canto vivo</option>
+</select></div>
 </div>
 <div class="sec">
 <h2>Medidas internas (mm)</h2>
@@ -174,7 +177,7 @@ function expandir(poly){
 
 /* ---------- geometria da caixa ---------- */
 function gerar(o){
- const {mod,X,Y,Z,g,e,cT,cP,cF,T,gF,tF,pF,trava,gA1,gA2}=o;
+ const {mod,X,Y,Z,g,e,cT,cP,cF,T,gF,tF,pF,trava,gA1,gA2,cantoF}=o;
  const cut=[],cre=[],lab=[];
  const P=[null,[0,X],[X,X+Z],[X+Z,2*X+Z],[2*X+Z,2*X+2*Z]],W=2*X+2*Z;
  // corpo
@@ -233,15 +236,22 @@ function gerar(o){
  // fundo automático
  function fundoAuto(y0){
   const u=Z,D=2*u/3,H=u/2,s=0.27;
-  [P[1],P[3]].forEach(([a,b])=>{
-   cre.push([[a,y0],[b,y0]]);
+  const RAIO=0.6;
+  [[P[1],P[2]],[P[3],P[4]]].forEach(([[a,b],[a2,b2]])=>{
+   cre.push([[a,y0],[b,y0]]);cre.push([[a2,y0],[b2-cF,y0]]);
    const st=Math.min(0.095*u,(D-H)*0.6),m=a+X/2-cF;
    const r=Math.max(cF,0.3),sh=2*cF,qd=Math.max(1.5,3*cF);
    const Qx=b-r-qd,Qy=y0+sh+r+qd,Ry=Qy+qd*0.7,Ex=b+sh-H;
-   cut.push([[a,y0],[a+s*D,y0+D],[m-st,y0+D],[m,y0+D-st],[m,y0+H],[Ex,y0+H],[Ex+(D-H),y0+D],[b-r,y0+D],[b-r,Ry],[Qx,Qy],[b,y0]]);
+   const far=[a2+0.25*H,y0+H];
+   // canto em /\ arredondado: o topo da curva fica no cruzamento dos vincos
+   let jy=y0,arco=[[b,y0]];
+   if(cantoF!=='vivo')for(let k=0;k<12;k++){
+    const ex=expandir([[Qx,Qy],[b,jy,RAIO],far]);arco=ex.slice(1,-1);
+    const topo=Math.min(...arco.map(p=>p[1]));jy-=topo-y0;
+   }
+   cut.push([[a,y0],[a+s*D,y0+D],[m-st,y0+D],[m,y0+D-st],[m,y0+H],[Ex,y0+H],[Ex+(D-H),y0+D],[b-r,y0+D],[b-r,Ry],[Qx,Qy],...arco,far,[b2-H-cF,y0+H],[b2-cF,y0],[b2,y0]]);
    cre.push([[Qx,Qy],[Ex,y0+H]]);
   });
-  [P[2],P[4]].forEach(([a,b])=>{cre.push([[a,y0],[b-cF,y0]]);cut.push([[a,y0],[a+0.25*H,y0+H],[b-H-cF,y0+H],[b-cF,y0],[b,y0]]);});
   lab.push({t:'FUNDO AUTOMÁTICO',x:X/2,y:y0+D*0.45});
  }
  tampa(0,-1,1);
@@ -258,7 +268,7 @@ function esp(){const v=$('esp').value;return v==='outra'?num($('espOutra').value
 function padroes(){const e=esp()||0;if(!manual.cT)$('cT').value=fm(e);if(!manual.cP)$('cP').value=fm(e+0.5);if(!manual.cF)$('cF').value=fm(e);}
 function ler(){
  const o={mod:$('mod').value,X:num($('X').value),Y:num($('Y').value),Z:num($('Z').value),g:num($('G').value),e:esp(),
-  cT:num($('cT').value)||0,cP:num($('cP').value)||0,cF:num($('cF').value)||0,T:num($('T').value),gF:$('gForma').value,tF:$('tForma').value,pF:$('pForma').value,trava:$('trava').value,gA1:num($('gA1').value)||0,gA2:num($('gA2').value)||0};
+  cT:num($('cT').value)||0,cP:num($('cP').value)||0,cF:num($('cF').value)||0,T:num($('T').value),gF:$('gForma').value,tF:$('tForma').value,pF:$('pForma').value,trava:$('trava').value,cantoF:$('cantoF').value,gA1:num($('gA1').value)||0,gA2:num($('gA2').value)||0};
  if(!(o.X>0&&o.Y>0&&o.Z>0))return {erro:'Preencha X, Y e Z com números maiores que zero.'};
  if(!(o.e>0))return {erro:'Escolha a espessura do papel.'};
  if(!(o.g>0))return {erro:'Preencha a largura da aba de colagem.'};
@@ -381,8 +391,9 @@ window.__caixas={gerar,ler,linhas,exportar};
 $('esp').addEventListener('change',()=>{$('espOutraBox').style.display=$('esp').value==='outra'?'block':'none';padroes();desenhar();});
 $('espOutra').addEventListener('input',()=>{padroes();desenhar();});
 $('restaurar').onclick=()=>{manual={cT:false,cP:false,cF:false};padroes();desenhar();};
-['mod','X','Y','Z','G','gForma','gA1','gA2','T','tForma','pForma','trava','cotas'].forEach(id=>$(id).addEventListener('input',desenhar));
+['mod','cantoF','X','Y','Z','G','gForma','gA1','gA2','T','tForma','pForma','trava','cotas'].forEach(id=>$(id).addEventListener('input',desenhar));
 $('exportar').onclick=exportar;
+$('mod').addEventListener('input',()=>{$('cantoBox').style.display=$('mod').value==='auto'?'block':'none';});
 $('gForma').addEventListener('input',()=>{$('angBox').style.display=$('gForma').value==='inclinada'?'grid':'none';});
 padroes();desenhar();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
