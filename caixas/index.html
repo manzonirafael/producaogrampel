@@ -99,9 +99,10 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 .ed-pan{right:12px;top:12px}
 .ed-cantos{display:grid;grid-template-columns:12px 1fr 28px 1fr 12px;grid-template-rows:30px 30px;gap:4px;align-items:center}
 .ed-cantos input{width:100%;height:28px;border:1px solid var(--line);border-radius:7px;padding:0 6px;font:13px Inter,sans-serif}
-.ed-cantos button{grid-row:1/3;grid-column:3;width:28px;height:28px;border:1px solid var(--line);border-radius:7px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.ed-cantos button{grid-row:1/3;grid-column:3;justify-self:center;width:28px;height:28px;border:1px solid var(--line);border-radius:7px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--mut)}
 .ed-cantos button svg{width:16px;height:16px;stroke:currentColor}
 .ed-cantos button.on{background:var(--azul);border-color:var(--azul);color:#fff}
+.ed-cantos .ec0,.ed-cantos .ec3{grid-column:1}.ed-cantos .ec1,.ed-cantos .ec2{grid-column:5}.ed-cantos #epR0,.ed-cantos #epR3{grid-column:2}.ed-cantos #epR1,.ed-cantos #epR2{grid-column:4}
 .ec{width:10px;height:10px;border:0 solid #8a94a6}.ec0{border-width:2px 0 0 2px;border-top-left-radius:6px}.ec1{border-width:2px 2px 0 0;border-top-right-radius:6px}.ec2{border-width:0 2px 2px 0;border-bottom-right-radius:6px}.ec3{border-width:0 0 2px 2px;border-bottom-left-radius:6px}
 .ed-cor{display:grid;grid-template-columns:18px 86px repeat(4,44px);gap:4px;align-items:center;font-size:12px;margin:3px 0}
 .ed-cor input{width:44px;height:26px;border:1px solid var(--line);border-radius:6px;padding:0 4px;font:12px Inter,sans-serif}
@@ -213,7 +214,7 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 <div class="g2"><div class="f"><label>X</label><input id="epX" inputmode="decimal"></div><div class="f"><label>Y</label><input id="epY" inputmode="decimal"></div><div class="f"><label>Largura</label><input id="epL" inputmode="decimal"></div><div class="f"><label>Altura</label><input id="epA" inputmode="decimal"></div></div>
 <div class="oculto" id="epRBox"><div class="ed-h" style="margin-top:10px">Cantos do retângulo (mm)</div>
 <div class="ed-cantos"><span class="ec ec0"></span><input id="epR0" inputmode="decimal" title="Canto de cima, à esquerda"><button type="button" id="epRLig" class="on" title="Ligado: os 4 cantos com o mesmo raio. Clique para soltar e mudar cada canto."><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.6 0l3-3a4 4 0 00-5.6-5.6l-1 1M14 10a4 4 0 00-5.6 0l-3 3a4 4 0 005.6 5.6l1-1" fill="none" stroke-width="2"/></svg></button><input id="epR1" inputmode="decimal" title="Canto de cima, à direita"><span class="ec ec1"></span>
-<span class="ec ec3"></span><input id="epR3" inputmode="decimal" title="Canto de baixo, à esquerda"><span></span><input id="epR2" inputmode="decimal" title="Canto de baixo, à direita"><span class="ec ec2"></span></div>
+<span class="ec ec3"></span><input id="epR3" inputmode="decimal" title="Canto de baixo, à esquerda"><input id="epR2" inputmode="decimal" title="Canto de baixo, à direita"><span class="ec ec2"></span></div>
 <label class="chk"><input type="checkbox" id="epRDim"> Dimensionar cantos</label></div>
 <div class="ed-h" style="margin-top:10px">Camadas</div>
 <div id="edCamadas"></div>
@@ -1211,6 +1212,8 @@ function edSobreCurvas(){
  edAlcasVisiveis().forEach(h=>{s+='<line x1="'+h.p[0]+'" y1="'+h.p[1]+'" x2="'+h.q[0]+'" y2="'+h.q[1]+'" stroke="'+az+'" stroke-width="'+(1/k)+'"/><circle cx="'+h.q[0]+'" cy="'+h.q[1]+'" r="'+3/k+'" fill="'+az+'"/>';});
  // elástico da caneta
  if(ED.tool==='pen'&&ED.pen&&ED.penMouse&&!edArr){const o=ED.obj.find(x=>x.id===ED.pen);if(o&&o.nos.length){const a=o.nos[o.nos.length-1],b={p:ED.penMouse,hi:null};const pts=[a.p].concat(bezAchatar(bezSeg(a,b)));s+='<polyline points="'+ptsTxt(pts)+'" fill="none" stroke="'+az+'" stroke-width="'+(1/k)+'"/>';
+  const D=Math.hypot(ED.penMouse[0]-a.p[0],ED.penMouse[1]-a.p[1]);if(D*k>8)s+=edEtiqueta(ED.penMouse,'D: '+fm(Math.round(D*100)/100)+' mm');
+  if(Math.hypot(a.p[0]-ED.penMouse[0],a.p[1]-ED.penMouse[1])<6/k&&a.ho)s+='<text x="'+(a.p[0]+8/k)+'" y="'+(a.p[1]-8/k)+'" fill="#e0218a" style="font:600 '+(11/k)+'px Inter,sans-serif">cortar alça</text>';
   if(o.nos.length>2&&Math.hypot(o.nos[0].p[0]-ED.penMouse[0],o.nos[0].p[1]-ED.penMouse[1])<6/k)s+='<circle cx="'+o.nos[0].p[0]+'" cy="'+o.nos[0].p[1]+'" r="'+6/k+'" fill="none" stroke="#e0218a" stroke-width="'+(1.3/k)+'"/><text x="'+(o.nos[0].p[0]+8/k)+'" y="'+(o.nos[0].p[1]-8/k)+'" fill="#e0218a" style="font:600 '+(11/k)+'px Inter,sans-serif">fechar</text>';}}
  return s;
 }
@@ -1223,6 +1226,8 @@ function edPenDown(e,P){
  const k=ED.v.k;let o=ED.pen?ED.obj.find(x=>x.id===ED.pen):null;if(ED.pen&&!o)ED.pen=null;
  let q=edIma(P,o?new Set([o.id]):null,o?{origem:o.nos[o.nos.length-1].p}:{}).p;
  if(o&&e.shiftKey)q=edTrava45(o.nos[o.nos.length-1].p,P);
+ if(o&&o.nos.length&&Math.hypot(o.nos[o.nos.length-1].p[0]-P[0],o.nos[o.nos.length-1].p[1]-P[1])<6/k){ // no último ponto: corta a alça
+  const n=o.nos[o.nos.length-1];n.ho=null;n.liso=false;edArr={t:'penArr',o,i:o.nos.length-1,sx:e.clientX,sy:e.clientY,cont:true,corte:true};edDesenhar();return;}
  if(o&&o.nos.length>2&&Math.hypot(o.nos[0].p[0]-P[0],o.nos[0].p[1]-P[1])<6/k){ // fecha
   o.closed=true;edArr={t:'penArr',o,i:0,fechar:true,sx:e.clientX,sy:e.clientY};return;}
  if(!o){
