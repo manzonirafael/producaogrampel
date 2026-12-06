@@ -15,133 +15,69 @@
 <style>
 :root{--azul:#033584;--bg:#eef2f8;--card:#fff;--ink:#0e1726;--mut:#5a6475;--line:#d9e0ea;--corte:#ED1C24;--vinco:#00A651}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
-header{background:var(--azul);color:#fff;display:flex;align-items:center;gap:12px;padding:10px max(2vw,12px)}
-header img{width:40px;height:40px;border-radius:9px}
-header h1{font:700 22px/1 Inter,sans-serif;margin:0;flex:1}
-.wrap{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:18px;padding:18px max(2vw,12px);max-width:1500px;margin:0 auto;align-items:start}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-.card h2{font:600 14px Inter,sans-serif;margin:0 0 10px;color:var(--azul)}
-.sec+.sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
-.f{margin-bottom:10px}
-.f label{display:block;font-size:12.5px;font-weight:500;color:var(--mut);margin-bottom:4px}
-.f input,.f select{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:15px Inter,sans-serif;color:var(--ink);background:#fff}
-.f input:focus,.f select:focus{outline:2px solid #7aa2ef;border-color:transparent}
-.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.dois{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0 6px;cursor:pointer}
-.chk input{width:18px;height:18px}
-.dica{font-size:12px;color:var(--mut);margin:-4px 0 8px}
-details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--azul);margin:6px 0 10px}
-.err{color:#c62828;font-size:13px;margin:0 0 8px}
-.prev{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
-.prev svg{display:block;width:100%;height:auto;max-height:72vh}
-.info{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:8px 4px 0}
-.info b{color:var(--ink);font-weight:600}
-.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:6px 4px 0}
-.leg i{display:inline-block;width:22px;height:0;border-top:2px solid;vertical-align:4px;margin-right:6px}
-.exp{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
-.exp .f{margin:0;flex:1;min-width:220px}
-.btn{border:0;border-radius:10px;font:600 15px Inter,sans-serif;padding:0 20px;height:44px;cursor:pointer;background:var(--azul);color:#fff}
-.btn:hover{background:#022a6b}
-.ok{font-size:13px;color:#1d6b32;margin:8px 4px 0;min-height:18px}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.lado-dir{order:-1}}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.35 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{background:var(--azul);color:#fff;display:flex;align-items:center;gap:12px;padding:6px 14px;flex:none}
+header img{width:32px;height:32px;border-radius:7px}
+header h1{font:700 18px/1 Inter,sans-serif;margin:0;flex:1}
+.hexp{display:flex;gap:8px;align-items:center}
+.hexp select{height:34px;border:0;border-radius:8px;padding:0 10px;font:600 13px Inter,sans-serif;width:96px}
+.hexp .btn{height:34px;background:#fff;color:var(--azul);border:0;border-radius:8px;font:700 13px Inter,sans-serif;padding:0 16px;cursor:pointer}
+.wrap{flex:1;display:grid;grid-template-columns:340px minmax(0,1fr);gap:12px;padding:10px 12px 12px;min-height:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;overflow:auto}
+.sec{padding:7px 0;border-top:1px solid var(--line)}
+.sec:first-child{border-top:0;padding-top:0}
+.sec h2{font:700 11px Inter,sans-serif;margin:0 0 5px;color:var(--azul);letter-spacing:.02em}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.f label{display:block;font-size:11px;font-weight:500;color:var(--mut);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f input,.f select{width:100%;height:30px;border:1px solid var(--line);border-radius:7px;padding:0 7px;font:13px Inter,sans-serif;color:var(--ink);background:#fff}
+.link{background:none;border:0;padding:0;margin-top:6px;color:var(--azul);font:600 11.5px Inter,sans-serif;text-decoration:underline;cursor:pointer}
+.err{margin:0;color:#c62828;font-size:12.5px}
+@media(max-width:900px){body{overflow:auto;height:auto}.wrap{grid-template-columns:minmax(0,1fr)}.lado-dir{order:-1}.prev{height:60vh;flex:none}.hexp select{width:80px}}
+.chk{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:4px}
+.lado-dir{display:flex;flex-direction:column;min-height:0;gap:6px}
+.prev{flex:1;min-height:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex}
+.prev svg{width:100%;height:100%}
+.barra{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--mut);padding:0 4px}
+.barra b{color:var(--ink)}
+#info span{margin-right:18px}
+.leg i{display:inline-block;width:20px;border-top:2px solid;vertical-align:3px;margin:0 5px 0 12px}
 </style>
 </head>
 <body>
-<header><img src="icons/icon-192.png" alt=""><h1>Criar caixas</h1></header>
+<header><img src="icons/icon-192.png" alt=""><h1>Criar caixas</h1>
+<div class="hexp"><select id="fmt">
+<option value="pdf">PDF</option><option value="dxf">DXF</option><option value="cf2">CF2</option><option value="svg">SVG</option><option value="plt">PLT</option><option value="png">PNG</option><option value="jpg">JPEG</option></select><button class="btn" id="exportar">Exportar</button></div></header>
 <div class="wrap">
 <div class="card">
-<div class="sec">
-<h2>Modelo</h2>
-<div class="f"><select id="mod" aria-label="Modelo">
-<option value="auto">Tampa encaixe + fundo automático</option>
-<option value="rev">Tampa e fundo encaixe · reverso</option>
-<option value="reto">Tampa e fundo encaixe · mesmo lado</option>
-</select></div>
-<div class="f" id="cantoBox"><label for="cantoF">Canto do fundo automático (encontro dos vincos)</label><select id="cantoF">
-<option value="redondo">Arredondado (raio 0,6 mm)</option><option value="vivo">Canto vivo</option>
-</select></div>
+<div class="sec"><h2>MODELO</h2>
+<div class="g2"><div class="f"><label>Modelo</label><select id="mod"><option value="auto">Fundo automático</option><option value="rev">Encaixe reverso</option><option value="reto">Encaixe mesmo lado</option></select></div>
+<div class="f" id="cantoBox"><label>Canto do fundo</label><select id="cantoF"><option value="redondo">Arredondado 0,6</option><option value="vivo">Canto vivo</option></select></div></div></div>
+<div class="sec"><h2>MEDIDAS INTERNAS (mm)</h2>
+<div class="g3"><div class="f"><label>X · frente</label><input id="X" inputmode="decimal" value="80"></div><div class="f"><label>Z · lateral</label><input id="Z" inputmode="decimal" value="40"></div><div class="f"><label>Y · altura</label><input id="Y" inputmode="decimal" value="120"></div></div></div>
+<div class="sec"><h2>PAPEL E COMPENSAÇÕES (mm)</h2>
+<div class="g2"><div class="f"><label>Espessura</label><select id="esp"><option>0,20</option><option>0,25</option><option selected>0,30</option><option>0,40</option><option>0,50</option><option>0,60</option><option value="outra">Outra…</option></select></div>
+<div class="f"><label>Tampa</label><input id="cT"></div>
+<div class="f"><label>Folga abas de pó</label><input id="cP"></div>
+<div class="f"><label>Folga do fundo</label><input id="cF"></div></div>
+<div class="f" id="espOutraBox" style="display:none;margin-top:6px"><label>Espessura (mm)</label><input id="espOutra" inputmode="decimal"></div><button type="button" id="restaurar" class="link">Recalcular compensações pela espessura</button></div>
+<div class="sec"><h2>ABA DE COLAGEM</h2>
+<div class="g2"><div class="f"><label>Largura</label><input id="G" value="15"></div>
+<div class="f"><label>Formato</label><select id="gForma"><option value="chanfro">Chanfrada 45°</option><option value="inclinada">Inclinada</option><option value="suave">Chanfro suave</option><option value="redondo">Cantos redondos</option><option value="reta">Reta</option></select></div></div>
+<div class="g2" id="angBox" style="display:none"><div class="f"><label>Ângulo em cima</label><input id="gA1" value="10"></div><div class="f"><label>Ângulo embaixo</label><input id="gA2" value="20"></div></div></div>
+<div class="sec"><h2>TAMPA</h2>
+<div class="g2"><div class="f"><label>Aba de segurança</label><input id="T" value="12"></div>
+<div class="f"><label>Formato da aba</label><select id="tForma"><option value="chanfro">Chanfrada 45°</option><option value="redondo">Cantos redondos</option><option value="curva">Arredondada</option><option value="reta">Reta</option></select></div>
+<div class="f"><label>Travas</label><select id="trava"><option value="nenhuma">Sem travas</option><option value="friccao">Fricção</option><option value="gancho">Gancho em L</option></select></div>
+<div class="f"><label>Abas de pó</label><select id="pForma"><option value="chanfro">Chanfradas</option><option value="escalonada">Chanfro duplo</option><option value="redondo">Cantos redondos</option><option value="reta">Retas</option></select></div></div>
+<label class="chk"><input type="checkbox" id="cotas" checked> Mostrar medidas e nomes no desenho</label></div>
 </div>
-<div class="sec">
-<h2>Medidas internas (mm)</h2>
-<div class="tres">
-<div class="f"><label for="X">X · frente</label><input id="X" inputmode="decimal" value="80"></div>
-<div class="f"><label for="Z">Z · lateral</label><input id="Z" inputmode="decimal" value="40"></div>
-<div class="f"><label for="Y">Y · altura</label><input id="Y" inputmode="decimal" value="120"></div>
-</div>
-</div>
-<div class="sec">
-<h2>Espessura do papel</h2>
-<div class="dois">
-<div class="f"><select id="esp" aria-label="Espessura do papel">
-<option>0,20</option><option>0,25</option><option selected>0,30</option><option>0,35</option><option>0,40</option><option>0,45</option><option>0,50</option><option>0,55</option><option>0,60</option><option>0,70</option><option>0,80</option><option value="outra">Outra…</option>
-</select></div>
-<div class="f" id="espOutraBox" style="display:none"><input id="espOutra" inputmode="decimal" placeholder="mm" aria-label="Espessura em mm"></div>
-</div>
-<details>
-<summary>Compensações (calculadas pela espessura)</summary>
-<div class="dica">Mudam sozinhas quando você troca a espessura. Se alterar à mão, o valor fica fixo até clicar em Restaurar.</div>
-<div class="f"><label for="cT">Tampa: acréscimo na profundidade e recuo da aba de segurança (mm)</label><input id="cT" inputmode="decimal"></div>
-<div class="f"><label for="cP">Abas de pó: folga (mm)</label><input id="cP" inputmode="decimal"></div>
-<div class="f"><label for="cF">Fundo automático: folga da trava e das abas laterais (mm)</label><input id="cF" inputmode="decimal"></div>
-<button type="button" class="btn" id="restaurar" style="height:36px;font-size:13px;background:#e6ecf6;color:var(--azul)">Restaurar pela espessura</button>
-</details>
-</div>
-<div class="sec">
-<h2>Aba de colagem</h2>
-<div class="dois">
-<div class="f"><label for="G">Largura (mm)</label><input id="G" inputmode="decimal" value="15"></div>
-<div class="f"><label for="gForma">Formato</label><select id="gForma">
-<option value="chanfro">Chanfrada 45°</option><option value="inclinada">Inclinada (ângulos livres)</option><option value="suave">Chanfro suave</option><option value="redondo">Cantos redondos</option><option value="reta">Reta</option>
-</select></div>
-</div>
-<div class="dois" id="angBox" style="display:none">
-<div class="f"><label for="gA1">Ângulo em cima (°)</label><input id="gA1" inputmode="decimal" value="10"></div>
-<div class="f"><label for="gA2">Ângulo embaixo (°)</label><input id="gA2" inputmode="decimal" value="20"></div>
-</div>
-</div>
-<div class="sec">
-<h2>Tampa</h2>
-<div class="dois">
-<div class="f"><label for="T">Aba de segurança (mm)</label><input id="T" inputmode="decimal" value="12"></div>
-<div class="f"><label for="tForma">Formato da aba</label><select id="tForma">
-<option value="chanfro">Chanfrada 45°</option><option value="redondo">Cantos redondos</option><option value="curva">Arredondada</option><option value="reta">Reta</option>
-</select></div>
-</div>
-<div class="f"><label for="trava">Travas da aba de segurança</label><select id="trava">
-<option value="nenhuma">Sem travas</option><option value="friccao">Travas de fricção (corte curto na dobra)</option><option value="gancho">Trava gancho em L (aba na largura toda)</option>
-</select></div>
-<div class="f"><label for="pForma">Abas de pó</label><select id="pForma">
-<option value="chanfro">Chanfradas</option><option value="escalonada">Chanfro duplo (45° + inclinado)</option><option value="redondo">Cantos redondos</option><option value="reta">Retas</option>
-</select></div>
-</div>
-<div class="sec">
-<label class="chk"><input type="checkbox" id="cotas" checked> Mostrar medidas e nomes no desenho</label>
-</div>
-</div>
-
 <div class="lado-dir">
 <p class="err" id="err"></p>
-<div class="prev"><svg id="sv" viewBox="0 0 800 600" role="img" aria-label="Desenho da faca"></svg></div>
-<div class="leg"><span><i style="border-color:var(--corte)"></i>Corte · C0 M100 Y100 K0</span><span><i style="border-color:var(--vinco);border-top-style:dashed"></i>Vinco · C100 M0 Y100 K0</span></div>
-<div class="info" id="info"></div>
-<div class="exp">
-<div class="f"><label for="fmt">Exportar como</label><select id="fmt">
-<option value="pdf">PDF vetorial (Illustrator, faqueiro) · cores CMYK</option>
-<option value="dxf">DXF (mesas de corte, AutoCAD) · camadas CORTE e VINCO</option>
-<option value="cf2">CF2 / CFF2 (ArtiosCAD, faqueiros, mesas de corte)</option>
-<option value="svg">SVG vetorial</option>
-<option value="plt">PLT / HPGL (plotters e mesas de corte)</option>
-<option value="png">PNG (imagem, 300 dpi)</option>
-<option value="jpg">JPEG (imagem, 300 dpi)</option>
-</select></div>
-<button class="btn" id="exportar">Exportar</button>
-</div>
-<p class="ok" id="ok"></p>
-</div>
-</div>
-
+<div class="prev"><svg id="sv" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet"></svg></div>
+<div class="barra"><span id="info"></span><span id="ok" style="color:#1d6b32"></span></div>
+</div></div>
 <script>
 {
 const $=id=>document.getElementById(id);
