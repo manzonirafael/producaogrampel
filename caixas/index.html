@@ -214,7 +214,7 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 <div class="ed-h" style="margin-top:10px">Camadas</div>
 <div id="edCamadas"></div>
 <div class="ed-h" style="margin-top:10px">Atalhos</div>
-<div class="ed-dica">V seleção · \ linha · M retângulo · L elipse · H mão · Z zoom<br>Ctrl+Z desfaz · Ctrl+Y refaz<br>Ctrl+C / Ctrl+V copia e cola<br>Enter: mover com medidas / copiar<br>Ctrl+D repete o último movimento<br>Alt + arrastar duplica · Ctrl+A tudo<br>Setas movem 0,5 mm (Shift: 5 mm)<br>Delete apaga · Esc solta</div>
+<div class="ed-dica">V seleção · \ linha · M retângulo · L elipse · H mão · Z zoom<br>Ctrl+Z desfaz · Ctrl+Y refaz<br>Ctrl+C / Ctrl+V copia e cola<br>Enter: mover com medidas / copiar<br>Ctrl+D repete o último movimento<br>Alt + arrastar duplica · Ctrl+A tudo<br>Ctrl+G agrupa · Ctrl+Shift+G desagrupa<br>Setas movem 0,5 mm (Shift: 5 mm)<br>Delete apaga · Esc solta</div>
 </div>
 </div>
 <div class="ed-status"><span id="edPos">X — · Y —</span><span id="edZoom"></span><span id="edCont"></span><span style="flex:1"></span><span>Os pontos grudam nas pontas, cantos e meios dos outros traços.</span></div>
@@ -1134,7 +1134,7 @@ function edLinhaSVG(o,extra){const T=TIPOS[o.tipo],k=ED.v.k;return edGeo(o).map(
 function edDesenhar(){
  $('edObj').innerHTML=ED.obj.filter(edVisivel).map(o=>edLinhaSVG(o)).join('');
  edSobre();edProps();
- $('edCont').textContent=ED.obj.length+(ED.obj.length===1?' traço':' traços')+(ED.sel.size?' · '+ED.sel.size+' selecionado'+(ED.sel.size>1?'s':''):'');
+ $('edCont').textContent=ED.obj.length+(ED.obj.length===1?' traço':' traços')+(ED.sel.size?' · '+ED.sel.size+' selecionado'+(ED.sel.size>1?'s':''):'')+(()=>{const g=new Set(edSelObjs().map(edGrupo));return ED.sel.size>1&&g.size===1&&[...g][0]?' (grupo)':'';})();
  $('edDesfazer').style.opacity=ED.hp>0?1:.35;$('edRefazer').style.opacity=ED.hp<ED.hist.length-1?1:.35;
 }
 function edAlcas(){
@@ -1209,6 +1209,13 @@ $('edTools').querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>edFerramen
 $('edDesfazer').onclick=()=>edVoltar(-1);$('edRefazer').onclick=()=>edVoltar(1);
 $('edApagar').onclick=()=>edApagar();$('edVer').onclick=edVerTudo;
 function edApagar(){if(!ED.sel.size)return;ED.obj=ED.obj.filter(o=>!ED.sel.has(o.id));ED.sel.clear();edGravar();edTipos();}
+// grupos: o.g = lista de grupos do objeto (o último é o grupo de fora)
+const edGrupo=o=>o.g&&o.g.length?o.g[o.g.length-1]:null;
+function edMembros(id){const o=ED.obj.find(x=>x.id===id);if(!o)return [];const g=edGrupo(o);return g?ED.obj.filter(x=>edGrupo(x)===g).map(x=>x.id):[id];}
+function edExpandir(){const n=new Set();ED.sel.forEach(id=>edMembros(id).forEach(i=>n.add(i)));ED.sel=n;}
+function edCopiarIds(L){const mapa={};L.forEach(o=>{o.id=edId();if(o.g)o.g=o.g.map(g=>mapa[g]||(mapa[g]='g'+edId()));});return L;}
+function edAgrupar(){const S=edSelObjs();if(S.length<2){$('edCont').textContent='Selecione dois ou mais objetos para agrupar.';return;}const g='g'+edId();S.forEach(o=>o.g=(o.g||[]).concat(g));edGravar();$('edCont').textContent='Grupo criado com '+S.length+' objetos.';}
+function edDesagrupar(){const S=edSelObjs().filter(o=>o.g&&o.g.length);if(!S.length){$('edCont').textContent='A seleção não tem grupo.';return;}S.forEach(o=>{o.g=o.g.slice(0,-1);if(!o.g.length)delete o.g;});edGravar();$('edCont').textContent='Grupo desfeito.';}
 function edNovo(o){o.id=edId();o.tipo=o.tipo||ED.tipo;ED.obj.push(o);ED.sel=new Set([o.id]);edGravar();edTipos();}
 function edCaixaDe(a,b,sh,alt,k,r){
  let dx=b[0]-a[0],dy=b[1]-a[1];if(sh){const m=Math.max(Math.abs(dx),Math.abs(dy));dx=Math.sign(dx||1)*m;dy=Math.sign(dy||1)*m;}
@@ -1230,11 +1237,12 @@ edSv.addEventListener('pointerdown',e=>{
   if(h){edArr={t:'tam',h,B0:edCaixa(edSelObjs()),orig};return;}
   const alvo=[...ED.obj].reverse().find(o=>edVisivel(o)&&edToque(o,P,tol));
   if(alvo){
-   if(e.shiftKey){if(ED.sel.has(alvo.id))ED.sel.delete(alvo.id);else ED.sel.add(alvo.id);}
-   else if(!ED.sel.has(alvo.id))ED.sel=new Set([alvo.id]);
+   const M=edMembros(alvo.id);
+   if(e.shiftKey){if(ED.sel.has(alvo.id))M.forEach(i=>ED.sel.delete(i));else M.forEach(i=>ED.sel.add(i));}
+   else if(!ED.sel.has(alvo.id))ED.sel=new Set(M);
    let anc=[];edSelObjs().forEach(o=>edChaves(o).forEach(q=>anc.push(q)));anc.sort((u,v)=>Math.hypot(u[0]-P[0],u[1]-P[1])-Math.hypot(v[0]-P[0],v[1]-P[1]));anc=[[P[0],P[1]]].concat(anc.slice(0,80));
    let copias=null;
-   if(e.altKey){const novos=JSON.parse(JSON.stringify(edSelObjs()));ED.sel.clear();copias=[];novos.forEach(o=>{o.id=edId();ED.obj.push(o);ED.sel.add(o.id);copias.push(o.id);});}
+   if(e.altKey){const novos=edCopiarIds(JSON.parse(JSON.stringify(edSelObjs())));ED.sel.clear();copias=[];novos.forEach(o=>{ED.obj.push(o);ED.sel.add(o.id);copias.push(o.id);});}
    edArr={t:'mov',P0:P,anc,orig:JSON.stringify(edSelObjs()),mexeu:false,copias};edDesenhar();return;
   }
   if(!e.shiftKey)ED.sel.clear();
@@ -1296,7 +1304,7 @@ edSv.addEventListener('pointerup',e=>{
   edSobre();return;
  }
  if(A.t==='marq'){const [a,b]=ED.marq,R={x0:Math.min(a[0],b[0]),y0:Math.min(a[1],b[1]),x1:Math.max(a[0],b[0]),y1:Math.max(a[1],b[1])};ED.marq=null;
-  if((R.x1-R.x0)*ED.v.k>3||(R.y1-R.y0)*ED.v.k>3)ED.obj.forEach(o=>{if(edVisivel(o)&&edGeo(o).some(p=>p.some((q,i)=>i&&edSegRet(p[i-1],q,R))))ED.sel.add(o.id);});
+  if((R.x1-R.x0)*ED.v.k>3||(R.y1-R.y0)*ED.v.k>3)ED.obj.forEach(o=>{if(edVisivel(o)&&edGeo(o).some(p=>p.some((q,i)=>i&&edSegRet(p[i-1],q,R))))ED.sel.add(o.id);});edExpandir();
   edDesenhar();return;}
  ED.snap=null;ED.dXY=null;ED.raioTxt=null;
  if(A.t==='mov'&&!A.mexeu){if(A.copias){const c=new Set(A.copias);ED.obj=ED.obj.filter(o=>!c.has(o.id));ED.sel.clear();}edDesenhar();return;}
@@ -1309,7 +1317,7 @@ edSv.addEventListener('contextmenu',e=>e.preventDefault());
 /* mover com medidas (Enter) e repetir (Ctrl+D) */
 function edDeslocar(dx,dy,copia){
  const S=edSelObjs();if(!S.length)return;
- if(copia){const novos=JSON.parse(JSON.stringify(S));ED.sel.clear();novos.forEach(o=>{o.id=edId();edMover(o,dx,dy);ED.obj.push(o);ED.sel.add(o.id);});}
+ if(copia){const novos=edCopiarIds(JSON.parse(JSON.stringify(S)));ED.sel.clear();novos.forEach(o=>{edMover(o,dx,dy);ED.obj.push(o);ED.sel.add(o.id);});}
  else S.forEach(o=>edMover(o,dx,dy));
  ED.ultimaT={dx,dy,copia};edGravar();edTipos();
 }
@@ -1368,8 +1376,9 @@ document.addEventListener('keydown',e=>{
  if(c&&(K==='a'||K==='A')){e.preventDefault();ED.sel=new Set(ED.obj.filter(edVisivel).map(o=>o.id));edDesenhar();return;}
  if(c&&(K==='c'||K==='C')){ED.clip=JSON.stringify(edSelObjs());return;}
  if(c&&(K==='x'||K==='X')){ED.clip=JSON.stringify(edSelObjs());edApagar();return;}
+ if(c&&(K==='g'||K==='G')){e.preventDefault();if(e.shiftKey)edDesagrupar();else edAgrupar();return;}
  if(c&&(K==='d'||K==='D')){e.preventDefault();edRepetir();return;}
- if(c&&(K==='v'||K==='V')){e.preventDefault();const fonte=ED.clip;if(!fonte)return;const L=JSON.parse(fonte);if(!L.length)return;ED.sel.clear();L.forEach(o=>{o.id=edId();edMover(o,5,5);ED.obj.push(o);ED.sel.add(o.id);});ED.clip=JSON.stringify(L);edGravar();edTipos();return;}
+ if(c&&(K==='v'||K==='V')){e.preventDefault();const fonte=ED.clip;if(!fonte)return;const L=edCopiarIds(JSON.parse(fonte));if(!L.length)return;ED.sel.clear();L.forEach(o=>{edMover(o,5,5);ED.obj.push(o);ED.sel.add(o.id);});ED.clip=JSON.stringify(L);edGravar();edTipos();return;}
  if(c&&K==='0'){e.preventDefault();edVerTudo();return;}
  if(c&&(K==='+'||K==='=')){e.preventDefault();const r=edSv.getBoundingClientRect();edZoomEm([ED.v.x0+r.width/2/ED.v.k,ED.v.y0+r.height/2/ED.v.k],1.4);return;}
  if(c&&K==='-'){e.preventDefault();const r=edSv.getBoundingClientRect();edZoomEm([ED.v.x0+r.width/2/ED.v.k,ED.v.y0+r.height/2/ED.v.k],1/1.4);return;}
