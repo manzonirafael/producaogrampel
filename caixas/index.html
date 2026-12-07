@@ -78,16 +78,27 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 .ed-tipos button{display:inline-flex;align-items:center;gap:5px;height:28px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:0 8px;font:600 12px Inter,sans-serif;color:var(--ink);cursor:pointer}
 .ed-tipos button.on{border-color:var(--azul);background:#eaf0fa;color:var(--azul)}
 .ed-tipos i{display:inline-block;width:16px;height:0;border-top:2.5px solid}
-.ed-main{flex:1;min-height:0;display:grid;grid-template-columns:44px minmax(0,1fr) 190px}
+.ed-main{flex:1;min-height:0;display:grid;grid-template-columns:44px minmax(0,1fr) 230px}
 .ed-tools{display:flex;flex-direction:column;gap:2px;padding:6px 4px;border-right:1px solid var(--line);align-items:center;overflow:auto}
 .ed-tools button{width:34px;height:34px;border:0;background:none;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#3b4658;flex:none}
 .ed-tools button svg{width:20px;height:20px;fill:currentColor;stroke:currentColor}
 .ed-tools button:hover{background:#eef2f8}
 .ed-tools button.on{background:var(--azul);color:#fff}
 .ed-tsep{height:1px;width:26px;background:var(--line);margin:4px 0;flex:none}
-.ed-area{position:relative;min-height:0;background:#f7f9fc;overflow:hidden}
+.ed-area{position:relative;min-height:0;background:#c9ced6;overflow:hidden}
 #edSv{width:100%;height:100%;display:block;touch-action:none;user-select:none}
-.ed-props{border-left:1px solid var(--line);padding:8px 10px;overflow:auto}
+.ed-props{border-left:1px solid var(--line);padding:6px;overflow:auto;background:#eef1f5;display:flex;flex-direction:column;gap:6px}
+.pn{background:#fff;border:1px solid var(--line);border-radius:8px}
+.pn>summary{list-style:none;cursor:pointer;font:700 11.5px Inter,sans-serif;color:var(--azul);padding:6px 9px;display:flex;align-items:center;gap:6px;user-select:none}
+.pn>summary::-webkit-details-marker{display:none}
+.pn>summary::before{content:'';width:0;height:0;border:4px solid transparent;border-left:5px solid #8a94a6;transform:rotate(0);transition:transform .15s}
+.pn[open]>summary::before{transform:rotate(90deg) translateX(2px)}
+.pn>summary span{margin-left:auto;font-weight:500;color:var(--mut)}
+.pn-c{padding:2px 9px 9px}
+.al-bts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}
+.al-bts button{height:30px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#3b4658}
+.al-bts button:hover{background:#eef2f8}
+.al-bts svg{width:18px;height:18px;fill:currentColor;stroke:currentColor}
 .ed-h{font:700 11px Inter,sans-serif;color:var(--azul);margin-bottom:5px}
 .ed-dica{font-size:11px;color:var(--mut);line-height:1.55}
 .ed-cam{display:flex;align-items:center;gap:6px;font-size:12px;margin:3px 0;cursor:pointer}
@@ -204,22 +215,42 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 <button type="button" id="edVer" title="Ver tudo (Ctrl+0)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke-width="2"/></svg></button>
 </div>
 <div class="ed-area" id="edArea">
-<svg id="edSv"><defs><pattern id="edGrade" patternUnits="userSpaceOnUse" width="10" height="10"><path id="edGradeP" d="M10 0H0V10" fill="none" stroke="#e3e8f0"/></pattern></defs><rect id="edFundo" x="-100000" y="-100000" width="200000" height="200000" fill="url(#edGrade)"/><g id="edObj"></g><g id="edOv"></g></svg>
+<svg id="edSv"><defs><pattern id="edGrade" patternUnits="userSpaceOnUse" width="10" height="10"><path id="edGradeP" d="M10 0H0V10" fill="none" stroke="#e3e8f0"/></pattern></defs><rect id="edPagS" fill="rgba(0,0,0,.18)"/><rect id="edPag" fill="#fff"/><rect id="edPagG" fill="url(#edGrade)"/><g id="edObj"></g><g id="edOv"></g></svg>
 <div class="ed-pop oculto" id="edPop"></div>
 <div class="ed-pop ed-pan oculto" id="edCores"></div>
 <div class="ed-pop ed-pan oculto" id="edSalvar"></div>
 </div>
 <div class="ed-props">
-<div class="ed-h">Posição e tamanho (mm)</div>
+<details class="pn" open><summary>Transformar <span>mm</span></summary><div class="pn-c">
 <div class="g2"><div class="f"><label>X</label><input id="epX" inputmode="decimal"></div><div class="f"><label>Y</label><input id="epY" inputmode="decimal"></div><div class="f"><label>Largura</label><input id="epL" inputmode="decimal"></div><div class="f"><label>Altura</label><input id="epA" inputmode="decimal"></div></div>
 <div class="oculto" id="epRBox"><div class="ed-h" style="margin-top:10px">Cantos do retângulo (mm)</div>
 <div class="ed-cantos"><span class="ec ec0"></span><input id="epR0" inputmode="decimal" title="Canto de cima, à esquerda"><button type="button" id="epRLig" class="on" title="Ligado: os 4 cantos com o mesmo raio. Clique para soltar e mudar cada canto."><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.6 0l3-3a4 4 0 00-5.6-5.6l-1 1M14 10a4 4 0 00-5.6 0l-3 3a4 4 0 005.6 5.6l1-1" fill="none" stroke-width="2"/></svg></button><input id="epR1" inputmode="decimal" title="Canto de cima, à direita"><span class="ec ec1"></span>
 <span class="ec ec3"></span><input id="epR3" inputmode="decimal" title="Canto de baixo, à esquerda"><input id="epR2" inputmode="decimal" title="Canto de baixo, à direita"><span class="ec ec2"></span></div>
 <label class="chk"><input type="checkbox" id="epRDim"> Dimensionar cantos</label></div>
-<div class="ed-h" style="margin-top:10px">Camadas</div>
-<div id="edCamadas"></div>
-<div class="ed-h" style="margin-top:10px">Atalhos</div>
-<div class="ed-dica">V seleção · A seleção direta · P caneta · + adicionar ponto · Shift+C converter ponto · \ linha · M retângulo · L elipse · H mão · Z zoom<br>Ctrl+Z desfaz · Ctrl+Y refaz<br>Ctrl+C / Ctrl+V copia e cola<br>Enter: mover com medidas / copiar<br>Ctrl+D repete o último movimento<br>Alt + arrastar duplica · Ctrl+A tudo<br>Ctrl+G agrupa · Ctrl+Shift+G desagrupa<br>Setas movem 0,5 mm (Shift: 5 mm)<br>Delete apaga · Esc solta</div>
+</div></details>
+<details class="pn" open><summary>Alinhar</summary><div class="pn-c">
+<div class="f"><label>Alinhar a</label><select id="alA"><option value="sel">Seleção</option><option value="pag">Página</option></select></div>
+<div class="al-bts">
+<button type="button" data-al="x0" title="Alinhar à esquerda"><svg viewBox="0 0 24 24"><path d="M4 3v18" stroke-width="2"/><rect x="7" y="6" width="12" height="4"/><rect x="7" y="14" width="7" height="4"/></svg></button>
+<button type="button" data-al="xc" title="Centralizar na horizontal"><svg viewBox="0 0 24 24"><path d="M12 3v18" stroke-width="2"/><rect x="5" y="6" width="14" height="4"/><rect x="8" y="14" width="8" height="4"/></svg></button>
+<button type="button" data-al="x1" title="Alinhar à direita"><svg viewBox="0 0 24 24"><path d="M20 3v18" stroke-width="2"/><rect x="5" y="6" width="12" height="4"/><rect x="10" y="14" width="7" height="4"/></svg></button>
+<button type="button" data-al="y0" title="Alinhar em cima"><svg viewBox="0 0 24 24"><path d="M3 4h18" stroke-width="2"/><rect x="6" y="7" width="4" height="12"/><rect x="14" y="7" width="4" height="7"/></svg></button>
+<button type="button" data-al="yc" title="Centralizar na vertical"><svg viewBox="0 0 24 24"><path d="M3 12h18" stroke-width="2"/><rect x="6" y="5" width="4" height="14"/><rect x="14" y="8" width="4" height="8"/></svg></button>
+<button type="button" data-al="y1" title="Alinhar embaixo"><svg viewBox="0 0 24 24"><path d="M3 20h18" stroke-width="2"/><rect x="6" y="5" width="4" height="12"/><rect x="14" y="10" width="4" height="7"/></svg></button>
+<button type="button" data-al="dx" title="Distribuir na horizontal (3 ou mais objetos)"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="4" height="8"/><rect x="10" y="8" width="4" height="8"/><rect x="17" y="8" width="4" height="8"/></svg></button>
+<button type="button" data-al="dy" title="Distribuir na vertical (3 ou mais objetos)"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4"/><rect x="8" y="10" width="8" height="4"/><rect x="8" y="17" width="8" height="4"/></svg></button>
+</div>
+<button type="button" class="bt2 pri" id="alCentro" style="width:100%;margin-top:6px">Centralizar na página</button>
+</div></details>
+<details class="pn" open><summary>Página</summary><div class="pn-c">
+<div class="f"><label>Tamanho</label><select id="pgTam"></select></div>
+<div class="g2" style="margin-top:6px"><div class="f"><label>Largura (mm)</label><input id="pgL" inputmode="decimal"></div><div class="f"><label>Altura (mm)</label><input id="pgA" inputmode="decimal"></div></div>
+<button type="button" class="bt2" id="pgGirar" style="width:100%;margin-top:6px">Deitar / levantar página</button>
+</div></details>
+<details class="pn" open><summary>Camadas</summary><div class="pn-c"><div id="edCamadas"></div></div></details>
+<details class="pn"><summary>Atalhos</summary><div class="pn-c"><div class="ed-dica">V seleção · A seleção direta · P caneta · + adicionar ponto · Shift+C converter ponto · \ linha · M retângulo · L elipse · H mão · Z zoom<br>Ctrl+Z desfaz · Ctrl+Y refaz<br>Ctrl+C / Ctrl+V copia e cola<br>Enter: mover com medidas / copiar<br>Ctrl+D repete o último movimento<br>Alt + arrastar duplica · Ctrl+A tudo<br>Ctrl+G agrupa · Ctrl+Shift+G desagrupa<br>Setas movem 0,5 mm (Shift: 5 mm)<br>Delete apaga · Esc solta</div>
+</div>
+</div></details>
 </div>
 </div>
 <div class="ed-status"><span id="edPos">X — · Y —</span><span id="edZoom"></span><span id="edCont"></span><span style="flex:1"></span><span>Os pontos grudam nas pontas, cantos e meios dos outros traços.</span></div>
@@ -1051,7 +1082,43 @@ $('exportar').onclick=exportar;
 }
 /* ---------- montagem livre: editor de facas ---------- */
 const ED={obj:[],sel:new Set(),tool:'sel',tipo:'c',vis:{c:1,v:1,m:1,s:1},v:{x0:-20,y0:-20,k:2.5},hist:[],hp:-1,modelo:null,nome:'',sujo:false,clip:null,arr:null,prev:null,snap:null,marq:null,espaco:false,iniciado:false};
-window.__ed=ED;ED.nos=new Set();let edUid=1;const edId=()=>'o'+(edUid++);
+window.__ed=ED;ED.nos=new Set();
+/* página (prancheta) */
+const PAGINAS=[['folha','Folha da montagem'],['a4','A4 (210 × 297)'],['a3','A3 (297 × 420)'],['custom','Personalizada']];
+function edPagFolha(){const v=$('papel').value;if(v==='outro'){const w=num($('pW').value),h=num($('pH').value);if(w>0&&h>0)return [w*10,h*10];}const m=/^(\d+)x(\d+)$/.exec(v);return m?[+m[1]*10,+m[2]*10]:[660,960];}
+function edPagCarregar(){let g={};try{g=JSON.parse(localStorage.getItem('grampel-pagina')||'{}');}catch(e){}ED.pag={tam:g.tam||'folha',w:g.w||660,h:g.h||960,deitada:!!g.deitada};edPagCalc();}
+function edPagCalc(){const P=ED.pag;let w=P.w,h=P.h;if(P.tam==='folha')[w,h]=edPagFolha();else if(P.tam==='a4'){w=210;h=297;}else if(P.tam==='a3'){w=297;h=420;}
+ if(P.tam!=='custom'){const a=Math.min(w,h),b=Math.max(w,h);[w,h]=P.deitada?[b,a]:[a,b];}P.w=w;P.h=h;}
+function edPagSalvar(){try{localStorage.setItem('grampel-pagina',JSON.stringify(ED.pag));}catch(e){}}
+function edPagPainel(){const P=ED.pag,sel=$('pgTam');if(!sel.options.length)sel.innerHTML=PAGINAS.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');
+ const fo=sel.querySelector('option[value="folha"]'),[fw,fh]=edPagFolha();fo.textContent='Folha da montagem ('+fm(fw/10)+' × '+fm(fh/10)+' cm)';
+ sel.value=P.tam;if(document.activeElement!==$('pgL'))$('pgL').value=fm(Math.round(P.w*10)/10);if(document.activeElement!==$('pgA'))$('pgA').value=fm(Math.round(P.h*10)/10);
+ $('pgL').readOnly=$('pgA').readOnly=P.tam!=='custom';}
+function edPagDesenhar(){const P=ED.pag,k=ED.v.k;[['edPag',0],['edPagG',0],['edPagS',4/k]].forEach(([id,d])=>{const r=$(id);r.setAttribute('x',d);r.setAttribute('y',d);r.setAttribute('width',P.w);r.setAttribute('height',P.h);});}
+$('pgTam').addEventListener('change',()=>{ED.pag.tam=$('pgTam').value;edPagCalc();edPagSalvar();edPagPainel();edPagDesenhar();edVerTudo();});
+['pgL','pgA'].forEach(id=>$(id).addEventListener('change',()=>{if(ED.pag.tam!=='custom')return;const w=num($('pgL').value),h=num($('pgA').value);if(w>0)ED.pag.w=w;if(h>0)ED.pag.h=h;edPagSalvar();edPagPainel();edPagDesenhar();}));
+$('pgGirar').onclick=()=>{const P=ED.pag;if(P.tam==='custom'){[P.w,P.h]=[P.h,P.w];}else{P.deitada=!P.deitada;edPagCalc();}edPagSalvar();edPagPainel();edPagDesenhar();edVerTudo();};
+/* alinhar */
+function edUnidades(){const U=new Map();edSelObjs().forEach(o=>{const g=edGrupo(o)||o.id;if(!U.has(g))U.set(g,[]);U.get(g).push(o);});return [...U.values()].map(L=>({L,B:edCaixa(L)}));}
+function edAlinhar(modo){
+ const U=edUnidades();if(!U.length){$('edCont').textContent='Selecione o que vai alinhar.';return;}
+ const P=ED.pag,pagina=$('alA').value==='pag'||U.length===1||modo==='centro';
+ const T=pagina?{x0:0,y0:0,x1:P.w,y1:P.h}:(()=>{const B=edCaixa(U.flatMap(u=>u.L));return {x0:B.x0,y0:B.y0,x1:B.x1,y1:B.y1};})();
+ const cx=(T.x0+T.x1)/2,cy=(T.y0+T.y1)/2;
+ if(modo==='dx'||modo==='dy'){if(U.length<3){$('edCont').textContent='Para distribuir, selecione 3 objetos ou mais.';return;}
+  const ax=modo==='dx'?0:1,c=u=>ax?(u.B.y0+u.B.y1)/2:(u.B.x0+u.B.x1)/2,ord=[...U].sort((a,b)=>c(a)-c(b)),a=c(ord[0]),z=c(ord[ord.length-1]);
+  ord.forEach((u,i)=>{const alvo=a+(z-a)*i/(ord.length-1),d=alvo-c(u);u.L.forEach(o=>edMover(o,ax?0:d,ax?d:0));});edGravar();return;}
+ U.forEach(u=>{const B=u.B;let dx=0,dy=0;
+  if(modo==='x0')dx=T.x0-B.x0;if(modo==='x1')dx=T.x1-B.x1;if(modo==='xc'||modo==='centro')dx=cx-(B.x0+B.x1)/2;
+  if(modo==='y0')dy=T.y0-B.y0;if(modo==='y1')dy=T.y1-B.y1;if(modo==='yc'||modo==='centro')dy=cy-(B.y0+B.y1)/2;
+  u.L.forEach(o=>edMover(o,dx,dy));});
+ edGravar();
+}
+function edCentralizarPagina(){const S=edSelObjs().length?edSelObjs():ED.obj;if(!S.length){$('edCont').textContent='Desenhe algo antes de centralizar.';return;}
+ const B=edCaixa(S),P=ED.pag,dx=P.w/2-(B.x0+B.x1)/2,dy=P.h/2-(B.y0+B.y1)/2;S.forEach(o=>edMover(o,dx,dy));edGravar();
+ $('edCont').textContent=(edSelObjs().length?'Seleção':'Desenho inteiro')+' centralizado na página.';}
+document.querySelectorAll('.al-bts [data-al]').forEach(b=>b.onclick=()=>edAlinhar(b.dataset.al));
+$('alCentro').onclick=edCentralizarPagina;let edUid=1;const edId=()=>'o'+(edUid++);
 const edSv=$('edSv');
 function edGeo(o){
  if(o.k==='line')return [[o.a,o.b]];
@@ -1376,12 +1443,12 @@ function edApagarNos(){
 function edGravar(){ED.ver=(ED.ver||0)+1;ED.hist=ED.hist.slice(0,ED.hp+1);ED.hist.push(JSON.stringify(ED.obj));if(ED.hist.length>200)ED.hist.shift();ED.hp=ED.hist.length-1;ED.sujo=true;edDesenhar();}
 function edVoltar(d){const n=ED.hp+d;if(n<0||n>=ED.hist.length)return;setTimeout(()=>{if(ED.pen&&!ED.obj.some(o=>o.id===ED.pen))ED.pen=null;if(ED.nos)ED.nos=new Set([...ED.nos].filter(c=>{const [id,i]=c.split('|');const o=ED.obj.find(x=>x.id===id);return o&&o.k==='bez'&&o.nos[+i];}));edSobre();},0);ED.ver=(ED.ver||0)+1;ED.hp=n;ED.obj=JSON.parse(ED.hist[n]);ED.sel=new Set([...ED.sel].filter(id=>ED.obj.some(o=>o.id===id)));ED.sujo=true;edDesenhar();}
 /* vista */
-function edVB(){const r=edSv.getBoundingClientRect();if(!r.width)return;const v=ED.v;edSv.setAttribute('viewBox',[v.x0,v.y0,r.width/v.k,r.height/v.k].join(' '));
+function edVB(){const r=edSv.getBoundingClientRect();if(!r.width)return;const v=ED.v;edSv.setAttribute('viewBox',[v.x0,v.y0,r.width/v.k,r.height/v.k].join(' '));edPagDesenhar();
  const g=v.k*10>=40?10:v.k*50>=40?50:100;const pat=$('edGrade');pat.setAttribute('width',g);pat.setAttribute('height',g);$('edGradeP').setAttribute('d','M'+g+' 0H0V'+g);$('edGradeP').setAttribute('stroke-width',1/v.k);
  $('edZoom').textContent='Zoom '+Math.round(v.k/(96/25.4)*100)+'%';}
 function edMundo(e){const r=edSv.getBoundingClientRect();return [ED.v.x0+(e.clientX-r.left)/ED.v.k,ED.v.y0+(e.clientY-r.top)/ED.v.k];}
 function edZoomEm(P,f){const v=ED.v,k2=cl(v.k*f,0.2,80);v.x0=P[0]-(P[0]-v.x0)*v.k/k2;v.y0=P[1]-(P[1]-v.y0)*v.k/k2;v.k=k2;edVB();edDesenhar();}
-function edVerTudo(){const r=edSv.getBoundingClientRect();if(!r.width)return;const B=edCaixa(ED.obj)||{x0:0,y0:0,w:300,h:200};const k=Math.min(r.width/(B.w+30),r.height/(B.h+30));ED.v.k=cl(k,0.2,80);ED.v.x0=B.x0+B.w/2-r.width/2/ED.v.k;ED.v.y0=B.y0+B.h/2-r.height/2/ED.v.k;edVB();edDesenhar();}
+function edVerTudo(){const r=edSv.getBoundingClientRect();if(!r.width)return;const B0=edCaixa(ED.obj),P=ED.pag||{w:0,h:0},x0=Math.min(0,B0?B0.x0:0),y0=Math.min(0,B0?B0.y0:0),x1=Math.max(P.w,B0?B0.x1:0),y1=Math.max(P.h,B0?B0.y1:0),B={x0,y0,w:x1-x0,h:y1-y0};const k=Math.min(r.width/(B.w+30),r.height/(B.h+30));ED.v.k=cl(k,0.2,80);ED.v.x0=B.x0+B.w/2-r.width/2/ED.v.k;ED.v.y0=B.y0+B.h/2-r.height/2/ED.v.k;edVB();edDesenhar();}
 /* desenho */
 const ptsTxt=p=>p.map(([x,y])=>x.toFixed(3)+','+y.toFixed(3)).join(' ');
 function edLinhaSVG(o,extra){const T=TIPOS[o.tipo],k=ED.v.k;return edGeo(o).map(p=>'<polyline points="'+ptsTxt(p)+'" fill="none" stroke="'+T.hex+'" stroke-width="'+(1.5/k)+'" stroke-linejoin="round" stroke-linecap="round"'+(T.trac?' stroke-dasharray="'+6/k+' '+4/k+'"':'')+(extra||'')+'/>').join('');}
@@ -1679,7 +1746,7 @@ function edDeLinhas(listas,manter){
  if(!manter){const B=edCaixa(novos);if(B)novos.forEach(o=>edMover(o,-B.x0,-B.y0));}
  return novos;
 }
-function edCarregar(novos,nome,modelo){ED.obj=novos;ED.sel.clear();ED.nome=nome||'';ED.modelo=modelo||null;edGravar();ED.sujo=false;edTipos();edVerTudo();}
+function edCarregar(novos,nome,modelo){if(ED.pag){const B=edCaixa(novos);if(B){const dx=ED.pag.w/2-(B.x0+B.x1)/2,dy=ED.pag.h/2-(B.y0+B.y1)/2;novos.forEach(o=>edMover(o,dx,dy));}}ED.obj=novos;ED.sel.clear();ED.nome=nome||'';ED.modelo=modelo||null;edGravar();ED.sujo=false;edTipos();edVerTudo();}
 $('edTrazer').onclick=()=>{
  if(!atual){$('err').textContent='Abra a aba Faca com um modelo válido primeiro.';return;}
  const m=$('mod').value,Mo=CART.includes(m)?null:modeloPorId(m.slice(2));
@@ -1736,6 +1803,7 @@ $('edCoresBt').onclick=()=>{
  p.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{const t=i.dataset.t,v=[0,1,2,3].map(j=>cl(num(p.querySelector('input[data-t="'+t+'"][data-i="'+j+'"]').value)||0,0,100));$('sw'+t).style.background=hexCMYK(v);}));
 };
 function edAbrir(){
+ if(!ED.pag)edPagCarregar();else edPagCalc();edPagPainel();
  if(!ED.iniciado){ED.iniciado=true;ED.hist=[JSON.stringify(ED.obj)];ED.hp=0;}
  edTipos();edFerramenta(ED.tool);requestAnimationFrame(()=>{edVB();if(!ED.obj.length&&!ED.vistaOk){ED.vistaOk=true;edVerTudo();}edDesenhar();});
 }

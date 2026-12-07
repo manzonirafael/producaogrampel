@@ -156,6 +156,7 @@ body.menu-min .submenu{margin-left:0;padding-left:0;border-left:0}
 body.menu-min .menu-grupo .seta-grupo{display:none}
 #ferramentas iframe{display:block;width:100%;height:calc(100vh - 120px);min-height:560px;border:1px solid var(--linha);border-radius:14px;background:#fff}
 #ferramentas iframe.hidden{display:none}
+@media (min-width:901px){body.ferr-larga main{display:none}body.ferr-larga #ferramentas{max-width:none;padding:8px}body.ferr-larga #ferramentas iframe{height:calc(100vh - 16px);border-radius:10px}}
 @media (max-width:900px){#ferramentas{padding:0 12px 20px}#ferramentas iframe{height:calc(100vh - 150px)}}
 
 /* Login */
@@ -769,11 +770,12 @@ function inscreverHistorico(){
 // As ferramentas ficam fora do #app para não recarregarem quando o painel atualiza.
 S.ferr = 'corte';
 // Mude este número sempre que atualizar uma ferramenta, para o navegador não usar a versão guardada.
-const VERSAO_FERR = '18';
+const VERSAO_FERR = '19';
 const NOMES_FERR = {corte:'Aproveitamento de corte', etiquetas:'Gerar etiquetas', caixas:'Criar caixas'};
 function tituloAba(aba){ return aba==='ferramentas' ? (NOMES_FERR[S.ferr]||'') : (TITULOS[aba]||''); }
 function mostrarFerramentas(on){
   const sec = $('#ferramentas'); sec.classList.toggle('hidden', !on); document.body.classList.toggle('em-ferr', on);
+  document.body.classList.toggle('ferr-larga', on && S.ferr==='caixas');
   if (!on) return;
   Object.keys(NOMES_FERR).forEach(k=>{
     const fr = $('#fr-'+k), ativo = S.ferr===k;
