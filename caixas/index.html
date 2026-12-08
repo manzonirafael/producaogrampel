@@ -1397,7 +1397,7 @@ function edCantosVivos(){
 }
 function edDiretaDown(e,P){
  if(!e.shiftKey)ED.segs=[];
- {const w=edCantosVivos().find(w=>Math.hypot(w.p[0]-P[0],w.p[1]-P[1])<6/ED.v.k);if(w){edArr={t:'vivo',w,P0:P,orig:JSON.stringify(w.o)};return;}}
+ {const w=edCantosVivos().find(w=>Math.hypot(w.p[0]-P[0],w.p[1]-P[1])<6/ED.v.k);if(w){edArr=edVivoIni(w,P);return;}}
  const h=edAcharAlca(P);
  if(h){const o=edTrocarPorBez(h.o.id);edArr={t:'alca',id:o.id,i:h.i,h:h.h,orig:JSON.stringify(o),conv:ED.tool==='conv'||e.altKey};return;}
  const no=edAcharNo(P);
@@ -1425,14 +1425,26 @@ function edDiretaDown(e,P){
  if(!e.shiftKey){ED.sel.clear();ED.nos=new Set();}
  edArr={t:'marqNos',a:P};ED.marq=[P,P];edDesenhar();
 }
+function edVivoIni(w,P){
+ // todos os cantos com bolinha andam juntos: na seleção direta, os cantos selecionados; na seta preta, todos os da peça
+ const alvos=edCantosVivos(),ids=[...new Set(alvos.map(x=>x.o.id))],orig={};
+ ids.forEach(id=>orig[id]=JSON.stringify(ED.obj.find(o=>o.id===id)));
+ return {t:'vivo',w,P0:P,alvos,orig};
+}
 function edVivoMove(e,P){
- const A=edArr,w=A.w,k=ED.v.k,i0=ED.obj.findIndex(x=>x.id===w.o.id);if(i0<0)return;
- ED.obj[i0]=JSON.parse(A.orig);
- if(w.tipo==='rect'){const o=ED.obj[i0],ww=w.w,d=((P[0]-A.P0[0])*ww.sx+(P[1]-A.P0[1])*ww.sy)/2,m=Math.min(Math.abs(o.w),Math.abs(o.h))/2,R=edRaios(o);R[w.c]=cl(R[w.c]+d,0,m);o.rc=R;delete o.r;ED.raioTxt=[P,'R: '+fm(Math.round(R[w.c]*100)/100)+' mm'];edDesenhar();return;}
- const o=edTrocarPorBez(w.o.id),s=(P[0]-A.P0[0])*w.ci.bis[0]+(P[1]-A.P0[1])*w.ci.bis[1],dr=s*Math.sin(w.ci.th/2);
- const alvos=w.todos?o.nos.map((n,i)=>i).filter(i=>edCantoInfo(o,i)):[w.i];let mostra=0;
- alvos.forEach(i=>{const ci=edCantoInfo(o,i);if(!ci)return;const v=cl((ci.n.raio||0)+dr,0,ci.rmax);ci.n.raio=v;if(i===w.i||!mostra)mostra=v;});
- ED.raioTxt=[P,'R: '+fm(Math.round(mostra*100)/100)+' mm'];edDesenhar();
+ const A=edArr,w=A.w;
+ Object.entries(A.orig).forEach(([id,j])=>{const i=ED.obj.findIndex(o=>o.id===id);if(i>=0)ED.obj[i]=JSON.parse(j);});
+ // raio novo a partir da bolinha arrastada
+ let v;
+ if(w.tipo==='rect'){const ww=w.w;v=Math.max(0,w.r+((P[0]-A.P0[0])*ww.sx+(P[1]-A.P0[1])*ww.sy)/2);}
+ else{const s=(P[0]-A.P0[0])*w.ci.bis[0]+(P[1]-A.P0[1])*w.ci.bis[1];v=Math.max(0,w.r+s*Math.sin(w.ci.th/2));}
+ let mostra=null;
+ A.alvos.forEach(x=>{
+  if(x.tipo==='rect'){const o=ED.obj.find(q=>q.id===x.o.id);if(!o)return;const m=Math.min(Math.abs(o.w),Math.abs(o.h))/2,R=edRaios(o);
+   if(ED.tool==='sel'&&ED.cantosLig!==false){R[0]=R[1]=R[2]=R[3]=cl(v,0,m);}else R[x.c]=cl(v,0,m);o.rc=R;delete o.r;if(x===w)mostra=R[x.c];}
+  else{const o=edTrocarPorBez(x.o.id);if(!o)return;const ci=edCantoInfo(o,x.i);if(!ci)return;ci.n.raio=cl(v,0,ci.rmax);if(x===w||mostra===null)mostra=ci.n.raio;}
+ });
+ ED.raioTxt=[P,'R: '+fm(Math.round((mostra||0)*100)/100)+' mm'];edDesenhar();
 }
 function edDiretaMove(e,P){
  const A=edArr,k=ED.v.k;
@@ -1461,7 +1473,7 @@ function edDiretaMove(e,P){
 }
 function edDiretaUp(){
  const A=edArr;ED.snap=null;ED.dXY=null;ED.raioTxt=null;
- if(A.t==='vivo'){if(JSON.stringify(ED.obj.find(x=>x.id===A.w.o.id))!==A.orig)edGravar();else edDesenhar();return;}
+ if(A.t==='vivo'){if(Object.entries(A.orig).some(([id,j])=>JSON.stringify(ED.obj.find(x=>x.id===id))!==j))edGravar();else edDesenhar();return;}
  if(A.t==='marqNos'){const [a,b]=ED.marq,R={x0:Math.min(a[0],b[0]),y0:Math.min(a[1],b[1]),x1:Math.max(a[0],b[0]),y1:Math.max(a[1],b[1])};ED.marq=null;
   ED.obj.forEach(o=>{if(!edVisivel(o))return;edNosDe(o).forEach((n,i)=>{if(n.p[0]>=R.x0&&n.p[0]<=R.x1&&n.p[1]>=R.y0&&n.p[1]<=R.y1){ED.nos.add(edNoChave(o.id,i));ED.sel.add(o.id);}});});
   // quem tem ponto selecionado vira curva
@@ -1623,7 +1635,7 @@ edSv.addEventListener('pointerdown',e=>{
  if(ED.tool==='dsel'||ED.tool==='conv'){edDiretaDown(e,P);return;}
  if(ED.tool==='add'){edAddDown(e,P);return;}
  if(ED.tool==='sel'){
-  {const w=edCantosVivos().find(w=>Math.hypot(w.p[0]-P[0],w.p[1]-P[1])<6/k);if(w){edArr={t:'vivo',w,P0:P,orig:JSON.stringify(w.o)};return;}}
+  {const w=edCantosVivos().find(w=>Math.hypot(w.p[0]-P[0],w.p[1]-P[1])<6/k);if(w){edArr=edVivoIni(w,P);return;}}
   {const S1=edSelObjs();if(S1.length===1&&S1[0].k==='rect'){const w=edWidgets(S1[0]).find(w=>Math.hypot(w.p[0]-P[0],w.p[1]-P[1])<6/k);if(w){edArr={t:'canto',w,P0:P,R0:edRaios(S1[0]),orig:JSON.stringify(S1)};return;}}}
   const h=edAlcas().find(h=>Math.abs(h.p[0]-P[0])<6/k&&Math.abs(h.p[1]-P[1])<6/k);
   const orig=JSON.stringify(edSelObjs());
