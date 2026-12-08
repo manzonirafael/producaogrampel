@@ -732,9 +732,10 @@ const M3={
 const ease=x=>{x=cl(x,0,1);return x<0.5?2*x*x:1-Math.pow(-2*x+2,2)/2;};
 const fase=(t,a,b)=>ease((t-a)/(b-a));
 // regiões reais da faca: separa o desenho (corte + vinco) em áreas fechadas
-function regioesFaca(cut,cre){
+function edUnD(v){const L=Math.hypot(v[0],v[1]);return L>1e-12?[v[0]/L,v[1]/L]:[1,0];}
+function regioesFaca(cut,cre,extra){
  const segs=[];
- [...cut,...cre].forEach(p=>{for(let k=1;k<p.length;k++){const a=p[k-1],b=p[k];if(Math.hypot(b[0]-a[0],b[1]-a[1])>1e-4)segs.push({a,b,t:[0,1]});}});
+ [...cut,...cre,...(extra||[])].forEach(p=>{for(let k=1;k<p.length;k++){const a=p[k-1],b=p[k];if(Math.hypot(b[0]-a[0],b[1]-a[1])>1e-4)segs.push({a,b,t:[0,1]});}});
  const E=1e-4;
  for(let i=0;i<segs.length;i++){const s1=segs[i];const [x1,y1]=s1.a,[x2,y2]=s1.b;
   const ax0=Math.min(x1,x2)-0.01,ax1=Math.max(x1,x2)+0.01,ay0=Math.min(y1,y2)-0.01,ay1=Math.max(y1,y2)+0.01;
@@ -807,7 +808,10 @@ function facesCartucho(o){
  let RR=null;
  try{
   const r=gerarCartucho(o),base=F.filter(f=>!f.janela);
-  RR=regioesFaca(r.cut,r.cre).map(rg=>{
+  // linhas de dobra do modelo também separam as áreas (ex.: aba com trava em L, onde o vinco não encosta no contorno)
+  const dobras=[];F.forEach(f=>{if(!f.par||!f.P||!f.D)return;const P=[f.P[0],-f.P[1]],D=edUnD([f.D[0],-f.D[1]]),dl=q=>Math.abs((q[0]-P[0])*D[1]-(q[1]-P[1])*D[0]);
+   for(let i=0;i<f.poly.length;i++){const a=f.poly[i],b=f.poly[(i+1)%f.poly.length];if(dl(a)<0.05&&dl(b)<0.05&&Math.hypot(b[0]-a[0],b[1]-a[1])>0.5)dobras.push([a,b]);}});
+  RR=regioesFaca(r.cut,r.cre,dobras).map(rg=>{
    const P=pontoInterno(rg.poly);let dono=base.find(f=>dentro(P,f.poly));
    if(!dono){let md=1e9;base.forEach(f=>{let d=1e9;for(let i=0,j=f.poly.length-1;i<f.poly.length;j=i++)d=Math.min(d,distSeg(P,f.poly[j],f.poly[i]));if(d<md){md=d;dono=f;}});}
    const jan=o.jan&&F.find(f=>f.janela&&dentro(P,f.poly));
@@ -856,7 +860,10 @@ const d3={yaw:0,pitch:0.35,t:0,alvo:0,modo:'fechada',anim:null,mexeu:false,dados
   const dist=R*3,esc=Math.min(W,H-50)*0.62/R,cyT=(H-50)/2+4;
   const proj=v=>{const k=dist/(dist+v[2]);return [W/2+v[0]*k*esc,cyT-v[1]*k*esc];};
   const transp=this.modo==='transp'&&this.t>0.999;
-  const L=faces.map(f=>{const v=f.pts.map(tr);return {v,z:v.reduce((s,q)=>s+q[2],0)/v.length,n:trv(f.n),f:f.f,dono:f.dono};});this.hits=[];
+  // abas que ficam por dentro da caixa montada: desenhadas antes, para não aparecerem por cima dos painéis
+  const INTERNAS=/^(cola|topos|bases|topopop\d|basepop\d|flp\d)$/,por=this.dados.por;
+  const dobrada=f=>{if(!f||!f.par)return true;const fim=f.ang(1);return (!fim||Math.abs(this.angulo(f)/fim)>0.95)&&dobrada(por[f.par]);};
+  const L=faces.map(f=>{const v=f.pts.map(tr);let z=v.reduce((s,q)=>s+q[2],0)/v.length;const F0=por[f.dono];if(F0&&INTERNAS.test(F0.id)&&dobrada(F0))z+=R*2;return {v,z,n:trv(f.n),f:f.f,dono:f.dono};});this.hits=[];
   L.sort((a,b)=>b.z-a.z);
   L.forEach(o=>{const p=o.v.map(proj);this.hits.push({p,dono:o.dono});g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();
    const fora=o.n[2]<0,br=0.72+0.28*Math.abs(o.n[1]*0.6+o.n[0]*0.3-o.n[2]*0.6);
