@@ -1,6 +1,6 @@
 // Service worker do app Aproveitamento de Corte (independente do sistema de O.S.)
 // Ao publicar uma nova versão, mude o número abaixo (v2, v3...) para os aparelhos atualizarem.
-const VERSAO = 'corte-v1';
+const VERSAO = 'corte-v2';
 const ARQUIVOS = [
   './',
   './index.html',
