@@ -242,13 +242,17 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 </div>
 <button type="button" class="bt2 pri" id="alCentro" style="width:100%;margin-top:6px">Centralizar na página</button>
 </div></details>
+<details class="pn" open><summary>Geral</summary><div class="pn-c">
+<div class="f"><label for="incTec">Incremento do teclado (mm)</label><input id="incTec" inputmode="decimal"></div>
+<div class="ed-dica" style="margin-top:4px">Distância que as setas movem a seleção. Com Shift, 10 vezes mais.</div>
+</div></details>
 <details class="pn" open><summary>Página</summary><div class="pn-c">
 <div class="f"><label>Tamanho</label><select id="pgTam"></select></div>
 <div class="g2" style="margin-top:6px"><div class="f"><label>Largura (mm)</label><input id="pgL" inputmode="decimal"></div><div class="f"><label>Altura (mm)</label><input id="pgA" inputmode="decimal"></div></div>
 <button type="button" class="bt2" id="pgGirar" style="width:100%;margin-top:6px">Deitar / levantar página</button>
 </div></details>
 <details class="pn" open><summary>Camadas</summary><div class="pn-c"><div id="edCamadas"></div></div></details>
-<details class="pn"><summary>Atalhos</summary><div class="pn-c"><div class="ed-dica">V seleção · A seleção direta · P caneta · + adicionar ponto · Shift+C converter ponto · \ linha · M retângulo · L elipse · H mão · Z zoom<br>Ctrl+Z desfaz · Ctrl+Y refaz<br>Ctrl+C / Ctrl+V copia e cola<br>Enter: mover com medidas / copiar<br>Ctrl+D repete o último movimento<br>Alt + arrastar duplica · Ctrl+A tudo<br>Ctrl+G agrupa · Ctrl+Shift+G desagrupa<br>Setas movem 0,5 mm (Shift: 5 mm)<br>Delete apaga · Esc solta</div>
+<details class="pn"><summary>Atalhos</summary><div class="pn-c"><div class="ed-dica">V seleção · A seleção direta · P caneta · + adicionar ponto · Shift+C converter ponto · \ linha · M retângulo · L elipse · H mão · Z zoom<br>Ctrl+Z desfaz · Ctrl+Y refaz<br>Ctrl+C / Ctrl+V copia e cola<br>Enter: mover com medidas / copiar<br>Ctrl+D repete o último movimento<br>Alt + arrastar duplica · Ctrl+A tudo<br>Ctrl+G agrupa · Ctrl+Shift+G desagrupa<br>Setas movem o incremento do teclado (Shift: 10×)<br>Delete apaga · Esc solta</div>
 </div></details>
 </div>
 </div>
@@ -1106,7 +1110,11 @@ $('exportar').onclick=exportar;
 }
 /* ---------- montagem livre: editor de facas ---------- */
 const ED={obj:[],sel:new Set(),tool:'sel',tipo:'c',vis:{c:1,v:1,m:1,s:1},v:{x0:-20,y0:-20,k:2.5},hist:[],hp:-1,modelo:null,nome:'',sujo:false,clip:null,arr:null,prev:null,snap:null,marq:null,espaco:false,iniciado:false};
-window.__ed=ED;ED.nos=new Set();
+window.__ed=ED;ED.nos=new Set();ED.segs=[];
+function edIncremento(){let v=0.5;try{const g=parseFloat(String(localStorage.getItem('grampel-incremento')||'').replace(',','.'));if(g>0)v=g;}catch(e){}return v;}
+$('incTec').value=fm(edIncremento());
+$('incTec').addEventListener('change',()=>{const v=num($('incTec').value);if(v>0&&v<=1000){try{localStorage.setItem('grampel-incremento',String(v));}catch(e){}}$('incTec').value=fm(edIncremento());});
+$('incTec').addEventListener('keydown',e=>{if(e.key==='Enter')$('incTec').blur();});
 /* página (prancheta) */
 const PAGINAS=[['folha','Folha da montagem'],['a4','A4 (210 × 297)'],['a3','A3 (297 × 420)'],['custom','Personalizada']];
 function edPagFolha(){const v=$('papel').value;if(v==='outro'){const w=num($('pW').value),h=num($('pH').value);if(w>0&&h>0)return [w*10,h*10];}const m=/^(\d+)x(\d+)$/.exec(v);return m?[+m[1]*10,+m[2]*10]:[660,960];}
@@ -1186,7 +1194,7 @@ let edCacheAlvos=null;
 function edAlvos(excl){const ch=[...(excl||[])].join()+'|'+ED.ver+'|'+ED.obj.length+'|'+JSON.stringify(ED.vis);if(edCacheAlvos&&edCacheAlvos.ch===ch)return edCacheAlvos;const vis=ED.obj.filter(o=>edVisivel(o)&&!(excl&&excl.has(o.id)));const pts=[],segs=[];vis.forEach(o=>{edChaves(o).forEach(q=>pts.push(q));edGeo(o).forEach(p=>{for(let i=1;i<p.length;i++)segs.push([p[i-1],p[i]]);});});edCacheAlvos={ch,pts,segs};return edCacheAlvos;}
 function edIma(P,excl,op){
  op=op||{};const tol=9/ED.v.k,{pts,segs}=edAlvos(excl);
- const extra=op.origem?[[op.origem[0],op.origem[1],'âncora']]:[];
+ const extra=(op.origem?[[op.origem[0],op.origem[1],'âncora']]:[]).concat(op.extra||[]);
  let best=null,bd=tol;
  for(const q of pts.concat(extra)){const d=Math.hypot(q[0]-P[0],q[1]-P[1]);if(d<bd){bd=d;best={p:[q[0],q[1]],tipo:'ponto',rot:q[2],d};}}
  if(best)return best;
@@ -1323,6 +1331,7 @@ function edDividir(o,i,j,t){ // de Casteljau: põe um ponto novo no trecho i→j
 function edSobreCurvas(){
  const k=ED.v.k,az='#1f6feb';let s='';
  if(!['dsel','pen','add','conv'].includes(ED.tool))return s;
+ (ED.segs||[]).forEach(sg=>{const o=ED.obj.find(x=>x.id===sg.id);if(!o)return;const N=edNosDe(o);if(!N[sg.i]||!N[sg.j])return;const pts=[N[sg.i].p].concat(bezAchatar(bezSeg(N[sg.i],N[sg.j])));s+='<polyline points="'+ptsTxt(pts)+'" fill="none" stroke="'+az+'" stroke-width="'+(3/k)+'"/>';});
  const sel=new Set([...(ED.nos||[])]);
  const mostrar=ED.obj.filter(o=>edVisivel(o)&&(ED.sel.has(o.id)||o.id===ED.pen));
  mostrar.forEach(o=>edNosDe(o).forEach((n,i)=>{const on=sel.has(edNoChave(o.id,i)),r=3.5/k;s+='<rect x="'+(n.p[0]-r)+'" y="'+(n.p[1]-r)+'" width="'+2*r+'" height="'+2*r+'" fill="'+(on?az:'#fff')+'" stroke="'+az+'" stroke-width="'+(1.2/k)+'"/>';}));
@@ -1387,6 +1396,7 @@ function edCantosVivos(){
  return L;
 }
 function edDiretaDown(e,P){
+ if(!e.shiftKey)ED.segs=[];
  {const w=edCantosVivos().find(w=>Math.hypot(w.p[0]-P[0],w.p[1]-P[1])<6/ED.v.k);if(w){edArr={t:'vivo',w,P0:P,orig:JSON.stringify(w.o)};return;}}
  const h=edAcharAlca(P);
  if(h){const o=edTrocarPorBez(h.o.id);edArr={t:'alca',id:o.id,i:h.i,h:h.h,orig:JSON.stringify(o),conv:ED.tool==='conv'||e.altKey};return;}
@@ -1400,6 +1410,13 @@ function edDiretaDown(e,P){
  }
  if(ED.tool==='conv')return;
  const tol=6/ED.v.k,alvo=[...ED.obj].reverse().find(o=>edVisivel(o)&&edToque(o,P,tol));
+ if(alvo&&ED.tool==='dsel'&&alvo.k!=='ell'){ // trecho: seleciona os dois pontos dele
+  const vb=edParaBez(alvo),t=edAcharTrecho(P,vb);
+  if(t&&t.d<tol){const ci=edNoChave(alvo.id,t.i),cj=edNoChave(alvo.id,t.j);
+   if(e.shiftKey){ED.nos.add(ci);ED.nos.add(cj);ED.sel.add(alvo.id);ED.segs=(ED.segs||[]).concat([{id:alvo.id,i:t.i,j:t.j}]);}
+   else{ED.sel=new Set([alvo.id]);ED.nos=new Set([ci,cj]);ED.segs=[{id:alvo.id,i:t.i,j:t.j}];}
+   edArr={t:'nos',P0:P,ref:[P[0],P[1]],orig:JSON.stringify(ED.obj),mexeu:false};edDesenhar();return;}
+ }
  if(alvo){ // peça solta, mesmo dentro de grupo
   if(e.shiftKey){if(ED.sel.has(alvo.id))ED.sel.delete(alvo.id);else ED.sel.add(alvo.id);}else ED.sel=new Set([alvo.id]);
   ED.nos=new Set();let anc=edChaves(alvo).sort((u,v)=>Math.hypot(u[0]-P[0],u[1]-P[1])-Math.hypot(v[0]-P[0],v[1]-P[1])).slice(0,40);
@@ -1425,7 +1442,7 @@ function edDiretaMove(e,P){
   const O=JSON.parse(A.orig);ED.obj.forEach((o,i)=>{if(ED.sel.has(o.id)){const b=O.find(x=>x.id===o.id);if(b)Object.assign(o,JSON.parse(JSON.stringify(b)));}});
   let alvo=[A.ref[0]+P[0]-A.P0[0],A.ref[1]+P[1]-A.P0[1]];
   if(e.shiftKey){const dx=alvo[0]-A.ref[0],dy=alvo[1]-A.ref[1];if(Math.abs(dx)>Math.abs(dy))alvo[1]=A.ref[1];else alvo[0]=A.ref[0];ED.snap=null;}
-  else{const sn=edIma(alvo,new Set(edNosSel().map(x=>x.o.id)));ED.snap=sn.tipo?sn:null;alvo=sn.p;}
+  else{const sel=new Set([...ED.nos]),ex=[];new Set(edNosSel().map(x=>x.o)).forEach(o=>edNosDe(o).forEach((n,i)=>{if(!sel.has(edNoChave(o.id,i)))ex.push([n.p[0],n.p[1],'âncora']);}));const sn=edIma(alvo,new Set(edNosSel().map(x=>x.o.id)),{extra:ex});ED.snap=sn.tipo?sn:null;alvo=sn.p;}
   const dx=alvo[0]-A.ref[0],dy=alvo[1]-A.ref[1];if(Math.hypot(dx,dy)*k>2)A.mexeu=true;if(!A.mexeu)return;
   [...new Set(edNosSel().map(x=>x.o.id))].forEach(edTrocarPorBez);
   const mv=q=>q?[q[0]+dx,q[1]+dy]:q;
@@ -1457,7 +1474,25 @@ function edAddDown(e,P){
  const o=edTrocarPorBez(alvo.id),t=edAcharTrecho(P,o);if(!t)return;
  edDividir(o,t.i,t.j,t.t);ED.sel=new Set([o.id]);const idx=t.j===0?o.nos.length-1:t.j;ED.nos=new Set([edNoChave(o.id,idx)]);edGravar();
 }
+function edApagarTrechos(){
+ const S=(ED.segs||[]).filter(sg=>ED.obj.some(o=>o.id===sg.id));if(!S.length)return false;
+ const por={};S.forEach(sg=>(por[sg.id]=por[sg.id]||[]).push(sg));
+ Object.entries(por).forEach(([id,L])=>{
+  let o=edTrocarPorBez(id);const N=o.nos;
+  // marca os trechos apagados e remonta os pedaços que sobram
+  const fora=new Set(L.map(sg=>sg.i+'>'+sg.j)),T=bezTrechos(o).filter(([i,j])=>!fora.has(i+'>'+j));
+  const pecas=[];let atual=null;
+  const ordem=o.closed?T.slice():T;
+  // começa logo depois de um trecho apagado, para não partir um pedaço ao meio
+  if(o.closed){const k=bezTrechos(o).findIndex(([i,j])=>fora.has(i+'>'+j));const todos=bezTrechos(o);ordem.length=0;for(let n=1;n<=todos.length;n++){const tr=todos[(k+n)%todos.length];if(!fora.has(tr[0]+'>'+tr[1]))ordem.push(tr);else ordem.push(null);}}
+  ordem.forEach(tr=>{if(!tr){atual=null;return;}const [i,j]=tr;if(!atual||atual.fim!==i){atual={nos:[JSON.parse(JSON.stringify(N[i]))],fim:i};pecas.push(atual);}atual.nos.push(JSON.parse(JSON.stringify(N[j])));atual.fim=j;});
+  const base=ED.obj.indexOf(o);ED.obj.splice(base,1);
+  pecas.filter(p=>p.nos.length>=2).forEach((p,n)=>{p.nos[0].hi=null;p.nos[p.nos.length-1].ho=null;const no={id:n?edId():o.id,tipo:o.tipo,k:'bez',closed:false,nos:p.nos};if(o.g)no.g=o.g.slice();ED.obj.splice(base+n,0,no);});
+ });
+ ED.segs=[];ED.nos=new Set();ED.sel=new Set([...ED.sel].filter(id=>ED.obj.some(o=>o.id===id)));edGravar();edTipos();return true;
+}
 function edApagarNos(){
+ if(edApagarTrechos())return true;
  if(!edNosSel().length)return false;[...new Set(edNosSel().map(x=>x.o.id))].forEach(edTrocarPorBez);const L=edNosSel();
  const por={};L.forEach(x=>{(por[x.o.id]=por[x.o.id]||{o:x.o,idx:[]}).idx.push(x.i);});
  Object.values(por).forEach(({o,idx})=>{o.nos=o.nos.filter((_,i)=>!idx.includes(i));if(o.nos.length<2||(o.closed&&o.nos.length<3&&o.nos.length<2))ED.obj=ED.obj.filter(x=>x!==o);if(o.closed&&o.nos.length===2)o.closed=false;});
@@ -1559,7 +1594,7 @@ function edTipos(){
  $('edCamadas').querySelectorAll('input').forEach(c=>c.onchange=()=>{ED.vis[c.dataset.c]=c.checked?1:0;ED.obj.forEach(o=>{if(!ED.vis[o.tipo])ED.sel.delete(o.id);});edDesenhar();});
 }
 /* ferramentas */
-function edFerramenta(t){if(t!=='pen')edPenFim();if(t==='sel')ED.nos=new Set();ED.tool=t;ED.prev=null;ED.snap=null;$('edTools').querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));edSv.style.cursor=t==='hand'?'grab':t==='zoom'?'zoom-in':t==='sel'||t==='dsel'?'default':'crosshair';edPopFechar();edSobre();}
+function edFerramenta(t){if(t!=='pen')edPenFim();if(t==='sel'){ED.nos=new Set();ED.segs=[];}ED.tool=t;ED.prev=null;ED.snap=null;$('edTools').querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));edSv.style.cursor=t==='hand'?'grab':t==='zoom'?'zoom-in':t==='sel'||t==='dsel'?'default':'crosshair';edPopFechar();edSobre();}
 $('edTools').querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>edFerramenta(b.dataset.tool));
 $('edDesfazer').onclick=()=>edVoltar(-1);$('edRefazer').onclick=()=>edVoltar(1);
 $('edApagar').onclick=()=>edApagar();$('edVer').onclick=edVerTudo;
@@ -1753,7 +1788,8 @@ document.addEventListener('keydown',e=>{
  if(K==='Enter'&&ED.sel.size){e.preventDefault();edJanelaMover();return;}
  if(K==='Alt'){e.preventDefault();return;}
  if(K==='Escape'){ED.sel.clear();ED.prev=null;edArr=null;edPopFechar();edDesenhar();return;}
- if(K.startsWith('Arrow')&&ED.sel.size){e.preventDefault();const d=e.shiftKey?5:0.5;edSelObjs().forEach(o=>edMover(o,K==='ArrowLeft'?-d:K==='ArrowRight'?d:0,K==='ArrowUp'?-d:K==='ArrowDown'?d:0));edGravar();return;}
+ if(K.startsWith('Arrow')&&ED.sel.size&&['dsel','conv','add'].includes(ED.tool)&&edNosSel().length){e.preventDefault();const d=edIncremento()*(e.shiftKey?10:1),dx=K==='ArrowLeft'?-d:K==='ArrowRight'?d:0,dy=K==='ArrowUp'?-d:K==='ArrowDown'?d:0;[...new Set(edNosSel().map(x=>x.o.id))].forEach(edTrocarPorBez);const m=q=>q?[q[0]+dx,q[1]+dy]:q;edNosSel().forEach(({n})=>{n.p=m(n.p);n.hi=m(n.hi);n.ho=m(n.ho);});edGravar();return;}
+ if(K.startsWith('Arrow')&&ED.sel.size){e.preventDefault();const d=edIncremento()*(e.shiftKey?10:1);edSelObjs().forEach(o=>edMover(o,K==='ArrowLeft'?-d:K==='ArrowRight'?d:0,K==='ArrowUp'?-d:K==='ArrowDown'?d:0));edGravar();return;}
  if((K==='C'||K==='c')&&e.shiftKey){edFerramenta('conv');return;}
  const mapa={p:'pen',P:'pen',a:'dsel',A:'dsel','+':'add','=':'add',v:'sel',V:'sel','\\':'line',m:'rect',M:'rect',l:'ell',L:'ell',h:'hand',H:'hand',z:'zoom',Z:'zoom'};
  if(mapa[K])edFerramenta(mapa[K]);
