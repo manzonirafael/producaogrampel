@@ -1881,6 +1881,11 @@ function edRepetir(){
 }
 function edRefletirObj(o,ang,c){ // espelha num eixo que passa por c, com ângulo ang (0 = eixo horizontal)
  const t=-ang*Math.PI/180,u=[Math.cos(t),Math.sin(t)],f=q=>{if(!q)return q;const d=[q[0]-c[0],q[1]-c[1]],k=2*(d[0]*u[0]+d[1]*u[1]);const R=v=>Math.round(v*1e6)/1e6;return [R(c[0]+k*u[0]-d[0]),R(c[1]+k*u[1]-d[1])];};
+ if((o.k==='rect'||o.k==='ell')&&(ang===0||ang===90)){ // continua retângulo/elipse: os cantos redondos seguem editáveis
+  const x0=Math.min(o.x,o.x+o.w),y0=Math.min(o.y,o.y+o.h),w=Math.abs(o.w),h=Math.abs(o.h);o.w=w;o.h=h;
+  if(ang===90){o.x=2*c[0]-x0-w;o.y=y0;if(o.rc){const r=edRaios(o);o.rc=[r[1],r[0],r[3],r[2]];}}
+  else{o.y=2*c[1]-y0-h;o.x=x0;if(o.rc){const r=edRaios(o);o.rc=[r[3],r[2],r[1],r[0]];}}
+  return;}
  if(o.k==='rect'||o.k==='ell')o=edTrocarPorBez(o.id);
  if(o.k==='line'){o.a=f(o.a);o.b=f(o.b);}
  else if(o.k==='path')o.pts=o.pts.map(f);
