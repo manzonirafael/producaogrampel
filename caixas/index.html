@@ -417,8 +417,9 @@ function gerarCartucho(o){
   lab.push({t:'FUNDO 1-2-3',x:X/2,y:y0+Z*0.3});
   pan.push({n:'fundo',x0:0,y0:y0,x1:X,y1:y0+Z*0.5,peq:1});
  }
- tampa(0,-1,1);
- if(mod==='auto')fundoAuto(Y);
+ if(mod!=='hib')tampa(0,-1,1);
+ if(mod==='hib'){if(o.hib.topo==='tampa')tampa(0,-1,o.hib.lidT||1);if(o.hib.fundo==='tampa')tampa(Y,1,o.hib.lidF||1);}
+ else if(mod==='auto')fundoAuto(Y);
  else if(mod==='rev')tampa(Y,1,3);
  else if(mod==='reto')tampa(Y,1,1);
  else fundo123(Y);
@@ -607,7 +608,33 @@ function modeloPorId(id){return lerModelos().find(m=>m.id===id);}
 function gerar(o){
  if(CART.includes(o.mod))return gerarCartucho(o);
  const Mo=modeloPorId(o.mod.slice(2));if(!Mo)return {cut:[],cre:[],lab:[],pan:[]};
+ if(Mo.analise.ok&&Mo.analise.sistema)return gerarHibrido(Mo,o);
  return esticar(Mo,o.X,o.Z,o.Y,o.escala,o);
+}
+// modelo do sistema feito a partir de um desenho: colagem, corpo e tampas vêm das fórmulas do cartucho
+// (com todas as opções); o lado que não é tampa (ex.: fundo travado) vem do desenho, acompanhando X e Z
+function recortarLado(p,lim,sinal){
+ const ok=q=>(q[1]-lim)*sinal>=-0.01,R=[];let cur=[];
+ for(let i=0;i<p.length;i++){const q=p[i];
+  if(i>0){const a=p[i-1],ia=ok(a),iq=ok(q);if(ia!==iq){const t=(lim-a[1])/(q[1]-a[1]),X=[a[0]+(q[0]-a[0])*t,lim];if(ia){cur.push(X);if(cur.length>1)R.push(cur);cur=[];}else cur=[X];}}
+  if(ok(q))cur.push(q);}
+ if(cur.length>1)R.push(cur);return R;
+}
+function gerarHibrido(Mo,o){
+ const A=Mo.analise,S=A.sistema,{X,Z,Y}=o;
+ const r=gerarCartucho(Object.assign({},o,{mod:'hib',hib:S}));r.mc=r.mc||[];r.ser=r.ser||[];
+ const xs=A.xs,nx=[0,X,X+Z,2*X+Z,2*X+2*Z],kz=Z/A.Z;
+ const fx=x=>{if(x<=xs[0])return x-xs[0];if(x>=xs[4])return nx[4]+(x-xs[4]);for(let k=0;k<4;k++)if(x<=xs[k+1])return nx[k]+(x-xs[k])*(nx[k+1]-nx[k])/(xs[k+1]-xs[k]);return x;};
+ const lado=sinal=>{
+  const lim=sinal>0?A.yb:A.yt,base=sinal>0?Y:0,fontes={cut:A.cut,cre:A.cre,mc:A.mc||[],ser:A.ser||[]};
+  const pedacos={};let dmax=0;
+  Object.keys(fontes).forEach(k=>{pedacos[k]=[];fontes[k].forEach(p=>recortarLado(p,lim,sinal).forEach(q=>{pedacos[k].push(q);q.forEach(([x,y])=>dmax=Math.max(dmax,(y-lim)*sinal));}));});
+  const D=dmax*kz,comp=sinal>0?(o.cF||0):0,k2=D>0?kz*Math.max(D-comp,0.5)/D:kz;
+  Object.keys(pedacos).forEach(k=>pedacos[k].forEach(p=>r[k].push(p.map(([x,y])=>[fx(x),base+(y-lim)*k2]))));
+  if(sinal>0)r.lab.push({t:'FUNDO (DESENHO)',x:X+Z+X/2,y:Y+D*0.45});
+ };
+ if(S.topo==='desenho')lado(-1);if(S.fundo==='desenho')lado(1);
+ return r;
 }
 /* ---------- parâmetros ---------- */
 let manual={cT:false,cP:false,cF:false},importando=null;
@@ -617,7 +644,8 @@ function ler(){
  const v=id=>num($(id).value);
  const o={mod:$('mod').value,X:v('X'),Y:v('Y'),Z:v('Z'),g:v('G'),e:esp(),cT:v('cT')||0,cP:v('cP')||0,cF:v('cF')||0,T:v('T'),gF:$('gForma').value,tF:$('tForma').value,pF:$('pForma').value,trava:$('trava').value,cantoF:$('cantoF').value,gA1:v('gA1')||0,gA2:v('gA2')||0,
   jan:$('jan').checked,jW:v('jW')||0,jH:v('jH')||0,jR:v('jR')||0,escala:v('escala')||100};
- if(CART.includes(o.mod)){
+ const MoH=CART.includes(o.mod)?null:modeloPorId(o.mod.slice(2)),hib=!!(MoH&&MoH.analise.ok&&MoH.analise.sistema);
+ if(CART.includes(o.mod)||hib){
   if(!(o.X>0&&o.Y>0&&o.Z>0))return {erro:'Preencha as medidas com números maiores que zero.'};
   if(!(o.e>0))return {erro:'Escolha a espessura do papel.'};
   if(!(o.g>0))return {erro:'Preencha a largura da aba de colagem.'};
@@ -792,7 +820,7 @@ function desenharFaca(){
  }
  $('sv').setAttribute('viewBox',vb.join(' '));$('sv').innerHTML=s;
  const extra='<span>Caixa: <b>'+fm(o.X)+' × '+fm(o.Z)+' × '+fm(o.Y)+' mm</b></span>';
- $('info').innerHTML='<span>Planificado: <b>'+fm(B.w)+' × '+fm(B.h)+' mm</b></span>'+(CART.includes(o.mod)||modeloPorId(o.mod.slice(2))?.analise.ok?extra:'')+(CART.includes(o.mod)?'<span>Espessura: <b>'+fm(o.e)+' mm</b></span>':'');
+ $('info').innerHTML='<span>Planificado: <b>'+fm(B.w)+' × '+fm(B.h)+' mm</b></span>'+(CART.includes(o.mod)||modeloPorId(o.mod.slice(2))?.analise.ok?extra:'')+(CART.includes(o.mod)||modeloPorId(o.mod.slice(2))?.analise.sistema?'<span>Espessura: <b>'+fm(o.e)+' mm</b></span>':'');
 }
 function desenharFolha(){
  const {r}=atual;
@@ -1137,17 +1165,17 @@ function encherModelos(sel){
  $('mod').innerHTML=h;$('mod').value=[...$('mod').options].some(op=>op.value===atualV)?atualV:'auto';
 }
 function ajustarCampos(){
- const m=$('mod').value,cart=CART.includes(m),Mo=cart?null:modeloPorId(m.slice(2));
+ const m=$('mod').value,cart0=CART.includes(m),Mo=cart0?null:modeloPorId(m.slice(2)),hib=!!(Mo&&Mo.analise.ok&&Mo.analise.sistema),cart=cart0||hib;
  document.querySelectorAll('.fam-cart').forEach(el=>el.classList.toggle('oculto',!cart));
  $('cantoBox').classList.toggle('oculto',m!=='auto');
  $('angBox').classList.toggle('oculto',!(cart&&$('gForma').value==='inclinada'));
  $('janBox').classList.toggle('oculto',!$('jan').checked);
- $('bExcluir').classList.toggle('oculto',cart);
- $('custBox').classList.toggle('oculto',cart);
+ $('bExcluir').classList.toggle('oculto',cart0);
+ $('custBox').classList.toggle('oculto',cart0);
  $('secPapel').classList.toggle('oculto',!(cart||(Mo&&Mo.analise.ok&&Mo.analise.partes)));
  $('medBox').classList.toggle('oculto',!cart&&!(Mo&&Mo.analise.ok));
  $('escBox').classList.toggle('oculto',cart||!!(Mo&&Mo.analise.ok));
- if(Mo)$('custBox').innerHTML=Mo.analise.ok&&Mo.analise.partes?'Modelo com partes marcadas. Para outras medidas, o sistema estica os painéis X e Z e a altura Y, e aplica as compensações do papel: a tampa cresce o valor de "Tampa", as abas de pó encolhem a "Folga abas de pó" e o fundo encolhe a "Folga do fundo". Original: '+fm(Mo.analise.X)+' × '+fm(Mo.analise.Z)+' × '+fm(Mo.analise.Y)+' mm.':Mo.analise.ok?'Modelo importado. Para outras medidas, o sistema estica os painéis X e Z e a altura Y; as abas de cima e de baixo acompanham o Z. Ângulos podem mudar um pouco quando X e Z mudam em proporções diferentes. Original: '+fm(Mo.analise.X)+' × '+fm(Mo.analise.Z)+' × '+fm(Mo.analise.Y)+' mm.':'Modelo importado sem os 4 painéis reconhecidos: dá para usar no tamanho original ou mudar a escala.';
+ if(Mo)$('custBox').innerHTML=hib?'Modelo do sistema feito do seu desenho: colagem, tampa, abas de pó e compensações usam as opções abaixo, como no Fundo automático'+(Mo.analise.sistema.fundo==='desenho'||Mo.analise.sistema.topo==='desenho'?'; o '+(Mo.analise.sistema.fundo==='desenho'?'fundo':'topo')+' vem do desenho e acompanha X e Z (a "Folga do fundo" encolhe a profundidade)':'')+'. Original: '+fm(Mo.analise.X)+' × '+fm(Mo.analise.Z)+' × '+fm(Mo.analise.Y)+' mm.':Mo.analise.ok&&Mo.analise.partes?'Modelo com partes marcadas. Para outras medidas, o sistema estica os painéis X e Z e a altura Y, e aplica as compensações do papel: a tampa cresce o valor de "Tampa", as abas de pó encolhem a "Folga abas de pó" e o fundo encolhe a "Folga do fundo". Original: '+fm(Mo.analise.X)+' × '+fm(Mo.analise.Z)+' × '+fm(Mo.analise.Y)+' mm.':Mo.analise.ok?'Modelo importado. Para outras medidas, o sistema estica os painéis X e Z e a altura Y; as abas de cima e de baixo acompanham o Z. Ângulos podem mudar um pouco quando X e Z mudam em proporções diferentes. Original: '+fm(Mo.analise.X)+' × '+fm(Mo.analise.Z)+' × '+fm(Mo.analise.Y)+' mm.':'Modelo importado sem os 4 painéis reconhecidos: dá para usar no tamanho original ou mudar a escala.';
 }
 function trocarVista(v){
  vista=v;
@@ -1191,7 +1219,7 @@ let confirmaPend=0;function confirmarExcluir(){const agora=Date.now();if(agora-c
 $('esp').addEventListener('change',()=>{$('espOutraBox').classList.toggle('oculto',$('esp').value!=='outra');padroes();desenhar();});
 $('espOutra').addEventListener('input',()=>{padroes();desenhar();});
 $('restaurar').onclick=()=>{manual={cT:false,cP:false,cF:false};padroes();desenhar();};
-$('mod').addEventListener('input',()=>{const m=$('mod').value;if(!CART.includes(m)){const Mo=modeloPorId(m.slice(2));if(Mo&&Mo.analise.ok){$('X').value=fm(Mo.analise.X);$('Z').value=fm(Mo.analise.Z);$('Y').value=fm(Mo.analise.Y);}}});
+$('mod').addEventListener('input',()=>{const m=$('mod').value;if(!CART.includes(m)){const Mo=modeloPorId(m.slice(2));if(Mo&&Mo.analise.ok){$('X').value=fm(Mo.analise.X);$('Z').value=fm(Mo.analise.Z);$('Y').value=fm(Mo.analise.Y);const S=Mo.analise.sistema;if(S){if(S.G)$('G').value=fm(S.G);if(S.T)$('T').value=fm(S.T);}}}});
 ['mod','cantoF','X','Y','Z','escala','G','gForma','gA1','gA2','T','tForma','pForma','trava','cotas','jan','jW','jH','jR','papel','pW','pH','pincaLado','pinca','margem','gap','sentido','modoEnc'].forEach(id=>$(id).addEventListener('input',()=>{ajustarCampos();if(vista==='3d'){d3.t=0;d3.alvo=0;}desenhar();}));
 $('papel').addEventListener('input',()=>$('papelOutro').classList.toggle('oculto',$('papel').value!=='outro'));
 document.querySelectorAll('[data-vista]').forEach(b=>b.onclick=()=>trocarVista(b.dataset.vista));
@@ -2137,7 +2165,13 @@ function edCriarModelo(nome,partes){
  ['c','v','m','s','x'].forEach(k=>R[k]=mv(R[k],B));
  const A=analisarFaca({cut:R.c,cre:R.v}),B2=limites(R.c,R.v),red=L=>L.map(q=>q.map(([x,y])=>[Math.round(x*100)/100,Math.round(y*100)/100]));
  const an=Object.assign({},A,{cut:red(A.cut),cre:red(A.cre),mc:red(mv(R.m,B2)),ser:red(mv(R.s,B2))});
- if(partes)an.partes=partes.map(p=>({papel:p.papel,poly:red([p.poly.map(([x,y])=>[x-B.x0-B2.x0,y-B.y0-B2.y0])])[0]}));
+ if(partes){an.partes=partes.map(p=>({papel:p.papel,poly:red([p.poly.map(([x,y])=>[x-B.x0-B2.x0,y-B.y0-B2.y0])])[0]}));
+  if(A.ok){const S={topo:'desenho',fundo:'desenho'},bb=pl=>{let y0=1e9,y1=-1e9,cx=0;pl.forEach(q=>{y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);cx+=q[0]/pl.length;});return {y0,y1,cx,cy:(y0+y1)/2};};
+   an.partes.forEach(p=>{const b=bb(p.poly);let k=0;for(let i=0;i<4;i++)if(b.cx>=A.xs[i]&&b.cx<A.xs[i+1])k=i;
+    if(p.papel==='tampa'){if(b.cy<A.yt){S.topo='tampa';S.lidT=k+1;}else if(b.cy>A.yb){S.fundo='tampa';S.lidF=k+1;}}
+    if(p.papel==='seg')S.T=Math.round((b.y1-b.y0)*10)/10;});
+   S.G=Math.round(A.xs[0]*10)/10;if(!(S.G>0))delete S.G;
+   if(S.topo==='tampa'||S.fundo==='tampa')an.sistema=S;}}
  const ed=JSON.parse(JSON.stringify(ED.obj)).map(o=>{edMover(o,-B.x0,-B.y0);return o;});
  const l=lerModelos(),id=Date.now().toString(36);l.push({id,nome,analise:an,editor:ed});
  if(!gravarModelos(l))return {erro:'Não consegui salvar: o navegador está sem espaço para modelos.'};
