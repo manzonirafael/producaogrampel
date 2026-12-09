@@ -507,7 +507,9 @@ function analisarFaca(F){
  const yt=med(vincos.map(g=>g.y0)),yb=med(vincos.map(g=>g.y1)),Y=yb-yt;
  const corpo=[...vincos,...cortes].filter(g=>cobre(g,yt,yb)>=Y*0.8).map(g=>g.x).sort((a,b)=>a-b);
  const xs=[];corpo.forEach(x=>{if(!xs.length||x-xs[xs.length-1]>1)xs.push(x);});
- const pan=[];for(let k=1;k<xs.length;k++)pan.push(xs[k]-xs[k-1]);
+ let pan=[];for(let k=1;k<xs.length;k++)pan.push(xs[k]-xs[k-1]);
+ // aba de colagem com borda reta conta como painel estreito na ponta: fica de fora
+ while(pan.length>4){const m=med(pan);if(pan[0]<m*0.5){xs.shift();pan.shift();}else if(pan[pan.length-1]<m*0.5){xs.pop();pan.pop();}else break;}
  const ok=pan.length===4&&Math.abs(pan[0]-pan[2])<1&&Math.abs(pan[1]-pan[3])<1;
  return {ok,cut,cre,w:B.w,h:B.h,xs,yt,yb,X:ok?pan[0]:null,Z:ok?pan[1]:null,Y,pan,motivo:ok?'':'achei '+pan.length+' painéis e o sistema precisa de 4 (X, Z, X, Z).'};
 }
@@ -525,6 +527,9 @@ function esticar(Mo,X,Z,Y,escala){
  return {cut:A.cut.map(p=>p.map(f)),cre:A.cre.map(p=>p.map(f)),mc:(A.mc||[]).map(p=>p.map(f)),ser:(A.ser||[]).map(p=>p.map(f)),lab,pan};
 }
 
+(function(){ // modelos salvos antes de a análise melhorar: tenta de novo
+ try{const l=lerModelos();let mudou=false;l.forEach(m=>{if(m.analise&&!m.analise.ok&&m.analise.cut&&m.analise.cut.length){const A=analisarFaca({cut:m.analise.cut,cre:m.analise.cre||[]});if(A.ok){m.analise=Object.assign({},m.analise,{ok:true,xs:A.xs,yt:A.yt,yb:A.yb,X:A.X,Z:A.Z,Y:A.Y,pan:A.pan,motivo:''});mudou=true;}}});if(mudou)gravarModelos(l);}catch(e){}
+})();
 function modeloPorId(id){return lerModelos().find(m=>m.id===id);}
 function gerar(o){
  if(CART.includes(o.mod))return gerarCartucho(o);
