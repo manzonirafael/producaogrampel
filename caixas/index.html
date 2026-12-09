@@ -450,7 +450,15 @@ function gravarModelos(l){
 /* facas na nuvem: a tabela modelos_faca do Supabase, pela conexão do sistema (janela de cima) */
 function nuvemLista(k){try{return JSON.parse(localStorage.getItem('grampel-modelos-'+k)||'[]');}catch(e){return [];}}
 function nuvemGuardar(k,v){try{localStorage.setItem('grampel-modelos-'+k,JSON.stringify(v));}catch(e){}}
-function nuvemCliente(){try{return window.parent!==window&&window.parent.sbGrampel||null;}catch(e){return null;}}
+let sbProprio=null,sbCarregando=false;
+function nuvemCliente(){
+ try{if(window.parent!==window){return window.parent.sbGrampel||null;}}catch(e){}
+ // aberta sozinha (fora do sistema): usa o login salvo do sistema neste navegador
+ if(sbProprio)return sbProprio;
+ if(!sbCarregando){sbCarregando=true;let n=0;const pronto=()=>{if(++n<2)return;try{const C=window.GRAMPEL_CONFIG;if(window.supabase&&C&&!/COLE_AQUI/.test(C.SUPABASE_URL+C.SUPABASE_KEY)){sbProprio=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);nuvemSync();}}catch(e){}};
+  const sup=document.createElement('script');sup.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';sup.onload=()=>{const c=document.createElement('script');c.src='../config.js';c.onload=pronto;c.onerror=()=>{};document.head.appendChild(c);pronto();};document.head.appendChild(sup);}
+ return null;
+}
 let nuvemOcupada=false,nuvemDeNovo=false;
 async function nuvemSync(){
  if(nuvemOcupada){nuvemDeNovo=true;return;}
@@ -477,7 +485,7 @@ async function nuvemSync(){
  }catch(e){console.warn('[facas nuvem]',e);$('err').textContent='Não consegui enviar as facas para a nuvem agora. Elas estão salvas neste aparelho e sobem sozinhas depois.';}
  finally{nuvemOcupada=false;if(nuvemDeNovo){nuvemDeNovo=false;setTimeout(nuvemSync,200);}}
 }
-setTimeout(nuvemSync,800);setTimeout(nuvemSync,4000);
+setTimeout(nuvemSync,800);setTimeout(nuvemSync,4000);setTimeout(nuvemSync,12000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)nuvemSync();});
 window.addEventListener('focus',()=>nuvemSync());
 function arcoPts(cx,cy,r,a0,a1,ccw){const p=[];let da=a1-a0;if(ccw){while(da<=0)da+=2*Math.PI;}else{while(da>=0)da-=2*Math.PI;}const n=Math.max(6,Math.ceil(Math.abs(da)/(Math.PI/36)));for(let k=0;k<=n;k++){const a=a0+da*k/n;p.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}return p;}
