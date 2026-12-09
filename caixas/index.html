@@ -275,7 +275,7 @@ const CART=['auto','rev','reto','f123'];
 // tipos de traço: cor CMYK (0-100), camada DXF, tipo CF2, caneta PLT
 const TIPOS_PADRAO={c:{nome:'Corte',cmyk:[0,100,100,0],hex:'#ED1C24',dxf:1,cf2:1,pen:1},v:{nome:'Vinco',cmyk:[100,0,100,0],hex:'#00A651',dxf:3,cf2:2,pen:2},m:{nome:'Meio-corte',cmyk:[100,0,0,0],hex:'#00AEEF',dxf:5,cf2:4,pen:3},s:{nome:'Serrilha',cmyk:[0,100,0,0],hex:'#EC008C',dxf:6,cf2:3,pen:4,trac:1}};
 const TIPOS=JSON.parse(JSON.stringify(TIPOS_PADRAO));
-const CAMADA={c:'CORTE',v:'VINCO',m:'MEIO-CORTE',s:'SERRILHA',f:'FOLHA'};
+const CAMADA={c:'CORTE',v:'VINCO',m:'MEIO-CORTE',s:'SERRILHA',f:'FOLHA',x:'LIVRE'};
 function hexCMYK([c,m,y,k]){const f=v=>Math.round(255*(1-v/100)*(1-k/100)).toString(16).padStart(2,'0');return '#'+f(c)+f(m)+f(y);}
 function carregarCores(){try{const g=JSON.parse(localStorage.getItem('grampel-cores-traco')||'{}');Object.keys(TIPOS).forEach(t=>{if(g[t]&&g[t].length===4){TIPOS[t].cmyk=g[t].map(Number);const p=TIPOS_PADRAO[t];TIPOS[t].hex=g[t].join()===p.cmyk.join()?p.hex:hexCMYK(TIPOS[t].cmyk);}});}catch(e){}}
 carregarCores();
@@ -951,6 +951,7 @@ function exPDF(){
   if(!M.some(m=>m.t===t))return;c+=kPDF(t)+(TIPOS[t]&&TIPOS[t].trac?' [3 2] 0 d':' [] 0 d')+'\n';
   M.filter(m=>m.t===t).forEach(m=>{m.p.forEach(([x,y],i)=>{c+=n3((x+mg)*k)+' '+n3((H-y+mg)*k)+(i?' l\n':' m\n');});c+='S\n';});
  });
+ M.filter(m=>m.t==='x').forEach(m=>{c+=m.cor.map(v=>n3(v/100)).join(' ')+' K [] 0 d\n';m.p.forEach(([x,y],i)=>{c+=n3((x+mg)*k)+' '+n3((H-y+mg)*k)+(i?' l\n':' m\n');});c+='S\n';});
  baixar(new Blob([montarPDF(c,PW,PH,'Faca '+nomeArq('pdf'),false)],{type:'application/pdf'}),'application/pdf','pdf');
 }
 function exGuia(){
@@ -989,12 +990,13 @@ function exSVG(){
   s+='<g id="'+id+'" fill="none" stroke="'+cor+'"'+(t==='s'?' stroke-dasharray="2 1.2"':'')+' stroke-width="0.25" stroke-linecap="round" stroke-linejoin="round">\n';
   L.forEach(m=>s+='<polyline points="'+m.p.map(([x,y])=>n3(x)+','+n3(y)).join(' ')+'"/>\n');
   s+='</g>\n';});
+ {const L=M.filter(m=>m.t==='x');if(L.length){s+='<g id="LIVRE" fill="none" stroke-width="0.25" stroke-linecap="round" stroke-linejoin="round">\n';L.forEach(m=>s+='<polyline stroke="'+hexCMYK(m.cor)+'" points="'+m.p.map(([x,y])=>n3(x)+','+n3(y)).join(' ')+'"/>\n');s+='</g>\n';}}
  baixar(s+'</svg>\n','image/svg+xml','svg');
 }
 function exDXF(){
  const {M,H}=linhas();
- let d='0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n5\n';
- ['c','v','m','s'].forEach(t=>d+='0\nLAYER\n2\n'+CAMADA[t]+'\n70\n0\n62\n'+TIPOS[t].dxf+'\n6\nCONTINUOUS\n');d+='0\nLAYER\n2\nFOLHA\n70\n0\n62\n7\n6\nCONTINUOUS\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n';
+ let d='0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n6\n';
+ ['c','v','m','s'].forEach(t=>d+='0\nLAYER\n2\n'+CAMADA[t]+'\n70\n0\n62\n'+TIPOS[t].dxf+'\n6\nCONTINUOUS\n');d+='0\nLAYER\n2\nFOLHA\n70\n0\n62\n7\n6\nCONTINUOUS\n0\nLAYER\n2\nLIVRE\n70\n0\n62\n7\n6\nCONTINUOUS\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n';
  M.forEach(m=>{const L=CAMADA[m.t];for(let i=1;i<m.p.length;i++){const [a,b]=m.p[i-1],[c,e]=m.p[i];d+='0\nLINE\n8\n'+L+'\n10\n'+n3(a)+'\n20\n'+n3(H-b)+'\n30\n0\n11\n'+n3(c)+'\n21\n'+n3(H-e)+'\n31\n0\n';}});
  d+='0\nENDSEC\n0\nEOF\n';
  baixar(d,'application/dxf','dxf');
@@ -1002,7 +1004,7 @@ function exDXF(){
 function exCF2(){
  const {M,W,H}=linhas(),nm='GRAMPEL';
  let s='$BOFD\nV2\nORDER\n'+nm+'\nEND\nMAIN,'+nm+'\nUM\nLL,0,0\nUR,'+n3(W)+','+n3(H)+'\nSCALE,1,1\n';
- M.filter(m=>m.t!=='f').forEach(m=>{const tp=TIPOS[m.t].cf2;for(let i=1;i<m.p.length;i++){const [a,b]=m.p[i-1],[c,e]=m.p[i];s+='L,2,'+tp+',0,'+n3(a)+','+n3(H-b)+','+n3(c)+','+n3(H-e)+',0,0\n';}});
+ M.filter(m=>m.t!=='f'&&m.t!=='x').forEach(m=>{const tp=TIPOS[m.t].cf2;for(let i=1;i<m.p.length;i++){const [a,b]=m.p[i-1],[c,e]=m.p[i];s+='L,2,'+tp+',0,'+n3(a)+','+n3(H-b)+','+n3(c)+','+n3(H-e)+',0,0\n';}});
  s+='END\n$EOF\n';
  baixar(s,'text/plain','cf2');
 }
@@ -1022,6 +1024,7 @@ function exImg(tipo){
  const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
  g.lineCap='round';g.lineJoin='round';g.lineWidth=Math.max(2,0.3*esc);
  [['f','#000000'],['v',TIPOS.v.hex],['m',TIPOS.m.hex],['s',TIPOS.s.hex],['c',TIPOS.c.hex]].forEach(([t,cor])=>{g.strokeStyle=cor;g.setLineDash(t==='s'?[g.lineWidth*4,g.lineWidth*2.5]:[]);M.filter(m=>m.t===t).forEach(m=>{g.beginPath();m.p.forEach(([x,y],i)=>{const X=(x+mg)*esc,Y=(y+mg)*esc;i?g.lineTo(X,Y):g.moveTo(X,Y);});g.stroke();});});
+ g.setLineDash([]);M.filter(m=>m.t==='x').forEach(m=>{g.strokeStyle=hexCMYK(m.cor);g.beginPath();m.p.forEach(([x,y],i)=>{const X=(x+mg)*esc,Y=(y+mg)*esc;i?g.lineTo(X,Y):g.moveTo(X,Y);});g.stroke();});
  cv.toBlob(b=>baixar(b,mime,tipo),mime,0.95);
 }
 function exportar(){
@@ -1112,7 +1115,7 @@ $('exportar').onclick=exportar;
  document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar();});
 }
 /* ---------- montagem livre: editor de facas ---------- */
-const ED={obj:[],sel:new Set(),tool:'sel',tipo:'c',vis:{c:1,v:1,m:1,s:1},v:{x0:-20,y0:-20,k:2.5},hist:[],hp:-1,modelo:null,nome:'',sujo:false,clip:null,arr:null,prev:null,snap:null,marq:null,espaco:false,iniciado:false};
+const ED={obj:[],sel:new Set(),tool:'sel',tipo:'c',vis:{c:1,v:1,m:1,s:1,x:1},corLivre:[0,0,0,100],v:{x0:-20,y0:-20,k:2.5},hist:[],hp:-1,modelo:null,nome:'',sujo:false,clip:null,arr:null,prev:null,snap:null,marq:null,espaco:false,iniciado:false};
 window.__ed=ED;ED.nos=new Set();ED.segs=[];
 function edIncremento(){let v=0.5;try{const g=parseFloat(String(localStorage.getItem('grampel-incremento')||'').replace(',','.'));if(g>0)v=g;}catch(e){}return v;}
 $('incTec').value=fm(edIncremento());
@@ -1550,11 +1553,11 @@ function edVB(){const r=edSv.getBoundingClientRect();if(!r.width)return;const v=
  const g=v.k*10>=40?10:v.k*50>=40?50:100;const pat=$('edGrade');pat.setAttribute('width',g);pat.setAttribute('height',g);$('edGradeP').setAttribute('d','M'+g+' 0H0V'+g);$('edGradeP').setAttribute('stroke-width',1/v.k);
  $('edZoom').textContent='Zoom '+Math.round(v.k/(96/25.4)*100)+'%';}
 function edMundo(e){const r=edSv.getBoundingClientRect();return [ED.v.x0+(e.clientX-r.left)/ED.v.k,ED.v.y0+(e.clientY-r.top)/ED.v.k];}
-function edZoomEm(P,f){const v=ED.v,k2=cl(v.k*f,0.2,80);v.x0=P[0]-(P[0]-v.x0)*v.k/k2;v.y0=P[1]-(P[1]-v.y0)*v.k/k2;v.k=k2;edVB();edDesenhar();}
+function edZoomEm(P,f){const v=ED.v,k2=cl(v.k*f,0.2,400);v.x0=P[0]-(P[0]-v.x0)*v.k/k2;v.y0=P[1]-(P[1]-v.y0)*v.k/k2;v.k=k2;edVB();edDesenhar();}
 function edVerTudo(){const r=edSv.getBoundingClientRect();if(!r.width)return;const B0=edCaixa(ED.obj),P=ED.pag||{w:0,h:0},x0=Math.min(0,B0?B0.x0:0),y0=Math.min(0,B0?B0.y0:0),x1=Math.max(P.w,B0?B0.x1:0),y1=Math.max(P.h,B0?B0.y1:0),B={x0,y0,w:x1-x0,h:y1-y0};const k=Math.min(r.width/(B.w+30),r.height/(B.h+30));ED.v.k=cl(k,0.2,80);ED.v.x0=B.x0+B.w/2-r.width/2/ED.v.k;ED.v.y0=B.y0+B.h/2-r.height/2/ED.v.k;edVB();edDesenhar();}
 /* desenho */
 const ptsTxt=p=>p.map(([x,y])=>x.toFixed(3)+','+y.toFixed(3)).join(' ');
-function edLinhaSVG(o,extra){const T=TIPOS[o.tipo],k=ED.v.k;return edGeo(o).map(p=>'<polyline points="'+ptsTxt(p)+'" fill="none" stroke="'+T.hex+'" stroke-width="'+(1.5/k)+'" stroke-linejoin="round" stroke-linecap="round"'+(T.trac?' stroke-dasharray="'+6/k+' '+4/k+'"':'')+(extra||'')+'/>').join('');}
+function edLinhaSVG(o,extra){const T=o.tipo==='x'?{hex:hexCMYK(o.cor||[0,0,0,100])}:TIPOS[o.tipo],k=ED.v.k;return edGeo(o).map(p=>'<polyline points="'+ptsTxt(p)+'" fill="none" stroke="'+T.hex+'" stroke-width="'+(1.5/k)+'" stroke-linejoin="round" stroke-linecap="round"'+(T.trac?' stroke-dasharray="'+6/k+' '+4/k+'"':'')+(extra||'')+'/>').join('');}
 function edDesenhar(){
  $('edObj').innerHTML=ED.obj.filter(edVisivel).map(o=>edLinhaSVG(o)).join('');
  edSobre();edProps();
@@ -1584,7 +1587,7 @@ function edSobre(){
   else if(ED.snap.tipo==='ponto')s+='<rect x="'+(p[0]-r)+'" y="'+(p[1]-r)+'" width="'+2*r+'" height="'+2*r+'" fill="none" stroke="'+mg+'" stroke-width="'+(1.3*w)+'"/>';
   if(ED.snap.rot)s+='<text x="'+(p[0]+7/k)+'" y="'+(p[1]-7/k)+'" fill="'+mg+'" style="font:600 '+(11/k)+'px Inter,sans-serif">'+ED.snap.rot+'</text>';}
  if(ED.raioTxt)s+=edEtiqueta(ED.raioTxt[0],ED.raioTxt[1]);
- if(ED.dXY){const [p,dx,dy]=ED.dXY;s+=edEtiqueta(p,'dX '+fm(Math.round(dx*10)/10)+' · dY '+fm(Math.round(dy*10)/10)+' mm');}
+ if(ED.dXY){const [p,dx,dy]=ED.dXY;s+=edEtiqueta(p,'dX '+fm((Math.round(dx*100)/100)||0)+' · dY '+fm((Math.round(dy*100)/100)||0)+' mm');}
  edCantosVivos().forEach(w=>s+='<circle cx="'+w.p[0]+'" cy="'+w.p[1]+'" r="'+3.5/k+'" fill="#fff" stroke="#1f6feb" stroke-width="'+(1.2/k)+'"/><circle cx="'+w.p[0]+'" cy="'+w.p[1]+'" r="'+1.2/k+'" fill="#1f6feb"/>');
  const S1=edSelObjs();if(S1.length===1&&S1[0].k==='rect'&&ED.tool==='sel')edWidgets(S1[0]).forEach(w=>s+='<circle cx="'+w.p[0]+'" cy="'+w.p[1]+'" r="'+3.5/k+'" fill="#fff" stroke="#1f6feb" stroke-width="'+(1.2/k)+'"/><circle cx="'+w.p[0]+'" cy="'+w.p[1]+'" r="'+1.2/k+'" fill="#1f6feb"/>');
  s+=edSobreCurvas();
@@ -1631,12 +1634,30 @@ function edAplicarLinha(){
 }
 ['edComp','edAng'].forEach(id=>{$(id).addEventListener('change',edAplicarLinha);$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$(id).blur();});});
 /* tipos de traço e camadas */
+function edTiposEd(){const T=Object.assign({},TIPOS);T.x={nome:'Cor livre',hex:hexCMYK(ED.corLivre)};return T;}
 function edTipos(){
- $('edTipos').innerHTML=Object.keys(TIPOS).map(t=>'<button type="button" data-t="'+t+'" class="'+(ED.tipo===t?'on':'')+'"><i style="border-top-color:'+TIPOS[t].hex+(TIPOS[t].trac?';border-top-style:dashed':'')+'"></i>'+TIPOS[t].nome+'</button>').join('');
- $('edTipos').querySelectorAll('button').forEach(b=>b.onclick=()=>{ED.tipo=b.dataset.t;edTipos();const S=edSelObjs();if(S.length){S.forEach(o=>o.tipo=ED.tipo);edGravar();}});
- $('edCamadas').innerHTML=Object.keys(TIPOS).map(t=>'<label class="ed-cam"><input type="checkbox" data-c="'+t+'"'+(ED.vis[t]?' checked':'')+'><i style="border-top-color:'+TIPOS[t].hex+(TIPOS[t].trac?';border-top-style:dashed':'')+'"></i>'+TIPOS[t].nome+' <span style="color:var(--mut)">('+ED.obj.filter(o=>o.tipo===t).length+')</span></label>').join('');
+ const T=edTiposEd();
+ $('edTipos').innerHTML=Object.keys(T).map(t=>'<button type="button" data-t="'+t+'" class="'+(ED.tipo===t?'on':'')+'"'+(t==='x'?' title="Cor só de desenho: não é corte, vinco, meio-corte nem serrilha. Não sai no CF2 nem no PLT."':'')+'><i style="border-top-color:'+T[t].hex+(T[t].trac?';border-top-style:dashed':'')+'"></i>'+T[t].nome+'</button>').join('')+'<button type="button" id="edCorLivreBt" title="Escolher a cor livre (CMYK)" style="padding:0 6px"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid #b7c0cd;background:'+T.x.hex+'"></span>▾</button>';
+ $('edTipos').querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>{ED.tipo=b.dataset.t;edTipos();const S=edSelObjs();if(S.length){S.forEach(o=>{o.tipo=ED.tipo;if(o.tipo==='x')o.cor=[...ED.corLivre];else delete o.cor;});edGravar();}});
+ $('edCorLivreBt').onclick=edJanelaCorLivre;
+ $('edCamadas').innerHTML=Object.keys(T).map(t=>'<label class="ed-cam"><input type="checkbox" data-c="'+t+'"'+(ED.vis[t]?' checked':'')+'><i style="border-top-color:'+T[t].hex+(T[t].trac?';border-top-style:dashed':'')+'"></i>'+T[t].nome+' <span style="color:var(--mut)">('+ED.obj.filter(o=>o.tipo===t).length+')</span></label>').join('');
  $('edCamadas').querySelectorAll('input').forEach(c=>c.onchange=()=>{ED.vis[c.dataset.c]=c.checked?1:0;ED.obj.forEach(o=>{if(!ED.vis[o.tipo])ED.sel.delete(o.id);});edDesenhar();});
 }
+const CORES_PRONTAS=[['Preto',[0,0,0,100]],['Cinza 50%',[0,0,0,50]],['Azul',[100,0,0,0]],['Magenta',[0,100,0,0]],['Amarelo',[0,0,100,0]],['Vermelho',[0,100,100,0]],['Verde',[100,0,100,0]],['Laranja',[0,60,100,0]]];
+function edJanelaCorLivre(){
+ const p=$('edCores');if(!p.classList.contains('oculto')&&p.dataset.qual==='livre'){p.classList.add('oculto');return;}
+ p.dataset.qual='livre';const c=ED.corLivre;
+ p.innerHTML='<h3>Cor livre (CMYK %)</h3><div class="ed-cor" style="color:var(--mut);font-size:11px"><span></span><span></span><span>C</span><span>M</span><span>Y</span><span>K</span></div><div class="ed-cor"><span class="sw" id="clSw" style="background:'+hexCMYK(c)+'"></span><b>Cor</b>'+c.map((v,i)=>'<input data-i="'+i+'" inputmode="numeric" value="'+v+'">').join('')+'</div>'
+  +'<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">'+CORES_PRONTAS.map(([n,v],i)=>'<button type="button" class="bt2" data-pr="'+i+'" style="height:26px;padding:0 8px;font-size:11.5px"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;background:'+hexCMYK(v)+'"></span>'+n+'</button>').join('')+'</div>'
+  +'<div class="aviso">Serve para desenhar marcas, textos de referência ou contornos que não são faca. Sai no PDF, SVG, PNG, JPEG e DXF (camada LIVRE); não sai no CF2 nem no PLT, e não entra na faca salva.</div><div class="imp"><button type="button" class="bt2 pri" id="clOk">Usar esta cor</button><button type="button" class="bt2" id="clNao">Fechar</button></div>';
+ p.classList.remove('oculto');
+ const ler=()=>[0,1,2,3].map(i=>cl(Math.round(num(p.querySelector('input[data-i="'+i+'"]').value)||0),0,100));
+ p.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{$('clSw').style.background=hexCMYK(ler());}));
+ p.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{const v=CORES_PRONTAS[+b.dataset.pr][1];p.querySelectorAll('input').forEach((i,j)=>i.value=v[j]);$('clSw').style.background=hexCMYK(v);});
+ $('clOk').onclick=()=>{ED.corLivre=ler();try{localStorage.setItem('grampel-cor-livre',JSON.stringify(ED.corLivre));}catch(e){}ED.tipo='x';const S=edSelObjs();if(S.length){S.forEach(o=>{o.tipo='x';o.cor=[...ED.corLivre];});edGravar();}p.classList.add('oculto');edTipos();edDesenhar();};
+ $('clNao').onclick=()=>p.classList.add('oculto');
+}
+try{const g=JSON.parse(localStorage.getItem('grampel-cor-livre')||'null');if(g&&g.length===4)ED.corLivre=g.map(Number);}catch(e){}
 /* ferramentas */
 function edFerramenta(t){if(t!=='pen')edPenFim();if(t==='sel'){ED.nos=new Set();ED.segs=[];}ED.tool=t;ED.prev=null;ED.snap=null;$('edTools').querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));edSv.style.cursor=t==='hand'?'grab':t==='zoom'?'zoom-in':t==='sel'||t==='dsel'?'default':'crosshair';edPopFechar();edSobre();}
 $('edTools').querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>edFerramenta(b.dataset.tool));
@@ -1650,7 +1671,7 @@ function edExpandir(){const n=new Set();ED.sel.forEach(id=>edMembros(id).forEach
 function edCopiarIds(L){const mapa={};L.forEach(o=>{o.id=edId();if(o.g)o.g=o.g.map(g=>mapa[g]||(mapa[g]='g'+edId()));});return L;}
 function edAgrupar(){const S=edSelObjs();if(S.length<2){$('edCont').textContent='Selecione dois ou mais objetos para agrupar.';return;}const g='g'+edId();S.forEach(o=>o.g=(o.g||[]).concat(g));edGravar();$('edCont').textContent='Grupo criado com '+S.length+' objetos.';}
 function edDesagrupar(){const S=edSelObjs().filter(o=>o.g&&o.g.length);if(!S.length){$('edCont').textContent='A seleção não tem grupo.';return;}S.forEach(o=>{o.g=o.g.slice(0,-1);if(!o.g.length)delete o.g;});edGravar();$('edCont').textContent='Grupo desfeito.';}
-function edNovo(o){o.id=edId();o.tipo=o.tipo||ED.tipo;ED.obj.push(o);ED.sel=new Set([o.id]);edGravar();edTipos();}
+function edNovo(o){o.id=edId();o.tipo=o.tipo||ED.tipo;if(o.tipo==='x'&&!o.cor)o.cor=[...ED.corLivre];ED.obj.push(o);ED.sel=new Set([o.id]);edGravar();edTipos();}
 function edCaixaDe(a,b,sh,alt,k,r){
  let dx=b[0]-a[0],dy=b[1]-a[1];if(sh){const m=Math.max(Math.abs(dx),Math.abs(dy));dx=Math.sign(dx||1)*m;dy=Math.sign(dy||1)*m;}
  const o=alt?{k,x:a[0]-dx,y:a[1]-dy,w:2*dx,h:2*dy}:{k,x:a[0],y:a[1],w:dx,h:dy};
@@ -1661,6 +1682,7 @@ edSv.addEventListener('pointerdown',e=>{
  if(e.button===2)return;
  edPopFechar();edSv.setPointerCapture(e.pointerId);
  const P=edMundo(e),k=ED.v.k,tol=6/k;
+ if(ED.espaco&&(e.ctrlKey||e.metaKey)){edArr={t:'zoomArr',P0:P,sx:e.clientX,sy:e.clientY,k0:ED.v.k,x00:ED.v.x0,y00:ED.v.y0,alt:e.altKey,mexeu:false};edSv.style.cursor=e.altKey?'zoom-out':'zoom-in';return;}
  if(ED.espaco||ED.tool==='hand'||e.button===1){edArr={t:'pan',sx:e.clientX,sy:e.clientY,x0:ED.v.x0,y0:ED.v.y0};edSv.style.cursor='grabbing';return;}
  if(ED.tool==='zoom'){edZoomEm(P,e.altKey?1/1.6:1.6);return;}
  if(ED.tool==='pen'){edPenDown(e,P);return;}
@@ -1692,6 +1714,7 @@ edSv.addEventListener('pointerdown',e=>{
 edSv.addEventListener('pointermove',e=>{
  const P=edMundo(e);$('edPos').textContent='X '+fm(Math.round(P[0]*10)/10)+' · Y '+fm(Math.round(P[1]*10)/10)+' mm';
  const k=ED.v.k;
+ if(edArr&&edArr.t==='zoomArr'){const A=edArr,dx=e.clientX-A.sx;if(Math.abs(dx)>3)A.mexeu=true;if(!A.mexeu)return;const v=ED.v,k2=cl(A.k0*Math.exp(dx/180),0.2,400),r=edSv.getBoundingClientRect(),px=A.sx-r.left,py=A.sy-r.top;v.k=k2;v.x0=A.P0[0]-px/k2;v.y0=A.P0[1]-py/k2;edVB();edDesenhar();return;}
  if(edArr&&edArr.t==='penArr'){edPenMove(e,P);return;}
  if(edArr&&['nos','alca','puxar','marqNos','vivo'].includes(edArr.t)){edDiretaMove(e,P);return;}
  if(!edArr&&ED.tool==='pen'&&!ED.espaco){const o=ED.pen&&ED.obj.find(x=>x.id===ED.pen);let sn=edIma(P,o?new Set([o.id]):null,o?{origem:o.nos[o.nos.length-1].p}:{});if(o&&e.shiftKey){sn={p:edTrava45(o.nos[o.nos.length-1].p,P),tipo:null};}ED.snap=sn.tipo?sn:null;ED.penMouse=sn.p;edSobre();return;}
@@ -1715,7 +1738,7 @@ edSv.addEventListener('pointermove',e=>{
  if(A.t==='mov'){
   let dx=P[0]-A.P0[0],dy=P[1]-A.P0[1];
   if(e.shiftKey){if(Math.abs(dx)>Math.abs(dy))dy=0;else dx=0;ED.snap=null;}
-  else{const g=edImaGrupo(A.anc.slice(1).length?A.anc.slice(1):A.anc,dx,dy,ED.sel);dx=g.dx;dy=g.dy;ED.snap=g.snap;}
+  else{const g=edImaGrupo(A.anc.slice(1).length?A.anc.slice(1):A.anc,dx,dy,ED.sel);dx=g.dx;dy=g.dy;ED.snap=g.snap&&(g.snap.tipo==='ponto'||g.snap.tipo==='linha')?Object.assign({},g.snap,{rot:'encostado · '+g.snap.rot}):g.snap;}
   A.dx=dx;A.dy=dy;if(Math.hypot(dx,dy)*k>2)A.mexeu=true;ED.dXY=A.mexeu?[P,dx,dy]:null;
   if(A.mexeu)S.forEach(o=>edMover(o,dx,dy));
  }else if(A.t==='ponta'){
@@ -1745,6 +1768,7 @@ edSv.addEventListener('pointerup',e=>{
  const A=edArr;edArr=null;if(!A)return;
  if(A.t==='penArr'){edArr=A;edPenUp();edArr=null;return;}
  if(['nos','alca','puxar','marqNos','vivo'].includes(A.t)){edArr=A;edDiretaUp();edArr=null;return;}
+ if(A.t==='zoomArr'){if(!A.mexeu)edZoomEm(A.P0,A.alt?1/1.6:1.6);edSv.style.cursor=ED.espaco?'grab':'default';return;}
  if(A.t==='girar'){ED.raioTxt=null;if(A.ang)edGravar();else edDesenhar();return;}
  if(A.t==='pan'){edSv.style.cursor=ED.tool==='hand'?'grab':ED.espaco?'grab':'default';return;}
  if(A.t==='novo'){
@@ -1873,10 +1897,10 @@ $('edArq').addEventListener('change',async()=>{
  $('err').textContent='';edCarregar(edDeLinhas([['c',F.cut],['v',F.cre]]),f.name.replace(/\.[^.]+$/,''));
 });
 /* linhas para exportar e salvar */
-function edPorTipo(){const R={c:[],v:[],m:[],s:[]};ED.obj.forEach(o=>edGeo(o).forEach(p=>R[o.tipo].push(p.map(q=>[q[0],q[1]]))));return R;}
+function edPorTipo(){const R={c:[],v:[],m:[],s:[],x:[],xc:[]};ED.obj.forEach(o=>edGeo(o).forEach(p=>{R[o.tipo].push(p.map(q=>[q[0],q[1]]));if(o.tipo==='x')R.xc.push(o.cor||[0,0,0,100]);}));return R;}
 function edLinhas(){
  const R=edPorTipo(),B=edCaixa(ED.obj)||{x0:0,y0:0,w:0,h:0},t=([x,y])=>[x-B.x0,y-B.y0],M=[];
- Object.keys(R).forEach(k=>R[k].forEach(p=>M.push({t:k,p:p.map(t)})));
+ ['c','v','m','s'].forEach(k=>R[k].forEach(p=>M.push({t:k,p:p.map(t)})));R.x.forEach((p,i)=>M.push({t:'x',p:p.map(t),cor:R.xc[i]}));
  return {M,W:B.w,H:B.h,x0:0,y0:0};
 }
 /* salvar como nova faca */
@@ -1905,7 +1929,7 @@ $('edFolhaBt').onclick=()=>{if(ED.modelo&&!ED.sujo){encherModelos('m:'+ED.modelo
 /* cores dos traços */
 $('edCoresBt').onclick=()=>{
  const p=$('edCores');if(!p.classList.contains('oculto')){p.classList.add('oculto');return;}
- p.innerHTML='<h3>Cores dos traços (CMYK %)</h3><div class="ed-cor" style="color:var(--mut);font-size:11px"><span></span><span></span><span>C</span><span>M</span><span>Y</span><span>K</span></div>'+Object.keys(TIPOS).map(t=>'<div class="ed-cor"><span class="sw" id="sw'+t+'" style="background:'+TIPOS[t].hex+'"></span><b>'+TIPOS[t].nome+'</b>'+TIPOS[t].cmyk.map((v,i)=>'<input data-t="'+t+'" data-i="'+i+'" inputmode="numeric" value="'+v+'">').join('')+'</div>').join('')+'<div class="aviso">Essas cores valem para o desenho e para todos os arquivos exportados (PDF, SVG, PNG). O DXF e o CF2 separam por camada e tipo de linha.</div><div class="imp"><button type="button" class="bt2 pri" id="crOk">Aplicar</button><button type="button" class="bt2" id="crPad">Voltar ao padrão</button><button type="button" class="bt2" id="crNao">Fechar</button></div>';
+ p.dataset.qual='tracos';p.innerHTML='<h3>Cores dos traços (CMYK %)</h3><div class="ed-cor" style="color:var(--mut);font-size:11px"><span></span><span></span><span>C</span><span>M</span><span>Y</span><span>K</span></div>'+Object.keys(TIPOS).map(t=>'<div class="ed-cor"><span class="sw" id="sw'+t+'" style="background:'+TIPOS[t].hex+'"></span><b>'+TIPOS[t].nome+'</b>'+TIPOS[t].cmyk.map((v,i)=>'<input data-t="'+t+'" data-i="'+i+'" inputmode="numeric" value="'+v+'">').join('')+'</div>').join('')+'<div class="aviso">Essas cores valem para o desenho e para todos os arquivos exportados (PDF, SVG, PNG). O DXF e o CF2 separam por camada e tipo de linha.</div><div class="imp"><button type="button" class="bt2 pri" id="crOk">Aplicar</button><button type="button" class="bt2" id="crPad">Voltar ao padrão</button><button type="button" class="bt2" id="crNao">Fechar</button></div>';
  p.classList.remove('oculto');
  const salvar=g=>{try{localStorage.setItem('grampel-cores-traco',JSON.stringify(g));}catch(e){}carregarCores();Object.keys(TIPOS).forEach(t=>{if(!g[t]){TIPOS[t].cmyk=[...TIPOS_PADRAO[t].cmyk];TIPOS[t].hex=TIPOS_PADRAO[t].hex;}});edTipos();edDesenhar();desenhar();p.classList.add('oculto');};
  $('crOk').onclick=()=>{const g={};p.querySelectorAll('input').forEach(i=>{const t=i.dataset.t;g[t]=g[t]||[...TIPOS[t].cmyk];g[t][+i.dataset.i]=cl(Math.round(num(i.value)||0),0,100);});salvar(g);};
