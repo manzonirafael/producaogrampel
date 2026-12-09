@@ -95,6 +95,7 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 .pn[open]>summary::before{transform:rotate(90deg) translateX(2px)}
 .pn>summary span{margin-left:auto;font-weight:500;color:var(--mut)}
 .pn-c{padding:2px 9px 9px}
+.gir-bts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}.gir-bts button{height:28px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font:600 12px Inter,sans-serif;color:#3b4658}.gir-bts button:hover{background:#eef2f8}
 .al-bts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}
 .al-bts button{height:30px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#3b4658}
 .al-bts button:hover{background:#eef2f8}
@@ -223,6 +224,8 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 <div class="ed-props">
 <details class="pn" open><summary>Transformar <span>mm</span></summary><div class="pn-c">
 <div class="g2"><div class="f"><label>X</label><input id="epX" inputmode="decimal"></div><div class="f"><label>Y</label><input id="epY" inputmode="decimal"></div><div class="f"><label>Largura</label><input id="epL" inputmode="decimal"></div><div class="f"><label>Altura</label><input id="epA" inputmode="decimal"></div></div>
+<div class="f" style="margin-top:8px"><label for="girAng">Girar (graus, + anti-horário / − horário)</label><div style="display:flex;gap:4px"><input id="girAng" inputmode="decimal" placeholder="0" style="flex:1;min-width:0"><button type="button" class="bt2" id="girOk" style="padding:0 10px">Girar</button></div></div>
+<div class="gir-bts"><button type="button" data-gir="45">+45°</button><button type="button" data-gir="-45">−45°</button><button type="button" data-gir="90">+90°</button><button type="button" data-gir="-90">−90°</button></div>
 <div class="oculto" id="epRBox"><div class="ed-h" style="margin-top:10px">Cantos do retângulo (mm)</div>
 <div class="ed-cantos"><span class="ec ec0"></span><input id="epR0" inputmode="decimal" title="Canto de cima, à esquerda"><button type="button" id="epRLig" class="on" title="Ligado: os 4 cantos com o mesmo raio. Clique para soltar e mudar cada canto."><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.6 0l3-3a4 4 0 00-5.6-5.6l-1 1M14 10a4 4 0 00-5.6 0l-3 3a4 4 0 005.6 5.6l1-1" fill="none" stroke-width="2"/></svg></button><input id="epR1" inputmode="decimal" title="Canto de cima, à direita"><span class="ec ec1"></span>
 <span class="ec ec3"></span><input id="epR3" inputmode="decimal" title="Canto de baixo, à esquerda"><input id="epR2" inputmode="decimal" title="Canto de baixo, à direita"><span class="ec ec2"></span></div>
@@ -1413,9 +1416,10 @@ function edDiretaDown(e,P){
  if(alvo&&ED.tool==='dsel'&&alvo.k!=='ell'){ // trecho: seleciona os dois pontos dele
   const vb=edParaBez(alvo),t=edAcharTrecho(P,vb);
   if(t&&t.d<tol){const ci=edNoChave(alvo.id,t.i),cj=edNoChave(alvo.id,t.j);
-   if(e.shiftKey){ED.nos.add(ci);ED.nos.add(cj);ED.sel.add(alvo.id);ED.segs=(ED.segs||[]).concat([{id:alvo.id,i:t.i,j:t.j}]);}
-   else{ED.sel=new Set([alvo.id]);ED.nos=new Set([ci,cj]);ED.segs=[{id:alvo.id,i:t.i,j:t.j}];}
-   edArr={t:'nos',P0:P,ref:[P[0],P[1]],orig:JSON.stringify(ED.obj),mexeu:false};edDesenhar();return;}
+   if(e.shiftKey){ED.sel.add(alvo.id);ED.segs=(ED.segs||[]).concat([{id:alvo.id,i:t.i,j:t.j}]);}
+   else{ED.sel=new Set([alvo.id]);ED.nos=new Set();ED.segs=[{id:alvo.id,i:t.i,j:t.j}];}
+   // os pontos aparecem vazios: clique num deles para escolher qual mexer; arrastar o trecho move só ele
+   edArr={t:'nos',P0:P,ref:[P[0],P[1]],orig:JSON.stringify(ED.obj),mexeu:false,mov:[ci,cj]};edDesenhar();return;}
  }
  if(alvo){ // peça solta, mesmo dentro de grupo
   if(e.shiftKey){if(ED.sel.has(alvo.id))ED.sel.delete(alvo.id);else ED.sel.add(alvo.id);}else ED.sel=new Set([alvo.id]);
@@ -1450,7 +1454,7 @@ function edDiretaMove(e,P){
  const A=edArr,k=ED.v.k;
  if(A.t==='vivo'){edVivoMove(e,P);return;}
  if(A.t==='marqNos'){ED.marq=[A.a,P];edSobre();return;}
- if(A.t==='nos'){
+ if(A.t==='nos'){const s0=ED.nos;if(A.mov)ED.nos=new Set(A.mov);try{
   const O=JSON.parse(A.orig);ED.obj.forEach((o,i)=>{if(ED.sel.has(o.id)){const b=O.find(x=>x.id===o.id);if(b)Object.assign(o,JSON.parse(JSON.stringify(b)));}});
   let alvo=[A.ref[0]+P[0]-A.P0[0],A.ref[1]+P[1]-A.P0[1]];
   if(e.shiftKey){const dx=alvo[0]-A.ref[0],dy=alvo[1]-A.ref[1];if(Math.abs(dx)>Math.abs(dy))alvo[1]=A.ref[1];else alvo[0]=A.ref[0];ED.snap=null;}
@@ -1460,7 +1464,7 @@ function edDiretaMove(e,P){
   const mv=q=>q?[q[0]+dx,q[1]+dy]:q;
   edNosSel().forEach(({n})=>{n.p=mv(n.p);n.hi=mv(n.hi);n.ho=mv(n.ho);});
   ED.dXY=[P,dx,dy];edDesenhar();return;
- }
+ }finally{ED.nos=s0;}}
  if(A.t==='alca'||A.t==='puxar'){
   const o=ED.obj.find(x=>x.id===A.id),b=JSON.parse(A.orig);o.nos=b.nos;const n=o.nos[A.i];
   let q=P;if(e.shiftKey)q=edTrava45(n.p,P);else{const sn=edIma(P,new Set([o.id]),{soPontos:true});if(sn.tipo){q=sn.p;ED.snap=sn;}else ED.snap=null;}
@@ -1510,6 +1514,34 @@ function edApagarNos(){
  Object.values(por).forEach(({o,idx})=>{o.nos=o.nos.filter((_,i)=>!idx.includes(i));if(o.nos.length<2||(o.closed&&o.nos.length<3&&o.nos.length<2))ED.obj=ED.obj.filter(x=>x!==o);if(o.closed&&o.nos.length===2)o.closed=false;});
  ED.nos=new Set();ED.sel=new Set([...ED.sel].filter(id=>ED.obj.some(o=>o.id===id)));edGravar();edTipos();return true;
 }
+/* girar */
+function edGirarPt(q,c,cs,sn){if(!q)return q;const dx=q[0]-c[0],dy=q[1]-c[1];return [c[0]+dx*cs+dy*sn,c[1]-dx*sn+dy*cs];}
+function edGirarObj(o,ang,c){ // ang em graus, positivo = anti-horário
+ const t=ang*Math.PI/180,cs=Math.cos(t),sn=Math.sin(t),g=q=>edGirarPt(q,c,cs,sn);
+ if(o.k==='rect'||o.k==='ell')o=edTrocarPorBez(o.id);
+ if(o.k==='line'){o.a=g(o.a);o.b=g(o.b);}
+ else if(o.k==='path')o.pts=o.pts.map(g);
+ else if(o.k==='bez')o.nos.forEach(n=>{n.p=g(n.p);n.hi=g(n.hi);n.ho=g(n.ho);});
+}
+function edGirarSel(ang){
+ const S=edSelObjs();if(!S.length){$('edCont').textContent='Selecione o que vai girar.';return;}
+ if(!isFinite(ang)||!ang)return;const B=edCaixa(S),c=[(B.x0+B.x1)/2,(B.y0+B.y1)/2];
+ S.map(o=>o.id).forEach(id=>edGirarObj(ED.obj.find(o=>o.id===id),ang,c));edGravar();
+ $('edCont').textContent='Girado '+fm(Math.round(ang*100)/100)+'°.';
+}
+$('girOk').onclick=()=>edGirarSel(num($('girAng').value));
+$('girAng').addEventListener('keydown',e=>{if(e.key==='Enter'){edGirarSel(num($('girAng').value));$('girAng').blur();}});
+document.querySelectorAll('.gir-bts [data-gir]').forEach(b=>b.onclick=()=>edGirarSel(+b.dataset.gir));
+// girar arrastando: pegar um pouco para fora de um canto da caixa de seleção
+function edCantoGiro(P){
+ if(ED.tool!=='sel')return null;const S=edSelObjs();if(!S.length)return null;const B=edCaixa(S),k=ED.v.k;if(!B)return null;
+ for(const [x,y,sx,sy] of [[B.x0,B.y0,-1,-1],[B.x1,B.y0,1,-1],[B.x1,B.y1,1,1],[B.x0,B.y1,-1,1]]){
+  const dx=(P[0]-x)*sx,dy=(P[1]-y)*sy,d=Math.hypot(P[0]-x,P[1]-y);
+  if(d>6/k&&d<24/k&&dx>-2/k&&dy>-2/k&&(dx>3/k||dy>3/k))return {c:[(B.x0+B.x1)/2,(B.y0+B.y1)/2]};
+ }
+ return null;
+}
+const CURSOR_GIRO="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M5 14a8 8 0 0 1 13-7' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M5 14a8 8 0 0 1 13-7' fill='none' stroke='black' stroke-width='1.6'/%3E%3Cpath d='M14 3l5 4-6 2z' fill='black' stroke='white' stroke-width='.8'/%3E%3C/svg%3E\") 12 12, crosshair";
 /* histórico */
 function edGravar(){ED.ver=(ED.ver||0)+1;ED.hist=ED.hist.slice(0,ED.hp+1);ED.hist.push(JSON.stringify(ED.obj));if(ED.hist.length>200)ED.hist.shift();ED.hp=ED.hist.length-1;ED.sujo=true;edDesenhar();}
 function edVoltar(d){const n=ED.hp+d;if(n<0||n>=ED.hist.length)return;setTimeout(()=>{if(ED.pen&&!ED.obj.some(o=>o.id===ED.pen))ED.pen=null;if(ED.nos)ED.nos=new Set([...ED.nos].filter(c=>{const [id,i]=c.split('|');const o=ED.obj.find(x=>x.id===id);return o&&o.k==='bez'&&o.nos[+i];}));edSobre();},0);ED.ver=(ED.ver||0)+1;ED.hp=n;ED.obj=JSON.parse(ED.hist[n]);ED.sel=new Set([...ED.sel].filter(id=>ED.obj.some(o=>o.id===id)));ED.sujo=true;edDesenhar();}
@@ -1637,6 +1669,7 @@ edSv.addEventListener('pointerdown',e=>{
  if(ED.tool==='sel'){
   {const w=edCantosVivos().find(w=>Math.hypot(w.p[0]-P[0],w.p[1]-P[1])<6/k);if(w){edArr=edVivoIni(w,P);return;}}
   {const S1=edSelObjs();if(S1.length===1&&S1[0].k==='rect'){const w=edWidgets(S1[0]).find(w=>Math.hypot(w.p[0]-P[0],w.p[1]-P[1])<6/k);if(w){edArr={t:'canto',w,P0:P,R0:edRaios(S1[0]),orig:JSON.stringify(S1)};return;}}}
+  {const gc=edCantoGiro(P);if(gc&&!edAlcas().find(h=>Math.abs(h.p[0]-P[0])<6/k&&Math.abs(h.p[1]-P[1])<6/k)){edArr={t:'girar',c:gc.c,a0:Math.atan2(-(P[1]-gc.c[1]),P[0]-gc.c[0]),orig:JSON.stringify(edSelObjs()),ids:edSelObjs().map(o=>o.id)};return;}}
   const h=edAlcas().find(h=>Math.abs(h.p[0]-P[0])<6/k&&Math.abs(h.p[1]-P[1])<6/k);
   const orig=JSON.stringify(edSelObjs());
   if(h&&(h.id==='a'||h.id==='b')){edArr={t:'ponta',w:h.id,orig};return;}
@@ -1663,6 +1696,10 @@ edSv.addEventListener('pointermove',e=>{
  if(edArr&&['nos','alca','puxar','marqNos','vivo'].includes(edArr.t)){edDiretaMove(e,P);return;}
  if(!edArr&&ED.tool==='pen'&&!ED.espaco){const o=ED.pen&&ED.obj.find(x=>x.id===ED.pen);let sn=edIma(P,o?new Set([o.id]):null,o?{origem:o.nos[o.nos.length-1].p}:{});if(o&&e.shiftKey){sn={p:edTrava45(o.nos[o.nos.length-1].p,P),tipo:null};}ED.snap=sn.tipo?sn:null;ED.penMouse=sn.p;edSobre();return;}
  if(!edArr&&['dsel','conv','add'].includes(ED.tool)){if(ED.snap){ED.snap=null;edSobre();}return;}
+ if(!edArr&&ED.tool==='sel'&&!ED.espaco){const gc=edCantoGiro(P),k2=ED.v.k,naAlca=edAlcas().some(h=>Math.abs(h.p[0]-P[0])<6/k2&&Math.abs(h.p[1]-P[1])<6/k2);edSv.style.cursor=gc&&!naAlca?CURSOR_GIRO:'default';}
+ if(edArr&&edArr.t==='girar'){const A=edArr,O=JSON.parse(A.orig);A.ids.forEach((id,i)=>{const j=ED.obj.findIndex(o=>o.id===id);if(j>=0)ED.obj[j]=JSON.parse(JSON.stringify(O[i]));});
+  let ang=(Math.atan2(-(P[1]-A.c[1]),P[0]-A.c[0])-A.a0)*180/Math.PI;ang=((ang%360)+540)%360-180;if(e.shiftKey)ang=Math.round(ang/45)*45;A.ang=ang;
+  A.ids.forEach(id=>edGirarObj(ED.obj.find(o=>o.id===id),ang,A.c));ED.raioTxt=[P,fm(Math.round(((ang%360)+360)%360*10)/10)+'°'];edDesenhar();return;}
  if(!edArr){if(ED.tool!=='sel'&&ED.tool!=='hand'&&ED.tool!=='zoom'&&!ED.espaco){ED.snap=edIma(P);edSobre();}else if(ED.snap){ED.snap=null;edSobre();}return;}
  const A=edArr;
  if(A.t==='pan'){ED.v.x0=A.x0-(e.clientX-A.sx)/k;ED.v.y0=A.y0-(e.clientY-A.sy)/k;edVB();return;}
@@ -1708,6 +1745,7 @@ edSv.addEventListener('pointerup',e=>{
  const A=edArr;edArr=null;if(!A)return;
  if(A.t==='penArr'){edArr=A;edPenUp();edArr=null;return;}
  if(['nos','alca','puxar','marqNos','vivo'].includes(A.t)){edArr=A;edDiretaUp();edArr=null;return;}
+ if(A.t==='girar'){ED.raioTxt=null;if(A.ang)edGravar();else edDesenhar();return;}
  if(A.t==='pan'){edSv.style.cursor=ED.tool==='hand'?'grab':ED.espaco?'grab':'default';return;}
  if(A.t==='novo'){
   const clique=Math.hypot(e.clientX-A.sx,e.clientY-A.sy)<6,o=ED.prev;ED.prev=null;
