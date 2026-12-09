@@ -99,6 +99,7 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 .cor-l{display:grid;grid-template-columns:12px 1fr 38px 12px;gap:5px;align-items:center;font-size:11.5px;margin:2px 0}.cor-l input[type=range]{width:100%;height:14px;accent-color:#1f6feb}.cor-n{width:38px;height:22px;border:1px solid var(--line);border-radius:5px;padding:0 3px;font:12px Inter,sans-serif;text-align:right}
 .cor-am{display:flex;flex-wrap:wrap;gap:4px}.cor-am button{width:20px;height:20px;border-radius:4px;border:1px solid #b7c0cd;cursor:pointer;padding:0}
 .gir-bts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}.gir-bts button{height:28px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font:600 12px Inter,sans-serif;color:#3b4658}.gir-bts button:hover{background:#eef2f8}
+.ed-ico{height:30px;width:34px;margin-right:3px;color:#3b4658;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:#3b4658;padding:0}.ed-ico:hover{background:#eef2f8}.ed-ico svg{width:20px;height:20px;fill:currentColor;stroke:currentColor}
 .al-bts{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}
 .al-bts button{height:30px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#3b4658}
 .al-bts button:hover{background:#eef2f8}
@@ -192,6 +193,7 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 <span class="ed-sep"></span>
 <label class="ed-lbl" for="edComp" id="lblComp">Comprimento</label><input class="ed-in" id="edComp" inputmode="decimal" placeholder="—"><span class="ed-lbl">mm</span>
 <label class="ed-lbl" for="edAng" id="lblAng">Ângulo</label><input class="ed-in" id="edAng" inputmode="decimal" placeholder="—" style="width:56px"><span class="ed-lbl" id="unAng">°</span>
+<span class="ed-sep"></span><button type="button" class="ed-ico" id="edRefH" title="Refletir na horizontal (vira de cima para baixo). Alt + clique espelha uma cópia. Atalho O abre a janela."><svg viewBox="0 0 24 24"><path d="M5 3h14l-7 7z" fill="none" stroke-width="1.6" stroke-linejoin="round"/><path d="M2 12h20" fill="none" stroke-width="1.6" stroke-dasharray="1.6 1.4"/><path d="M12 14l7 7H5z" stroke="none"/></svg></button><button type="button" class="ed-ico" id="edRefV" title="Refletir na vertical (vira da esquerda para a direita). Alt + clique espelha uma cópia. Atalho O abre a janela."><svg viewBox="0 0 24 24"><path d="M3 5v14l7-7z" fill="none" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 2v20" fill="none" stroke-width="1.6" stroke-dasharray="1.6 1.4"/><path d="M14 12l7-7v14z" stroke="none"/></svg></button>
 <span style="flex:1"></span>
 <button type="button" class="bt2" id="edTrazer" title="Copia para cá a faca que está na aba Faca, para editar">Trazer da aba Faca</button>
 <button type="button" class="bt2" id="edAbrir" title="Abrir um arquivo DXF, CF2 ou SVG">Abrir arquivo…</button><input type="file" id="edArq" accept=".dxf,.cf2,.cff2,.svg" class="oculto">
@@ -210,7 +212,6 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 <button type="button" data-tool="rect" title="Retângulo (M): arraste, ou clique para digitar as medidas. Shift faz quadrado, Alt desenha a partir do centro. Depois de criado, arredonde os cantos no painel da direita ou puxando as bolinhas dos cantos."><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" fill="none" stroke-width="2"/></svg></button>
 
 <button type="button" data-tool="ell" title="Elipse (L): arraste, ou clique para digitar as medidas. Shift faz círculo, Alt desenha a partir do centro."><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="6" fill="none" stroke-width="2"/></svg></button>
-<button type="button" id="edRefletirBt" title="Refletir (O): espelha a seleção na horizontal, na vertical ou num ângulo. Copiar espelha uma cópia e deixa o original."><svg viewBox="0 0 24 24"><path d="M12 2v20" fill="none" stroke-width="1.3" stroke-dasharray="2 1.6"/><path d="M10 7v12L3 19z" stroke="none"/><path d="M14 7v12l7 0z" fill="none" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 5.5Q12 1 17 5.5" fill="none" stroke-width="1.3"/><path d="M17.8 3.2l-.3 3.3-3.1-.9z" stroke="none"/></svg></button>
 <button type="button" data-tool="hand" title="Mão (H): arraste para mover a tela. Também funciona segurando a barra de espaço."><svg viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 013 0v5V4.5a1.5 1.5 0 013 0V11V6a1.5 1.5 0 013 0v8c0 4-3 7-6.5 7S6 19 5 17l-2-4a1.5 1.5 0 012.6-1.5L8 14" fill="none" stroke-width="1.6"/></svg></button>
 <button type="button" data-tool="zoom" title="Zoom (Z): clique para aproximar, Alt + clique para afastar. A rodinha do mouse também dá zoom."><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke-width="2"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5" fill="none" stroke-width="2"/></svg></button>
 <span class="ed-tsep"></span>
@@ -1889,15 +1890,14 @@ function edJanelaRefletir(){
  const pop=$('edPop'),S=edSelObjs();if(!S.length){$('edCont').textContent='Selecione o que vai refletir.';return;}
  edPopFechar();
  const ids=S.map(o=>o.id),orig=JSON.stringify(ED.obj),B=edCaixa(S),c=[(B.x0+B.x1)/2,(B.y0+B.y1)/2];
- let ang=ED.refAng!=null?ED.refAng:90;
- pop.innerHTML='<h3>Refletir</h3><div class="ed-h" style="margin:2px 0 4px">Eixo</div><label class="chk"><input type="radio" name="rfE" value="0"> Horizontal</label><label class="chk"><input type="radio" name="rfE" value="90"> Vertical</label><label class="chk"><input type="radio" name="rfE" value="x"> Ângulo: <input id="rfA" inputmode="decimal" style="width:60px;margin-left:4px"> °</label><label class="chk" style="margin-top:6px"><input type="checkbox" id="rfVis" checked> Visualizar</label><div class="imp"><button type="button" class="bt2" id="rfCop">Copiar</button><button type="button" class="bt2 pri" id="rfOk">OK</button><button type="button" class="bt2" id="rfNao">Cancelar</button></div><div class="ed-dica" style="margin-top:6px">O eixo passa pelo centro da seleção.</div>';
+ let ang=ED.refAng===0?0:90;
+ pop.innerHTML='<h3>Refletir</h3><div class="ed-h" style="margin:2px 0 4px">Eixo</div><label class="chk"><input type="radio" name="rfE" value="0"> Horizontal</label><label class="chk"><input type="radio" name="rfE" value="90"> Vertical</label><label class="chk" style="margin-top:6px"><input type="checkbox" id="rfVis" checked> Visualizar</label><div class="imp"><button type="button" class="bt2" id="rfCop">Copiar</button><button type="button" class="bt2 pri" id="rfOk">OK</button><button type="button" class="bt2" id="rfNao">Cancelar</button></div><div class="ed-dica" style="margin-top:6px">O eixo passa pelo centro da seleção.</div>';
  const r=$('edArea').getBoundingClientRect();pop.style.width='250px';pop.style.left=Math.max(10,r.width-270)+'px';pop.style.top='12px';pop.classList.remove('oculto');
- const marcar=()=>{const v=ang===0?'0':ang===90?'90':'x';pop.querySelector('[name=rfE][value="'+v+'"]').checked=true;if(document.activeElement!==$('rfA'))$('rfA').value=fm(ang);};
+ const marcar=()=>{pop.querySelector('[name=rfE][value="'+ang+'"]').checked=true;};
  const restaurar=()=>{ED.obj=JSON.parse(orig);ED.sel=new Set(ids);};
  const ver=()=>{restaurar();if($('rfVis').checked)ids.forEach(id=>edRefletirObj(ED.obj.find(o=>o.id===id),ang,c));edDesenhar();};
  marcar();ver();
- pop.querySelectorAll('[name=rfE]').forEach(b=>b.onchange=()=>{if(b.value!=='x')ang=+b.value;else ang=num($('rfA').value)||0;marcar();ver();});
- $('rfA').addEventListener('input',()=>{ang=num($('rfA').value)||0;marcar();ver();});
+ pop.querySelectorAll('[name=rfE]').forEach(b=>b.onchange=()=>{ang=+b.value;ver();});
  $('rfVis').onchange=ver;
  const fechar=()=>{ED.cancelMover=null;pop.classList.add('oculto');pop.onkeydown=null;ED.refAng=ang;};
  ED.cancelMover=()=>$('rfNao').click();
@@ -1907,8 +1907,18 @@ function edJanelaRefletir(){
  pop.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();$('rfOk').click();}if(ev.key==='Escape'){ev.preventDefault();$('rfNao').click();}};
  setTimeout(()=>pop.querySelector('[name=rfE]:checked').focus(),0);
 }
-$('edRefletirBt').onclick=edJanelaRefletir;
+function edRefletirJa(ang,copia){
+ const S=edSelObjs();if(!S.length){$('edCont').textContent='Selecione o que vai refletir.';return;}
+ const B=edCaixa(S),c=[(B.x0+B.x1)/2,(B.y0+B.y1)/2];let L=S;
+ if(copia){L=edCopiarIds(JSON.parse(JSON.stringify(S)));ED.sel.clear();L.forEach(o=>{ED.obj.push(o);ED.sel.add(o.id);});}
+ L.map(o=>o.id).forEach(id=>edRefletirObj(ED.obj.find(o=>o.id===id),ang,c));ED.refAng=ang;edGravar();
+ $('edCont').textContent=(copia?'Cópia refletida':'Refletido')+(ang?' na vertical.':' na horizontal.');
+}
+$('edRefH').onclick=e=>edRefletirJa(0,e.altKey);
+$('edRefV').onclick=e=>edRefletirJa(90,e.altKey);
 function edJanelaMover(){
+ const soPts=['dsel','conv','add'].includes(ED.tool)&&edNosSel().length>0;
+ if(soPts)[...new Set(edNosSel().map(x=>x.o.id))].forEach(edTrocarPorBez);
  const pop=$('edPop'),S=edSelObjs();if(!S.length)return;
  const T=ED.ultimaT||{dx:0,dy:0},orig=JSON.stringify(S),f=v=>fm(Math.round(v*1000)/1000);
  pop.innerHTML='<h3>Mover</h3><div class="g2"><div class="f"><label>Horizontal (mm)</label><input id="mvH" inputmode="decimal"></div><div class="f"><label>Vertical (mm)</label><input id="mvV" inputmode="decimal"></div><div class="f"><label>Distância (mm)</label><input id="mvD" inputmode="decimal"></div><div class="f"><label>Ângulo (°)</label><input id="mvA" inputmode="decimal"></div></div><label class="chk"><input type="checkbox" id="mvVis" checked> Visualizar</label><div class="imp"><button type="button" class="bt2" id="mvCop">Copiar</button><button type="button" class="bt2 pri" id="mvOk">OK</button><button type="button" class="bt2" id="mvNao">Cancelar</button></div><div class="ed-dica" style="margin-top:6px">Vertical positivo desce. Ângulo 0° = para a direita, 90° = para cima.</div>';
@@ -1916,7 +1926,9 @@ function edJanelaMover(){
  let dx=T.dx,dy=T.dy;
  const preencher=quem=>{if(quem!=='hv'){$('mvH').value=f(dx);$('mvV').value=f(dy);}if(quem!=='da'){$('mvD').value=f(Math.hypot(dx,dy));$('mvA').value=f(Math.hypot(dx,dy)?((-Math.atan2(dy,dx)*180/Math.PI)%360+360)%360:0);}};
  const restaurar=()=>{const O=JSON.parse(orig);edSelObjs().forEach((o,i)=>Object.assign(o,O[i]));};
- const ver=()=>{restaurar();if($('mvVis').checked)edSelObjs().forEach(o=>edMover(o,dx,dy));edDesenhar();};
+ const moverPts=(dx,dy)=>{const m=q=>q?[q[0]+dx,q[1]+dy]:q;edNosSel().forEach(({n})=>{n.p=m(n.p);n.hi=m(n.hi);n.ho=m(n.ho);});};
+ const ver=()=>{restaurar();if($('mvVis').checked){if(soPts)moverPts(dx,dy);else edSelObjs().forEach(o=>edMover(o,dx,dy));}edDesenhar();};
+ if(soPts){$('mvCop').style.display='none';pop.querySelector('h3').textContent='Mover pontos';}
  preencher();ver();
  ['mvH','mvV'].forEach(id=>$(id).addEventListener('input',()=>{dx=num($('mvH').value)||0;dy=num($('mvV').value)||0;preencher('hv');ver();}));
  ['mvD','mvA'].forEach(id=>$(id).addEventListener('input',()=>{const d=num($('mvD').value)||0,a=(num($('mvA').value)||0)*Math.PI/180;dx=d*Math.cos(a);dy=-d*Math.sin(a);if(Math.abs(dx)<1e-9)dx=0;if(Math.abs(dy)<1e-9)dy=0;preencher('da');ver();}));
@@ -1924,7 +1936,7 @@ function edJanelaMover(){
  const fechar=()=>{ED.cancelMover=null;pop.classList.add('oculto');pop.onkeydown=null;};
  ED.cancelMover=()=>$('mvNao').click();
  $('mvNao').onclick=()=>{restaurar();fechar();edDesenhar();};
- $('mvOk').onclick=()=>{restaurar();fechar();edDeslocar(dx,dy,false);};
+ $('mvOk').onclick=()=>{restaurar();fechar();if(soPts){moverPts(dx,dy);ED.ultimaT={dx,dy,copia:false};edGravar();}else edDeslocar(dx,dy,false);};
  $('mvCop').onclick=()=>{restaurar();fechar();edDeslocar(dx,dy,true);};
  pop.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();$('mvOk').click();}if(ev.key==='Escape'){ev.preventDefault();$('mvNao').click();}};
  setTimeout(()=>{$('mvH').focus();$('mvH').select();},0);
