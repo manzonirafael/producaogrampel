@@ -437,7 +437,49 @@ function gerarCartucho(o){
 // as abas de cima e de baixo acompanham a medida Z.
 const CHAVE_MODELOS='grampel-modelos-faca';
 function lerModelos(){try{return JSON.parse(localStorage.getItem(CHAVE_MODELOS)||'[]');}catch(e){return [];}}
-function gravarModelos(l){try{localStorage.setItem(CHAVE_MODELOS,JSON.stringify(l));return true;}catch(e){return false;}}
+function gravarModelos(l){
+ // marca o que mudou para subir para a nuvem (Supabase) e o que foi excluído
+ try{const ant=lerModelos(),porId={};ant.forEach(m=>porId[m.id]=JSON.stringify(m));
+  const pend=new Set(nuvemLista('pend')),apag=new Set(nuvemLista('apag'));
+  l.forEach(m=>{if(porId[m.id]!==JSON.stringify(m)){pend.add(m.id);apag.delete(m.id);}});
+  const ids=new Set(l.map(m=>m.id));ant.forEach(m=>{if(!ids.has(m.id)){apag.add(m.id);pend.delete(m.id);}});
+  localStorage.setItem(CHAVE_MODELOS,JSON.stringify(l));nuvemGuardar('pend',[...pend]);nuvemGuardar('apag',[...apag]);
+ }catch(e){return false;}
+ setTimeout(nuvemSync,50);return true;
+}
+/* facas na nuvem: a tabela modelos_faca do Supabase, pela conexão do sistema (janela de cima) */
+function nuvemLista(k){try{return JSON.parse(localStorage.getItem('grampel-modelos-'+k)||'[]');}catch(e){return [];}}
+function nuvemGuardar(k,v){try{localStorage.setItem('grampel-modelos-'+k,JSON.stringify(v));}catch(e){}}
+function nuvemCliente(){try{return window.parent!==window&&window.parent.sbGrampel||null;}catch(e){return null;}}
+let nuvemOcupada=false,nuvemDeNovo=false;
+async function nuvemSync(){
+ if(nuvemOcupada){nuvemDeNovo=true;return;}
+ const sb=nuvemCliente();if(!sb)return;
+ nuvemOcupada=true;
+ try{
+  const ses=(await sb.auth.getSession()).data.session;if(!ses)return;
+  if(localStorage.getItem('grampel-modelos-sinc')===null)nuvemGuardar('pend',[...new Set([...nuvemLista('pend'),...lerModelos().map(m=>m.id)])]); // primeira vez: sobe as facas deste aparelho
+  const apag=nuvemLista('apag');
+  if(apag.length){const r=await sb.from('modelos_faca').delete().in('id',apag);if(r.error)throw r.error;nuvemGuardar('apag',[]);}
+  const pend=nuvemLista('pend'),loc=lerModelos();
+  const sobe=loc.filter(m=>pend.includes(m.id)).map(m=>({id:m.id,nome:m.nome,analise:m.analise,editor:m.editor||null,atualizado_em:new Date().toISOString()}));
+  if(sobe.length){const r=await sb.from('modelos_faca').upsert(sobe);if(r.error)throw r.error;}
+  nuvemGuardar('pend',[]);
+  const r=await sb.from('modelos_faca').select('id,nome,analise,editor').order('criado_em');if(r.error)throw r.error;
+  const rem=r.data||[],sinc=new Set(nuvemLista('sinc')),remIds=new Set(rem.map(m=>m.id));
+  // o que existe só aqui e já tinha sido sincronizado foi excluído em outro aparelho
+  const fica=loc.filter(m=>!remIds.has(m.id)&&!sinc.has(m.id));
+  const nova=[...rem.map(m=>({id:m.id,nome:m.nome,analise:m.analise,editor:m.editor||undefined})),...fica];
+  const antes=JSON.stringify(loc),depois=JSON.stringify(nova);
+  if(antes!==depois){localStorage.setItem(CHAVE_MODELOS,depois);const sel=$('mod').value;encherModelos(sel);if($('mod').value!==sel||sel.startsWith('m:')){ajustarCampos();desenhar();}}
+  nuvemGuardar('sinc',nova.map(m=>m.id));
+  if(/nuvem/.test($('err').textContent))$('err').textContent='';
+ }catch(e){console.warn('[facas nuvem]',e);$('err').textContent='Não consegui enviar as facas para a nuvem agora. Elas estão salvas neste aparelho e sobem sozinhas depois.';}
+ finally{nuvemOcupada=false;if(nuvemDeNovo){nuvemDeNovo=false;setTimeout(nuvemSync,200);}}
+}
+setTimeout(nuvemSync,800);setTimeout(nuvemSync,4000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)nuvemSync();});
+window.addEventListener('focus',()=>nuvemSync());
 function arcoPts(cx,cy,r,a0,a1,ccw){const p=[];let da=a1-a0;if(ccw){while(da<=0)da+=2*Math.PI;}else{while(da>=0)da-=2*Math.PI;}const n=Math.max(6,Math.ceil(Math.abs(da)/(Math.PI/36)));for(let k=0;k<=n;k++){const a=a0+da*k/n;p.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}return p;}
 function bulgePts(a,b,bulge){if(!bulge)return [b];const th=4*Math.atan(bulge),dx=b[0]-a[0],dy=b[1]-a[1],c=Math.hypot(dx,dy);if(c<1e-9)return [b];const d=(c/2)/Math.tan(th/2),cx=(a[0]+b[0])/2-dy/c*d,cy=(a[1]+b[1])/2+dx/c*d,r=Math.abs(c/(2*Math.sin(th/2)));return arcoPts(cx,cy,r,Math.atan2(a[1]-cy,a[0]-cx),Math.atan2(b[1]-cy,b[0]-cx),bulge>0).slice(1);}
 function ehVinco(camada,cor){return /vinc|crease|fold|dobra|rill|score|ril/i.test(camada||'')||cor===3||cor===94||cor===96;}

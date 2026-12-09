@@ -617,6 +617,7 @@ function traduzirErroAuth(e){
     app.innerHTML = aviso('Configuração pendente', 'Preencha o endereço e a chave do Supabase no arquivo config.js (veja o guia, passo 4).'); return;
   }
   sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY);
+  window.sbGrampel = sb; // as ferramentas (Criar caixas) usam a mesma conexão para guardar as facas
   sb.auth.onAuthStateChange(ev=>{ if (ev==='SIGNED_OUT' && S.eu){ limparSessao(); checarPrimeiroAcesso().then(()=>render()); } });
   let sessao = null;
   try { sessao = (await sb.auth.getSession()).data.session; } catch(e){}
@@ -770,7 +771,7 @@ function inscreverHistorico(){
 // As ferramentas ficam fora do #app para não recarregarem quando o painel atualiza.
 S.ferr = 'corte';
 // Mude este número sempre que atualizar uma ferramenta, para o navegador não usar a versão guardada.
-const VERSAO_FERR = '35';
+const VERSAO_FERR = '36';
 const NOMES_FERR = {corte:'Aproveitamento de corte', etiquetas:'Gerar etiquetas', caixas:'Criar caixas'};
 function tituloAba(aba){ return aba==='ferramentas' ? (NOMES_FERR[S.ferr]||'') : (TITULOS[aba]||''); }
 function mostrarFerramentas(on){
