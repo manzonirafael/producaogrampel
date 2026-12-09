@@ -1,6 +1,6 @@
 // Service worker do app Gerar Etiquetas (independente do sistema de O.S.)
 // Ao publicar uma nova versão, mude o número abaixo (v2, v3...) para os aparelhos atualizarem.
-const VERSAO = 'etiquetas-v1';
+const VERSAO = 'etiquetas-v2';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -32,7 +32,7 @@ self.addEventListener('fetch', e => {
   const fonte = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (!proprio && !fonte) return;
   e.respondWith(
-    fetch(req)
+    fetch(req, proprio ? { cache: 'no-cache' } : undefined)
       .then(resp => {
         if (resp && (resp.ok || resp.type === 'opaque')) {
           const copia = resp.clone();

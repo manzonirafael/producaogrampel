@@ -1,6 +1,6 @@
 // Service worker do app Grampel
 // Ao publicar uma nova versão, mude o número abaixo (v2, v3...) para os aparelhos atualizarem.
-const VERSAO = 'grampel-v34';
+const VERSAO = 'grampel-v35';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -34,7 +34,7 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin) return;
   if (/\/(etiquetas|corte|caixas)\//.test(url.pathname)) return; // as ferramentas têm o próprio service worker
   e.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-cache' })
       .then(resp => {
         if (resp && resp.ok) {
           const copia = resp.clone();

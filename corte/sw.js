@@ -1,6 +1,6 @@
 // Service worker do app Aproveitamento de Corte (independente do sistema de O.S.)
 // Ao publicar uma nova versão, mude o número abaixo (v2, v3...) para os aparelhos atualizarem.
-const VERSAO = 'corte-v2';
+const VERSAO = 'corte-v3';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -32,7 +32,7 @@ self.addEventListener('fetch', e => {
   const fonte = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (!proprio && !fonte) return;
   e.respondWith(
-    fetch(req)
+    fetch(req, proprio ? { cache: 'no-cache' } : undefined)
       .then(resp => {
         if (resp && (resp.ok || resp.type === 'opaque')) {
           const copia = resp.clone();
