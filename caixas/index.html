@@ -95,6 +95,9 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 .pn[open]>summary::before{transform:rotate(90deg) translateX(2px)}
 .pn>summary span{margin-left:auto;font-weight:500;color:var(--mut)}
 .pn-c{padding:2px 9px 9px}
+.cor-topo{display:flex;gap:8px;align-items:center;margin-bottom:6px}.cor-sw{width:30px;height:30px;border-radius:6px;border:1px solid #b7c0cd;flex:none}.cor-dica{font-size:10.5px;color:var(--mut);line-height:1.35}
+.cor-l{display:grid;grid-template-columns:12px 1fr 38px 12px;gap:5px;align-items:center;font-size:11.5px;margin:2px 0}.cor-l input[type=range]{width:100%;height:14px;accent-color:#1f6feb}.cor-n{width:38px;height:22px;border:1px solid var(--line);border-radius:5px;padding:0 3px;font:12px Inter,sans-serif;text-align:right}
+.cor-am{display:flex;flex-wrap:wrap;gap:4px}.cor-am button{width:20px;height:20px;border-radius:4px;border:1px solid #b7c0cd;cursor:pointer;padding:0}
 .gir-bts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}.gir-bts button{height:28px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font:600 12px Inter,sans-serif;color:#3b4658}.gir-bts button:hover{background:#eef2f8}
 .al-bts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}
 .al-bts button{height:30px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#3b4658}
@@ -222,6 +225,18 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 <div class="ed-pop ed-pan oculto" id="edSalvar"></div>
 </div>
 <div class="ed-props">
+<details class="pn" open id="pnCor"><summary>Cor <span id="corHex">#000000</span></summary><div class="pn-c">
+<div class="cor-topo"><span class="cor-sw" id="corSw"></span><div class="cor-dica" id="corDica">Cor livre para desenhar. Com algo selecionado, a cor muda na hora.</div></div>
+<div class="cor-l"><b>C</b><input type="range" min="0" max="100" step="1" data-c="0"><input class="cor-n" data-n="0" inputmode="numeric"><span>%</span></div>
+<div class="cor-l"><b>M</b><input type="range" min="0" max="100" step="1" data-c="1"><input class="cor-n" data-n="1" inputmode="numeric"><span>%</span></div>
+<div class="cor-l"><b>Y</b><input type="range" min="0" max="100" step="1" data-c="2"><input class="cor-n" data-n="2" inputmode="numeric"><span>%</span></div>
+<div class="cor-l"><b>K</b><input type="range" min="0" max="100" step="1" data-c="3"><input class="cor-n" data-n="3" inputmode="numeric"><span>%</span></div>
+<div class="ed-h" style="margin:6px 0 4px">Amostras</div><div class="cor-am" id="corAm"></div>
+</div></details>
+<details class="pn" open><summary>Pathfinder</summary><div class="pn-c">
+<button type="button" class="bt2" id="pfUnir" style="width:100%;display:flex;align-items:center;gap:8px;justify-content:center" title="Une as formas fechadas selecionadas num contorno só: as linhas que ficam por dentro somem."><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M3 3h11v6h7v12H10v-6H3z" fill="#1f6feb" stroke="#0b3d91" stroke-width="1.2"/></svg>Unir formas</button>
+<div class="ed-dica" style="margin-top:4px">Selecione 2 ou mais formas fechadas que se encostam ou se cruzam.</div>
+</div></details>
 <details class="pn" open><summary>Transformar <span>mm</span></summary><div class="pn-c">
 <div class="g2"><div class="f"><label>X</label><input id="epX" inputmode="decimal"></div><div class="f"><label>Y</label><input id="epY" inputmode="decimal"></div><div class="f"><label>Largura</label><input id="epL" inputmode="decimal"></div><div class="f"><label>Altura</label><input id="epA" inputmode="decimal"></div></div>
 <div class="f" style="margin-top:8px"><label for="girAng">Girar (graus, + anti-horário / − horário)</label><div style="display:flex;gap:4px"><input id="girAng" inputmode="decimal" placeholder="0" style="flex:1;min-width:0"><button type="button" class="bt2" id="girOk" style="padding:0 10px">Girar</button></div></div>
@@ -1545,6 +1560,45 @@ function edCantoGiro(P){
  return null;
 }
 const CURSOR_GIRO="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M5 14a8 8 0 0 1 13-7' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M5 14a8 8 0 0 1 13-7' fill='none' stroke='black' stroke-width='1.6'/%3E%3Cpath d='M14 3l5 4-6 2z' fill='black' stroke='white' stroke-width='.8'/%3E%3C/svg%3E\") 12 12, crosshair";
+/* Pathfinder: unir formas */
+function edUnirFormas(){
+ const S=edSelObjs().filter(o=>o.k==='rect'||o.k==='ell'||(o.k==='path'&&o.closed)||(o.k==='bez'&&o.closed));
+ if(S.length<2){$('edCont').textContent='Selecione 2 ou mais formas fechadas para unir.';return;}
+ const polys=S.map(o=>{const p=edGeo(o)[0].map(q=>[q[0],q[1]]);if(Math.hypot(p[0][0]-p[p.length-1][0],p[0][1]-p[p.length-1][1])<1e-6)p.pop();return p;});
+ // 1) todos os lados, divididos nos cruzamentos
+ const segs=[];polys.forEach(P=>{for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if(Math.hypot(b[0]-a[0],b[1]-a[1])>1e-6)segs.push({a,b,t:[0,1]});}});
+ for(let i=0;i<segs.length;i++)for(let j=i+1;j<segs.length;j++){
+  const s1=segs[i],s2=segs[j],[x1,y1]=s1.a,[x2,y2]=s1.b,[x3,y3]=s2.a,[x4,y4]=s2.b;
+  if(Math.max(x3,x4)<Math.min(x1,x2)-1e-4||Math.min(x3,x4)>Math.max(x1,x2)+1e-4||Math.max(y3,y4)<Math.min(y1,y2)-1e-4||Math.min(y3,y4)>Math.max(y1,y2)+1e-4)continue;
+  const d1x=x2-x1,d1y=y2-y1,d2x=x4-x3,d2y=y4-y3,den=d1x*d2y-d1y*d2x;
+  if(Math.abs(den)>1e-12){const t=((x3-x1)*d2y-(y3-y1)*d2x)/den,u=((x3-x1)*d1y-(y3-y1)*d1x)/den;if(t>-1e-9&&t<1+1e-9&&u>-1e-9&&u<1+1e-9){s1.t.push(cl(t,0,1));s2.t.push(cl(u,0,1));}}
+  else{const pr=(P,A,B)=>{const dx=B[0]-A[0],dy=B[1]-A[1],L=dx*dx+dy*dy,t=((P[0]-A[0])*dx+(P[1]-A[1])*dy)/L;return Math.hypot(A[0]+t*dx-P[0],A[1]+t*dy-P[1])<1e-4&&t>0&&t<1?t:null;};
+   [[s2.a,s1],[s2.b,s1],[s1.a,s2],[s1.b,s2]].forEach(([P,Sg])=>{const t=pr(P,Sg.a,Sg.b);if(t!==null)Sg.t.push(t);});}
+ }
+ const V=new Map(),pts=[],vid=p=>{const k=Math.round(p[0]*1e4)+','+Math.round(p[1]*1e4);if(!V.has(k)){V.set(k,pts.length);pts.push(p);}return V.get(k);};
+ const arestas=new Map();
+ segs.forEach(sg=>{const ts=[...new Set(sg.t.map(t=>Math.round(t*1e9)/1e9))].sort((a,b)=>a-b);for(let k=1;k<ts.length;k++){const P=t=>[sg.a[0]+(sg.b[0]-sg.a[0])*t,sg.a[1]+(sg.b[1]-sg.a[1])*t];const u=vid(P(ts[k-1])),v=vid(P(ts[k]));if(u===v)continue;const c=u<v?u+'_'+v:v+'_'+u;if(!arestas.has(c))arestas.set(c,[u,v]);}});
+ // 2) fica só o lado que separa dentro de fora
+ const dentroAlgum=P=>polys.some(pl=>dentro(P,pl));
+ const borda=[];
+ arestas.forEach(([u,v])=>{const A=pts[u],B=pts[v],dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy),e=Math.min(0.01,L/4),M=[(A[0]+B[0])/2,(A[1]+B[1])/2],n=[-dy/L*e,dx/L*e];
+  const esq=dentroAlgum([M[0]+n[0],M[1]+n[1]]),dir=dentroAlgum([M[0]-n[0],M[1]-n[1]]);if(esq!==dir)borda.push(esq?[u,v]:[v,u]);});
+ if(!borda.length){$('edCont').textContent='Não consegui unir essas formas.';return;}
+ // 3) encadeia os lados em contornos fechados
+ const saem=new Map();borda.forEach((e,i)=>{if(!saem.has(e[0]))saem.set(e[0],[]);saem.get(e[0]).push(i);});
+ const usado=new Set(),laços=[];
+ borda.forEach((e0,i0)=>{if(usado.has(i0))return;const L=[];let i=i0,n=0;
+  while(!usado.has(i)&&n++<100000){usado.add(i);const [u,v]=borda[i];L.push(pts[u]);const op=(saem.get(v)||[]).filter(j=>!usado.has(j));if(!op.length)break;i=op[0];}
+  if(L.length>=3)laços.push(L);});
+ // 4) tira pontos no meio de retas
+ const limpo=L=>{let r=L.slice(),mudou=true;while(mudou&&r.length>3){mudou=false;for(let i=0;i<r.length;i++){const a=r[(i-1+r.length)%r.length],b=r[i],c=r[(i+1)%r.length],cr=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),L2=Math.hypot(c[0]-a[0],c[1]-a[1])||1;if(Math.abs(cr)/L2<1e-4){r.splice(i,1);mudou=true;break;}}}return r;};
+ const tipo=S[0].tipo,cor=S[0].cor,g=S[0].g,ids=new Set(S.map(o=>o.id)),pos=ED.obj.findIndex(o=>ids.has(o.id));
+ ED.obj=ED.obj.filter(o=>!ids.has(o.id));
+ const novos=laços.map(L=>{const o={id:edId(),tipo,k:'bez',closed:true,nos:limpo(L).map(p=>({p:[p[0],p[1]],hi:null,ho:null,liso:false}))};if(cor)o.cor=[...cor];if(g)o.g=g.slice();return o;});
+ ED.obj.splice(Math.max(0,pos),0,...novos);ED.sel=new Set(novos.map(o=>o.id));edGravar();edTipos();
+ $('edCont').textContent=S.length+' formas unidas'+(novos.length>1?' em '+novos.length+' contornos (há partes separadas ou furos)':' num contorno só')+'.';
+}
+$('pfUnir').onclick=edUnirFormas;
 /* histórico */
 function edGravar(){ED.ver=(ED.ver||0)+1;ED.hist=ED.hist.slice(0,ED.hp+1);ED.hist.push(JSON.stringify(ED.obj));if(ED.hist.length>200)ED.hist.shift();ED.hp=ED.hist.length-1;ED.sujo=true;edDesenhar();}
 function edVoltar(d){const n=ED.hp+d;if(n<0||n>=ED.hist.length)return;setTimeout(()=>{if(ED.pen&&!ED.obj.some(o=>o.id===ED.pen))ED.pen=null;if(ED.nos)ED.nos=new Set([...ED.nos].filter(c=>{const [id,i]=c.split('|');const o=ED.obj.find(x=>x.id===id);return o&&o.k==='bez'&&o.nos[+i];}));edSobre();},0);ED.ver=(ED.ver||0)+1;ED.hp=n;ED.obj=JSON.parse(ED.hist[n]);ED.sel=new Set([...ED.sel].filter(id=>ED.obj.some(o=>o.id===id)));ED.sujo=true;edDesenhar();}
@@ -1598,6 +1652,7 @@ function edWidgets(o){const x0=Math.min(o.x,o.x+o.w),y0=Math.min(o.y,o.y+o.h),x1
 function edEtiqueta(p,t){const k=ED.v.k,fs=11/k,w=t.length*fs*0.58+10/k;return '<g transform="translate('+(p[0]+10/k)+','+(p[1]+10/k)+')"><rect width="'+w+'" height="'+fs*1.7+'" rx="'+3/k+'" fill="#0e1726" opacity=".85"/><text x="'+5/k+'" y="'+fs*1.2+'" fill="#fff" style="font:600 '+fs+'px Inter,sans-serif">'+t+'</text></g>';}
 /* painel de propriedades */
 function edProps(){
+ edCorPainel();
  const S=edSelObjs(),f=v=>fm(Math.round(v*100)/100),NS=['dsel','conv','add'].includes(ED.tool)?edNosSel():[];
  const B=NS.length===1?{x0:NS[0].n.p[0],y0:NS[0].n.p[1],w:0,h:0,umPonto:1}:edCaixa(S);
  ['epX','epY','epL','epA'].forEach(id=>{if(document.activeElement!==$(id))$(id).value='';});
@@ -1644,7 +1699,30 @@ function edTipos(){
  $('edCamadas').querySelectorAll('input').forEach(c=>c.onchange=()=>{ED.vis[c.dataset.c]=c.checked?1:0;ED.obj.forEach(o=>{if(!ED.vis[o.tipo])ED.sel.delete(o.id);});edDesenhar();});
 }
 const CORES_PRONTAS=[['Preto',[0,0,0,100]],['Cinza 50%',[0,0,0,50]],['Azul',[100,0,0,0]],['Magenta',[0,100,0,0]],['Amarelo',[0,0,100,0]],['Vermelho',[0,100,100,0]],['Verde',[100,0,100,0]],['Laranja',[0,60,100,0]]];
-function edJanelaCorLivre(){
+function edCorMostrar(c){const h=hexCMYK(c);$('corSw').style.background=h;$('corHex').textContent=h.toUpperCase();document.querySelectorAll('#pnCor [data-c]').forEach(i=>{i.value=c[+i.dataset.c];i.style.background='linear-gradient(90deg,'+hexCMYK(c.map((v,j)=>j===+i.dataset.c?0:v))+','+hexCMYK(c.map((v,j)=>j===+i.dataset.c?100:v))+')';});document.querySelectorAll('#pnCor [data-n]').forEach(i=>{if(document.activeElement!==i)i.value=c[+i.dataset.n];});}
+let edCorMexendo=false;
+function edCorAplicar(c,gravar){ // muda a cor livre; com seleção, a seleção vira cor livre nessa cor
+ ED.corLivre=c.map(v=>cl(Math.round(+v||0),0,100));edCorMostrar(ED.corLivre);
+ try{localStorage.setItem('grampel-cor-livre',JSON.stringify(ED.corLivre));}catch(e){}
+ const S=edSelObjs();ED.tipo='x';
+ if(S.length){S.forEach(o=>{o.tipo='x';o.cor=[...ED.corLivre];});if(gravar)edGravar();else edDesenhar();}
+ if(gravar||!S.length)edTipos();
+}
+function edCorPainel(){ // mostra a cor da peça selecionada
+ if(edCorMexendo)return;const S=edSelObjs();
+ const c=S.length&&S.every(o=>o.tipo==='x')?(S[0].cor||ED.corLivre):ED.corLivre;
+ $('corDica').textContent=S.length?(S.every(o=>o.tipo==='x')?'Cor da seleção. Mexa nas barras para trocar.':'Mexer na cor transforma a seleção em cor livre (sai do corte/vinco).'):'Cor livre para desenhar. Com algo selecionado, a cor muda na hora.';
+ edCorMostrar(c);
+}
+document.querySelectorAll('#pnCor [data-c]').forEach(i=>{
+ i.addEventListener('input',()=>{edCorMexendo=true;const c=[...ED.corLivre];c[+i.dataset.c]=+i.value;edCorAplicar(c,false);});
+ i.addEventListener('change',()=>{edCorMexendo=false;const c=[...ED.corLivre];c[+i.dataset.c]=+i.value;edCorAplicar(c,true);});
+});
+document.querySelectorAll('#pnCor [data-n]').forEach(i=>{i.addEventListener('change',()=>{const c=[...ED.corLivre];c[+i.dataset.n]=num(i.value)||0;edCorAplicar(c,true);});i.addEventListener('keydown',e=>{if(e.key==='Enter')i.blur();});});
+$('corAm').innerHTML=CORES_PRONTAS.map(([n,v],i)=>'<button type="button" data-am="'+i+'" title="'+n+' ('+v.join(' / ')+')" style="background:'+hexCMYK(v)+'"></button>').join('');
+$('corAm').querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>edCorAplicar(CORES_PRONTAS[+b.dataset.am][1],true));
+function edJanelaCorLivre(){const d=$('pnCor');d.open=true;d.scrollIntoView({block:'nearest'});edCorPainel();return;
+
  const p=$('edCores');if(!p.classList.contains('oculto')&&p.dataset.qual==='livre'){p.classList.add('oculto');return;}
  p.dataset.qual='livre';const c=ED.corLivre;
  p.innerHTML='<h3>Cor livre (CMYK %)</h3><div class="ed-cor" style="color:var(--mut);font-size:11px"><span></span><span></span><span>C</span><span>M</span><span>Y</span><span>K</span></div><div class="ed-cor"><span class="sw" id="clSw" style="background:'+hexCMYK(c)+'"></span><b>Cor</b>'+c.map((v,i)=>'<input data-i="'+i+'" inputmode="numeric" value="'+v+'">').join('')+'</div>'
