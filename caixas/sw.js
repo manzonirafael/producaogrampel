@@ -1,6 +1,6 @@
 // Service worker do app Criar Caixas (independente do sistema de O.S.)
 // Ao publicar uma nova versão, mude o número abaixo (v2, v3...) para os aparelhos atualizarem.
-const VERSAO = 'caixas-v31';
+const VERSAO = 'caixas-v32';
 const ARQUIVOS = [
   './',
   './index.html',

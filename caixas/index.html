@@ -1213,6 +1213,18 @@ function edInterSeg([A,B],[C,D]){const r=[B[0]-A[0],B[1]-A[1]],q=[D[0]-C[0],D[1]
 function edProj(P,A,B){const dx=B[0]-A[0],dy=B[1]-A[1],L=dx*dx+dy*dy;let t=L?((P[0]-A[0])*dx+(P[1]-A[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));return [A[0]+t*dx,A[1]+t*dy];}
 let edCacheAlvos=null;
 function edAlvos(excl){const ch=[...(excl||[])].join()+'|'+ED.ver+'|'+ED.obj.length+'|'+JSON.stringify(ED.vis);if(edCacheAlvos&&edCacheAlvos.ch===ch)return edCacheAlvos;const vis=ED.obj.filter(o=>edVisivel(o)&&!(excl&&excl.has(o.id)));const pts=[],segs=[];vis.forEach(o=>{edChaves(o).forEach(q=>pts.push(q));edGeo(o).forEach(p=>{for(let i=1;i<p.length;i++)segs.push([p[i-1],p[i]]);});});edCacheAlvos={ch,pts,segs};return edCacheAlvos;}
+function edRetaSeg(a,u,A,B){ // reta infinita (a + t·u) cruzando o trecho AB
+ const dx=B[0]-A[0],dy=B[1]-A[1],den=u[0]*dy-u[1]*dx;if(Math.abs(den)<1e-12)return null;
+ const s=((A[0]-a[0])*u[1]-(A[1]-a[1])*u[0])/den;if(s<-1e-9||s>1+1e-9)return null;return [A[0]+s*dx,A[1]+s*dy];
+}
+// com Shift: o ponto anda só na reta (a, u) e para nos traços que ela cruza ou alinhado com outros pontos
+function edImaEixo(P,a,u,excl,extra){
+ const tol=9/ED.v.k,{pts,segs}=edAlvos(excl);let best=null,bd=tol;
+ for(const sg of segs){const X=edRetaSeg(a,u,sg[0],sg[1]);if(!X)continue;const d=Math.hypot(X[0]-P[0],X[1]-P[1]);if(d<bd&&Math.hypot(X[0]-a[0],X[1]-a[1])>1e-6){bd=d;best={p:X,tipo:'ponto',rot:'interseção',d};}}
+ if(best)return best;
+ bd=tol*0.8;for(const q of pts.concat(extra||[])){const t=(q[0]-a[0])*u[0]+(q[1]-a[1])*u[1],X=[a[0]+t*u[0],a[1]+t*u[1]],d=Math.hypot(X[0]-P[0],X[1]-P[1]);if(d<bd&&Math.hypot(X[0]-a[0],X[1]-a[1])>1e-6){bd=d;best={p:X,tipo:'guia',rot:'alinhado',guias:[q],d};}}
+ return best||{p:P,tipo:null,d:Infinity};
+}
 function edIma(P,excl,op){
  op=op||{};const tol=9/ED.v.k,{pts,segs}=edAlvos(excl);
  const extra=(op.origem?[[op.origem[0],op.origem[1],'âncora']]:[]).concat(op.extra||[]);
@@ -1222,6 +1234,13 @@ function edIma(P,excl,op){
  const perto=segs.filter(([A,B])=>distSeg(P,A,B)<tol);
  for(let i=0;i<perto.length&&i<60;i++)for(let j=i+1;j<perto.length&&j<60;j++){const X=edInterSeg(perto[i],perto[j]);if(X){const d=Math.hypot(X[0]-P[0],X[1]-P[1]);if(d<bd&&Math.hypot(X[0]-perto[i][0][0],X[1]-perto[i][0][1])>1e-6&&Math.hypot(X[0]-perto[i][1][0],X[1]-perto[i][1][1])>1e-6){bd=d;best={p:X,tipo:'ponto',rot:'interseção',d};}}}
  if(best)return best;
+ if(perto.length){ // cruzou um traço: se há guia de alinhamento perto, para no cruzamento exato
+  const lim=tol*0.8,gs=[];
+  for(const q of pts.concat(extra)){if(Math.abs(q[0]-P[0])<lim)gs.push({a:q,u:[0,1],q});if(Math.abs(q[1]-P[1])<lim)gs.push({a:q,u:[1,0],q});}
+  if(op.origem)for(let k=0;k<4;k++){const ang=k*Math.PI/4;gs.push({a:op.origem,u:[Math.cos(ang),Math.sin(ang)],q:op.origem});}
+  for(const g of gs)for(const sg of perto){const X=edRetaSeg(g.a,g.u,sg[0],sg[1]);if(!X)continue;const d=Math.hypot(X[0]-P[0],X[1]-P[1]);if(d<bd){bd=d;best={p:X,tipo:'ponto',rot:'interseção',guias:[g.q],d};}}
+  if(best)return best;
+ }
  bd=tol*0.8;for(const [A,B] of perto){const q=edProj(P,A,B),d=Math.hypot(q[0]-P[0],q[1]-P[1]);if(d<bd){bd=d;best={p:q,tipo:'linha',rot:'caminho',d};}}
  if(best||op.soPontos)return best||{p:P,tipo:null,d:Infinity};
  // alinhamento horizontal / vertical com outros pontos
@@ -1475,8 +1494,9 @@ function edDiretaMove(e,P){
  if(A.t==='nos'){const s0=ED.nos;if(A.mov)ED.nos=new Set(A.mov);try{
   const O=JSON.parse(A.orig);ED.obj.forEach((o,i)=>{if(ED.sel.has(o.id)){const b=O.find(x=>x.id===o.id);if(b)Object.assign(o,JSON.parse(JSON.stringify(b)));}});
   let alvo=[A.ref[0]+P[0]-A.P0[0],A.ref[1]+P[1]-A.P0[1]];
-  if(e.shiftKey){const dx=alvo[0]-A.ref[0],dy=alvo[1]-A.ref[1];if(Math.abs(dx)>Math.abs(dy))alvo[1]=A.ref[1];else alvo[0]=A.ref[0];ED.snap=null;}
-  else{const sel=new Set([...ED.nos]),ex=[];new Set(edNosSel().map(x=>x.o)).forEach(o=>edNosDe(o).forEach((n,i)=>{if(!sel.has(edNoChave(o.id,i)))ex.push([n.p[0],n.p[1],'âncora']);}));const sn=edIma(alvo,new Set(edNosSel().map(x=>x.o.id)),{extra:ex});ED.snap=sn.tipo?sn:null;alvo=sn.p;}
+  const sel=new Set([...ED.nos]),ex=[];new Set(edNosSel().map(x=>x.o)).forEach(o=>edNosDe(o).forEach((n,i)=>{if(!sel.has(edNoChave(o.id,i)))ex.push([n.p[0],n.p[1],'âncora']);}));const exclN=new Set(edNosSel().map(x=>x.o.id));
+  if(e.shiftKey){const dx=alvo[0]-A.ref[0],dy=alvo[1]-A.ref[1],u=Math.abs(dx)>Math.abs(dy)?[1,0]:[0,1];if(u[0])alvo[1]=A.ref[1];else alvo[0]=A.ref[0];const sn=edImaEixo(alvo,A.ref,u,exclN,ex);ED.snap=sn.tipo?sn:null;alvo=sn.p;}
+  else{const sn=edIma(alvo,exclN,{extra:ex.concat([[A.ref[0],A.ref[1],'origem']])});ED.snap=sn.tipo?sn:null;alvo=sn.p;}
   const dx=alvo[0]-A.ref[0],dy=alvo[1]-A.ref[1];if(Math.hypot(dx,dy)*k>2)A.mexeu=true;if(!A.mexeu)return;
   [...new Set(edNosSel().map(x=>x.o.id))].forEach(edTrocarPorBez);
   const mv=q=>q?[q[0]+dx,q[1]+dy]:q;
