@@ -264,6 +264,7 @@ async function iniciar(){
   if(window.parent===window){$('navPe').classList.remove('oculto');$('quem').textContent=pf.nome;}
   S.func=await exec(c.from('funcionarios').select('*').order('nome'));
   S.extras=await exec(c.from('feriados_extras').select('*'));
+  try{const a=(await exec(c.from('ajustes').select('valor').eq('chave','he-atalhos')))[0];if(a&&Array.isArray(a.valor))S.atalhos=a.valor;else{const l=lerLocalPres();if(l)gravarPres(l);}}catch(e){}
   S.fechados=new Set((await exec(c.from('he_anos_fechados').select('ano'))).map(r=>r.ano));
  }catch(e){console.warn(e);$('carregando').classList.add('oculto');$('semAcesso').classList.remove('oculto');return;}
  $('carregando').classList.add('oculto');
@@ -287,8 +288,11 @@ $('mesProx').onclick=()=>{S.mes++;if(S.mes>11){S.mes=0;S.ano++;}carregarMes();};
 
 /* atalhos de horário */
 const PRE_PADRAO=[{n:'Sábado',i:'05:00',f:'10:00'},{n:'Após o expediente',i:'17:00',f:'19:00'}];
-function lerPres(){try{return JSON.parse(localStorage.getItem('grampel-he-atalhos'))||PRE_PADRAO;}catch(e){return PRE_PADRAO;}}
-function gravarPres(l){try{localStorage.setItem('grampel-he-atalhos',JSON.stringify(l));}catch(e){}}
+function lerLocalPres(){try{return JSON.parse(localStorage.getItem('grampel-he-atalhos'));}catch(e){return null;}}
+function lerPres(){return (S.atalhos||lerLocalPres()||PRE_PADRAO).map(p=>({...p}));}
+/* os atalhos ficam no banco (tabela ajustes): todo mundo que usa a ferramenta vê os mesmos */
+function gravarPres(l){S.atalhos=l;try{localStorage.setItem('grampel-he-atalhos',JSON.stringify(l));}catch(e){}
+ cliente().from('ajustes').upsert({chave:'he-atalhos',valor:l,atualizado_em:new Date().toISOString()}).then(r=>{if(r.error)toast('Não consegui salvar o atalho para os outros usuários.');});}
 function desenharPres(){const L=lerPres();$('pres').innerHTML=L.map((p,i)=>'<span class="pre" data-i="'+i+'">'+esc(p.n)+' '+esc(p.i.replace(/:00$/,''))+'–'+esc(p.f.replace(/:00$/,''))+'<button type="button" class="x" data-x="'+i+'" aria-label="Apagar atalho">×</button></span>').join('');
  $('pres').querySelectorAll('.pre').forEach(el=>el.onclick=e=>{if(e.target.dataset.x!==undefined){const l=lerPres();l.splice(+e.target.dataset.x,1);gravarPres(l);desenharPres();return;}const p=L[+el.dataset.i];$('lIni').value=p.i;$('lFim').value=p.f;$('lErro').textContent='';});}
 $('preNovo').onclick=()=>{const a=lerHora($('lIni').value),b=lerHora($('lFim').value);if(isNaN(a)||isNaN(b)||b<=a){$('lErro').textContent='Preencha o horário antes de guardar o atalho.';return;}

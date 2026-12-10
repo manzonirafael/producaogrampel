@@ -321,6 +321,13 @@ const CAMADA={c:'CORTE',v:'VINCO',m:'MEIO-CORTE',s:'SERRILHA',f:'FOLHA',x:'LIVRE
 function hexCMYK([c,m,y,k]){const f=v=>Math.round(255*(1-v/100)*(1-k/100)).toString(16).padStart(2,'0');return '#'+f(c)+f(m)+f(y);}
 function carregarCores(){try{const g=JSON.parse(localStorage.getItem('grampel-cores-traco')||'{}');Object.keys(TIPOS).forEach(t=>{if(g[t]&&g[t].length===4){TIPOS[t].cmyk=g[t].map(Number);const p=TIPOS_PADRAO[t];TIPOS[t].hex=g[t].join()===p.cmyk.join()?p.hex:hexCMYK(TIPOS[t].cmyk);}});}catch(e){}}
 carregarCores();
+function aplicarCores(g){try{localStorage.setItem('grampel-cores-traco',JSON.stringify(g));}catch(e){}carregarCores();Object.keys(TIPOS).forEach(t=>{if(!g[t]){TIPOS[t].cmyk=[...TIPOS_PADRAO[t].cmyk];TIPOS[t].hex=TIPOS_PADRAO[t].hex;}});try{edTipos();edDesenhar();desenhar();}catch(e){}}
+/* cores dos traços compartilhadas: tabela ajustes, chave caixas-cores-traco */
+function coresSubir(g){const sb=nuvemCliente();if(!sb)return;sb.from('ajustes').upsert({chave:'caixas-cores-traco',valor:g,atualizado_em:new Date().toISOString()}).then(r=>{if(r.error)$('err').textContent='Não consegui salvar as cores na nuvem.';});}
+async function coresSync(sb){const r=await sb.from('ajustes').select('valor').eq('chave','caixas-cores-traco');if(r.error)return;
+ const loc=localStorage.getItem('grampel-cores-traco');
+ if(r.data&&r.data[0]){const v=JSON.stringify(r.data[0].valor||{});if(v!==(loc||'{}'))aplicarCores(r.data[0].valor||{});}
+ else if(loc&&loc!=='{}'){try{coresSubir(JSON.parse(loc));}catch(e){}}}
 const kPDF=t=>t==='f'?'0 0 0 1 K':TIPOS[t].cmyk.map(v=>n3(v/100)).join(' ')+' K';
 const extras=r=>[...(r.mc||[]),...(r.ser||[])];
 const limR=r=>limites([...r.cut,...extras(r)],r.cre);
@@ -507,6 +514,7 @@ async function nuvemSync(){
   const antes=JSON.stringify(loc),depois=JSON.stringify(nova);
   if(antes!==depois){localStorage.setItem(CHAVE_MODELOS,depois);const sel=$('mod').value;encherModelos(sel);if($('mod').value!==sel||sel.startsWith('m:')){ajustarCampos();desenhar();}}
   nuvemGuardar('sinc',nova.map(m=>m.id));
+  try{await coresSync(sb);}catch(e){}
   if(/nuvem/.test($('err').textContent))$('err').textContent='';
  }catch(e){console.warn('[facas nuvem]',e);$('err').textContent='Não consegui enviar as facas para a nuvem agora. Elas estão salvas neste aparelho e sobem sozinhas depois.';}
  finally{nuvemOcupada=false;if(nuvemDeNovo){nuvemDeNovo=false;setTimeout(nuvemSync,200);}}
@@ -2487,7 +2495,7 @@ $('edCoresBt').onclick=()=>{
  const p=$('edCores');if(!p.classList.contains('oculto')){p.classList.add('oculto');return;}
  p.dataset.qual='tracos';p.innerHTML='<h3>Cores dos traços (CMYK %)</h3><div class="ed-cor" style="color:var(--mut);font-size:11px"><span></span><span></span><span>C</span><span>M</span><span>Y</span><span>K</span></div>'+Object.keys(TIPOS).map(t=>'<div class="ed-cor"><span class="sw" id="sw'+t+'" style="background:'+TIPOS[t].hex+'"></span><b>'+TIPOS[t].nome+'</b>'+TIPOS[t].cmyk.map((v,i)=>'<input data-t="'+t+'" data-i="'+i+'" inputmode="numeric" value="'+v+'">').join('')+'</div>').join('')+'<div class="aviso">Essas cores valem para o desenho e para todos os arquivos exportados (PDF, SVG, PNG). O DXF e o CF2 separam por camada e tipo de linha.</div><div class="imp"><button type="button" class="bt2 pri" id="crOk">Aplicar</button><button type="button" class="bt2" id="crPad">Voltar ao padrão</button><button type="button" class="bt2" id="crNao">Fechar</button></div>';
  p.classList.remove('oculto');
- const salvar=g=>{try{localStorage.setItem('grampel-cores-traco',JSON.stringify(g));}catch(e){}carregarCores();Object.keys(TIPOS).forEach(t=>{if(!g[t]){TIPOS[t].cmyk=[...TIPOS_PADRAO[t].cmyk];TIPOS[t].hex=TIPOS_PADRAO[t].hex;}});edTipos();edDesenhar();desenhar();p.classList.add('oculto');};
+ const salvar=g=>{aplicarCores(g);coresSubir(g);p.classList.add('oculto');};
  $('crOk').onclick=()=>{const g={};p.querySelectorAll('input').forEach(i=>{const t=i.dataset.t;g[t]=g[t]||[...TIPOS[t].cmyk];g[t][+i.dataset.i]=cl(Math.round(num(i.value)||0),0,100);});salvar(g);};
  $('crPad').onclick=()=>salvar({});$('crNao').onclick=()=>p.classList.add('oculto');
  p.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{const t=i.dataset.t,v=[0,1,2,3].map(j=>cl(num(p.querySelector('input[data-t="'+t+'"][data-i="'+j+'"]').value)||0,0,100));$('sw'+t).style.background=hexCMYK(v);}));
