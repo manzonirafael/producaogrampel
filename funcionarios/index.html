@@ -83,7 +83,26 @@ table.l{width:100%;border-collapse:collapse}
 .aviso{padding:40px 20px;text-align:center;color:var(--cinza)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:9px 16px;border-radius:9px;font-size:13px;z-index:60}
 .app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
-.nav{border-right:1px solid var(--linha);padding:14px 12px;background:#fafbfd}
+.app.rec{grid-template-columns:58px minmax(0,1fr)}
+.nav{border-right:1px solid var(--linha);padding:12px 10px;background:#fafbfd;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
+.nav-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.nav-rec{width:30px;height:30px;border:1px solid var(--linha);background:#fff;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+.nav-rec svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .2s}
+.app.rec .nav-rec svg{transform:rotate(180deg)}.app.rec .tx{display:none!important}.app.rec .nav-top{justify-content:center}.app.rec .nav-it{justify-content:center;padding:9px 0}
+.cfg{margin-top:10px;border-top:1px solid var(--linha);padding-top:8px}.cfg>summary{list-style:none}.cfg>summary::-webkit-details-marker{display:none}
+.cfg-c{display:flex;flex-direction:column;gap:2px;padding:2px 0 0 8px}
+.cfg-b{border:0;background:none;text-align:left;padding:7px 10px;border-radius:7px;cursor:pointer;font-size:13px;color:var(--tinta)}.cfg-b:hover{background:var(--azul-claro)}
+.cores{margin:4px 0 0}.cores summary{cursor:pointer;font-size:13px;padding:7px 10px;border-radius:7px;color:var(--tinta)}.cores summary:hover{background:var(--azul-claro)}.cores>div,.cores>p{margin-left:12px}
+.nav-pe{margin-top:auto;border-top:1px solid var(--linha);padding-top:8px;font-size:12px;color:var(--cinza);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.excel{display:flex;gap:10px;padding:14px;overflow:auto;align-items:flex-start;background:#fff}
+.excel .ft{width:230px;flex:none}.excel .ft td{height:21px;font-size:12px}.excel .ft th.nome{font-size:12.5px;padding:4px}.excel .ft th.col{font-size:10.5px}.excel .ft td.tot{height:24px;font-size:12.5px}
+#folhas{display:none}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+.res-it{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--linha);border-radius:8px;padding:8px 10px;font-size:13px}
+.res-it b{font-size:14px}.res-it small{display:block;color:var(--cinza);font-size:11px;font-weight:400}
+.res-it.zero b{color:var(--cinza);font-weight:500}
+.fechado{background:var(--ambar-claro);color:var(--ambar);border:1px solid #f2d3a3;border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:10px}
+.login{max-width:340px;margin:12vh auto;padding:24px;border:1px solid var(--linha);border-radius:14px}
 .nav-tit{font-size:12px;font-weight:700;color:var(--azul);text-transform:uppercase;letter-spacing:.4px;margin:2px 6px 10px}
 .nav-it{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;padding:9px 10px;border-radius:8px;cursor:pointer;font-weight:500;color:var(--tinta);text-align:left;margin-bottom:2px}
 .nav-it svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -111,35 +130,41 @@ table.l{width:100%;border-collapse:collapse}
 .folha .legf{display:flex;gap:10px;font-size:8.5px;color:var(--cinza);margin-top:3mm;flex-wrap:wrap}.folha .legf i{display:inline-block;width:9px;height:9px;border-radius:2px;vertical-align:-1px;margin-right:3px}
 .folha .ass{display:flex;gap:16mm;margin-top:5mm;font-size:9px;color:var(--cinza)}.folha .ass div{flex:1;border-top:1px solid #9db6d6;padding-top:2px;text-align:center}
 @page{size:A4 portrait;margin:0}
-@media print{.app{display:block}.nav,.topo,#telaHoras,#telaCad,#modalRaiz,.toast{display:none!important}#folhas{background:#fff;padding:0;min-height:0}.folha{margin:0;box-shadow:none;page-break-after:always;break-after:page}.ft tr.l:hover td{outline:0}}
+@media print{.app{display:block}.excel{display:none!important}#folhas{display:block!important}.nav,.topo,#telaHoras,#telaCad,#modalRaiz,.toast{display:none!important}#folhas{background:#fff;padding:0;min-height:0}.folha{margin:0;box-shadow:none;page-break-after:always;break-after:page}.ft tr.l:hover td{outline:0}}
 </style>
 </head>
 <body>
-<div class="app">
-<aside class="nav">
- <div class="nav-tit">Horas extras</div>
- <button type="button" class="nav-it on" data-aba="horas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Lançar horas</button>
- <button type="button" class="nav-it" data-aba="plan"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9h16M4 14h16M10 4v16"/></svg>Planilha do mês</button>
- <button type="button" class="nav-it" data-aba="cad"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/></svg>Cadastro de funcionários</button>
-<div id="navPlan" class="oculto" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--linha)">
-  <div class="pl-tit">Cores da planilha</div>
-  <div class="pl-cor"><i style="background:#e8f0fa;border:1px solid #9db6d6"></i>Dia comum</div>
-  <div class="pl-cor"><i style="background:#7fb0e0"></i>Sábado</div>
-  <div class="pl-cor"><i style="background:#f6c98a"></i>Feriado</div>
-  <div class="pl-cor"><i style="background:#22a05a"></i>Total do mês</div>
-  <p class="pl-dica">Domingos não entram. Clique numa linha da planilha para corrigir ou apagar um horário.</p>
-  <div class="pl-tit" style="margin-top:14px">Feriados do mês</div>
-  <div id="plFer" class="pl-dica"></div>
-  <button type="button" class="lnk" id="ferExtra">Marcar outro dia como feriado…</button>
-  <button type="button" class="btn pri" id="exPrint" style="width:100%;margin-top:16px">Imprimir planilha</button>
-</div>
+<div class="app" id="app">
+<aside class="nav" id="nav">
+ <div class="nav-top"><div class="nav-tit tx">Horas extras</div><button type="button" class="nav-rec" id="navRec" title="Recolher ou abrir o menu" aria-label="Recolher ou abrir o menu"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>
+ <button type="button" class="nav-it on" data-aba="horas" title="Lançar horas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span class="tx">Lançar horas</span></button>
+ <button type="button" class="nav-it" data-aba="plan" title="Planilha do mês"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9h16M4 14h16M10 4v16"/></svg><span class="tx">Planilha do mês</span></button>
+ <button type="button" class="nav-it" data-aba="cad" title="Cadastro de funcionários"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/></svg><span class="tx">Cadastro de funcionários</span></button>
+ <details class="cfg" id="cfg">
+  <summary class="nav-it" title="Configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="tx">Configurações</span></summary>
+  <div class="cfg-c tx">
+   <button type="button" class="cfg-b" id="exPrint">Imprimir planilha</button>
+   <button type="button" class="cfg-b" id="anteriores">Planilhas anteriores</button>
+   <button type="button" class="cfg-b" id="fecharAno">Fechar ano</button>
+   <button type="button" class="cfg-b" id="ferExtra">Marcar outro dia como feriado</button>
+   <details class="cores"><summary>Cores da planilha</summary>
+    <div class="pl-cor"><i style="background:#e8f0fa;border:1px solid #9db6d6"></i>Dia comum</div>
+    <div class="pl-cor"><i style="background:#7fb0e0"></i>Sábado</div>
+    <div class="pl-cor"><i style="background:#f6c98a"></i>Feriado</div>
+    <div class="pl-cor"><i style="background:#22a05a"></i>Total do mês</div>
+    <p class="pl-dica">Domingos não entram. Feriados deste mês: <span id="plFer"></span></p>
+   </details>
+  </div>
+ </details>
+ <div class="nav-pe oculto" id="navPe"><span class="tx" id="quem"></span><button type="button" class="cfg-b" id="sair"><span class="tx">Sair</span></button></div>
 </aside>
 <main class="conteudo">
 <div class="topo oculto" id="topo">
  <div class="mes" id="mesBox"><button type="button" class="ic" id="mesAnt" aria-label="Mês anterior">‹</button><b id="mesNome"></b><button type="button" class="ic" id="mesProx" aria-label="Próximo mês">›</button></div>
 </div>
 <div id="carregando" class="aviso">Carregando…</div>
-<div id="semAcesso" class="aviso oculto">Entre no sistema como administrador para usar esta tela.</div>
+<div id="semAcesso" class="aviso oculto">Este usuário não tem acesso a Funcionários e horas extras. Peça a um administrador para liberar em Usuários.</div>
+<form class="login oculto" id="login" autocomplete="on"><img src="../icons/logo.png" alt="Grampel" style="height:44px;display:block;margin:0 auto 14px"><h2 style="font-size:16px;text-align:center;margin-bottom:14px">Horas extras</h2><div class="f"><label for="lgU">Usuário</label><input id="lgU" autocomplete="username"></div><div class="f" style="margin-top:8px"><label for="lgS">Senha</label><input id="lgS" type="password" autocomplete="current-password"></div><div class="erro" id="lgErro"></div><button type="submit" class="btn pri" style="width:100%">Entrar</button><p style="font-size:12px;color:var(--cinza);margin-top:10px;text-align:center">Use o mesmo usuário e senha do sistema Grampel.</p></form>
 
 <div class="wrap oculto" id="telaHoras">
  <div class="lanc">
@@ -152,7 +177,6 @@ table.l{width:100%;border-collapse:collapse}
    <div class="diainfo" id="lDiaInfo"></div>
    <div class="pres" id="pres"></div>
    <button type="button" class="lnk" id="preNovo">+ Guardar este horário como atalho</button>
-   <div class="f" style="margin-top:10px"><label for="lObs">Observação (opcional)</label><input id="lObs" placeholder="Pedido urgente da Gráfica X"></div>
   </div>
   <div class="card">
    <h2>Quem trabalhou <span style="margin-left:auto;font-size:12.5px;font-weight:500;display:flex;gap:6px;align-items:center"><input type="checkbox" id="lTodos" style="accent-color:var(--azul)"><label for="lTodos">Todos</label></span></h2>
@@ -161,9 +185,16 @@ table.l{width:100%;border-collapse:collapse}
    <button type="button" class="btn pri" id="lOk" style="width:100%;margin-top:4px">Lançar</button>
   </div>
  </div>
+ <div class="card">
+  <h2>Horas do mês <span class="mes" style="margin:0 0 0 auto"><button type="button" class="ic" id="rAnt" aria-label="Mês anterior">‹</button><b id="rNome" style="min-width:130px;font-size:14px"></b><button type="button" class="ic" id="rProx" aria-label="Próximo mês">›</button><button type="button" class="btn peq" id="rHoje" style="margin-left:6px">Mês atual</button></span></h2>
+  <div id="rFech"></div>
+  <div class="res" id="resLista"></div>
+ </div>
 </div>
 
 <div class="oculto" id="telaPlan">
+ <div id="planFech" style="padding:10px 14px 0"></div>
+ <div class="excel" id="excel"></div>
  <div id="folhas"></div>
 </div>
 
@@ -192,7 +223,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const SEM=['dom','seg','ter','qua','qui','sex','sáb'];
-const S={func:[],horas:[],extras:[],ano:0,mes:0,sel:new Set(),edit:null,aba:'horas'};
+const S={fechados:new Set(),func:[],horas:[],extras:[],ano:0,mes:0,sel:new Set(),edit:null,aba:'horas'};
 const hoje=new Date();S.ano=hoje.getFullYear();S.mes=hoje.getMonth();
 function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800);}
 const iso=(a,m,d)=>a+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
@@ -224,9 +255,15 @@ async function iniciar(){
  const c=cliente();
  if(!c){$('carregando').textContent='Sem conexão com o sistema.';return;}
  try{
-  const ses=(await c.auth.getSession()).data.session;if(!ses){$('carregando').classList.add('oculto');$('semAcesso').classList.remove('oculto');return;}
+  const ses=(await c.auth.getSession()).data.session;
+  if(!ses){$('carregando').classList.add('oculto');if(window.parent===window){$('login').classList.remove('oculto');$('nav').classList.add('oculto');$('app').style.gridTemplateColumns='1fr';setTimeout(()=>$('lgU').focus(),0);}else $('semAcesso').classList.remove('oculto');return;}
+  const pf=(await exec(c.from('perfis').select('nome,admin,horas_extras').eq('id',ses.user.id)))[0];
+  S.admin=!!(pf&&pf.admin);
+  if(!pf||!(pf.admin||pf.horas_extras)){$('carregando').classList.add('oculto');$('semAcesso').classList.remove('oculto');if(window.parent===window){$('navPe').classList.remove('oculto');$('quem').textContent=pf?pf.nome:'';}return;}
+  if(window.parent===window){$('navPe').classList.remove('oculto');$('quem').textContent=pf.nome;}
   S.func=await exec(c.from('funcionarios').select('*').order('nome'));
   S.extras=await exec(c.from('feriados_extras').select('*'));
+  S.fechados=new Set((await exec(c.from('he_anos_fechados').select('ano'))).map(r=>r.ano));
  }catch(e){console.warn(e);$('carregando').classList.add('oculto');$('semAcesso').classList.remove('oculto');return;}
  $('carregando').classList.add('oculto');
  $('lDia').value=iso(hoje.getFullYear(),hoje.getMonth(),hoje.getDate());diaInfo();
@@ -235,10 +272,15 @@ async function iniciar(){
 async function carregarMes(){
  const ini=iso(S.ano,S.mes,1),fim=iso(S.ano,S.mes,new Date(S.ano,S.mes+1,0).getDate());
  try{S.horas=await exec(cliente().from('horas_extras').select('*').gte('dia',ini).lte('dia',fim).order('inicio'));}catch(e){console.warn(e);toast('Não consegui carregar as horas do mês.');S.horas=[];}
- $('mesNome').textContent=MESES[S.mes]+' '+S.ano;desenhar();
+ $('mesNome').textContent=MESES[S.mes]+' '+S.ano;$('rNome').textContent=MESES[S.mes]+' '+S.ano;desenhar();
 }
-document.querySelectorAll('.nav-it').forEach(b=>b.onclick=()=>mostrarAba(b.dataset.aba));
-function mostrarAba(a){if(!['horas','plan','cad'].includes(a))a='horas';S.aba=a;try{history.replaceState(null,'','#'+a);}catch(e){}document.querySelectorAll('.nav-it').forEach(b=>b.classList.toggle('on',b.dataset.aba===a));$('navPlan').classList.toggle('oculto',a!=='plan');$('telaHoras').classList.toggle('oculto',a!=='horas');$('telaPlan').classList.toggle('oculto',a!=='plan');$('telaCad').classList.toggle('oculto',a!=='cad');$('topo').classList.toggle('oculto',a!=='plan');desenhar();}
+document.querySelectorAll('.nav-it[data-aba]').forEach(b=>b.onclick=()=>mostrarAba(b.dataset.aba));
+function recolher(on){$('app').classList.toggle('rec',on);try{localStorage.setItem('grampel-he-rec',on?'1':'0');}catch(e){}}
+$('navRec').onclick=()=>recolher(!$('app').classList.contains('rec'));
+$('cfg').addEventListener('toggle',()=>{if($('cfg').open&&$('app').classList.contains('rec'))recolher(false);});
+try{if(localStorage.getItem('grampel-he-rec')==='1')$('app').classList.add('rec');}catch(e){}
+function mostrarAba(a){if(!['horas','plan','cad'].includes(a))a='horas';const antes=S.aba;S.aba=a;try{history.replaceState(null,'','#'+a);}catch(e){}document.querySelectorAll('.nav-it[data-aba]').forEach(b=>b.classList.toggle('on',b.dataset.aba===a));if(a==='plan'&&antes!=='plan')recolher(true);$('telaHoras').classList.toggle('oculto',a!=='horas');$('telaPlan').classList.toggle('oculto',a!=='plan');$('telaCad').classList.toggle('oculto',a!=='cad');$('topo').classList.toggle('oculto',a!=='plan');desenhar();}
+$('rAnt').onclick=()=>$('mesAnt').click();$('rProx').onclick=()=>$('mesProx').click();$('rHoje').onclick=()=>{S.ano=hoje.getFullYear();S.mes=hoje.getMonth();carregarMes();};
 $('mesAnt').onclick=()=>{S.mes--;if(S.mes<0){S.mes=11;S.ano--;}carregarMes();};
 $('mesProx').onclick=()=>{S.mes++;if(S.mes>11){S.mes=0;S.ano++;}carregarMes();};
 
@@ -265,6 +307,7 @@ $('lOk').onclick=async()=>{
  const dia=$('lDia').value,a=lerHora($('lIni').value),b=lerHora($('lFim').value),err=$('lErro');
  if(!dia){err.textContent='Escolha o dia.';return;}
  if(tipoDia(dia).t==='dom'){err.textContent='Domingo não entra no lançamento.';return;}
+ if(S.fechados.has(+dia.slice(0,4))){err.textContent='O ano de '+dia.slice(0,4)+' já foi fechado: não dá para lançar nele.';return;}
  if(isNaN(a)||isNaN(b)){err.textContent='Confira o horário (ex.: 05:00 às 10:00).';return;}
  if(b<=a){err.textContent='O fim precisa ser depois do início.';return;}
  if(!S.sel.size){err.textContent='Marque quem trabalhou.';return;}
@@ -274,13 +317,13 @@ $('lOk').onclick=async()=>{
  const cruza=[...S.sel].filter(id=>existentes.some(h=>h.funcionario_id===id&&h.dia===dia&&lerHora(h.inicio)<b&&lerHora(h.fim)>a));
  const ids=[...S.sel].filter(id=>!cruza.includes(id));
  if(!ids.length){err.textContent='Esse horário já foi lançado para '+(cruza.length>1?'esses funcionários':'esse funcionário')+' nesse dia.';return;}
- const linhas=ids.map(id=>({funcionario_id:id,dia,inicio:fmtHora($('lIni').value),fim:fmtHora($('lFim').value),minutos:b-a,obs:$('lObs').value.trim()}));
+ const linhas=ids.map(id=>({funcionario_id:id,dia,inicio:fmtHora($('lIni').value),fim:fmtHora($('lFim').value),minutos:b-a}));
  $('lOk').disabled=true;
  try{await exec(cliente().from('horas_extras').insert(linhas));}catch(e){console.warn(e);err.textContent='Não consegui salvar. Confira a internet e tente de novo.';$('lOk').disabled=false;return;}
  $('lOk').disabled=false;
  const nomes=ids.map(id=>S.func.find(f=>f.id===id).nome);
  toast(hm(b-a)+' lançadas para '+nomes.length+(nomes.length>1?' funcionários':' funcionário')+(cruza.length?' ('+cruza.length+' já tinham esse horário)':''));
- S.sel.clear();$('lObs').value='';
+ S.sel.clear();
  if(ya===S.ano&&ma-1===S.mes)await carregarMes();else{S.ano=ya;S.mes=ma-1;await carregarMes();}
 };
 
@@ -290,11 +333,16 @@ function totaisDe(id){const r={com:0,sab:0,fer:0,tot:0};S.horas.filter(h=>h.func
 function linhasResumo(){const comHoras=new Set(S.horas.map(h=>h.funcionario_id));return S.func.filter(f=>f.ativo||comHoras.has(f.id));}
 function desenhar(){
  if(S.aba==='cad'){desenharCad();return;}
- if(S.aba!=='plan'){desenharPres();desenharPessoas();return;}
+ const aviso=S.fechados.has(S.ano)?'<div class="fechado">'+S.ano+' está fechado: as horas ficam guardadas só para consulta e impressão.</div>':'';
+ if(S.aba!=='plan'){desenharPres();desenharPessoas();
+  $('rFech').innerHTML=aviso;
+  const F=linhasResumo();$('resLista').innerHTML=F.length?F.map(f=>{const t=totaisDe(f.id);return '<div class="res-it'+(t.tot?'':' zero')+'"><span>'+esc(f.nome)+'<small>'+(t.tot?['com','sab','fer'].filter(k=>t[k]).map(k=>({com:'comum',sab:'sábado',fer:'feriado'})[k]+' '+hm(t[k])).join(' · '):'sem horas')+'</small></span><b>'+hm(t.tot)+'</b></div>';}).join(''):'<div class="vazio">Nenhum funcionário cadastrado.</div>';
+  return;}
+ $('planFech').innerHTML=aviso;
  const D=diasDoMes(),F=linhasResumo();
- if(!F.length){$('folhas').innerHTML='<div class="aviso">Nenhum funcionário cadastrado.</div>';return;}
+ if(!F.length){$('excel').innerHTML='<div class="aviso">Nenhum funcionário cadastrado.</div>';$('folhas').innerHTML='';return;}
  const fers=D.filter(x=>x.t==='fer').map(x=>x.d+' · '+esc(x.n)).join(', ');
- $('plFer').innerHTML=D.filter(x=>x.t==='fer').map(x=>'<div><b>'+x.d+'</b> · '+esc(x.n)+'</div>').join('')||'Nenhum neste mês.';
+ $('plFer').innerHTML=D.filter(x=>x.t==='fer').map(x=>x.d+' ('+esc(x.n)+')').join(', ')||'nenhum';
  const bloco=f=>{if(!f)return '<div></div>';let tot=0;
   const linhas=D.map(x=>{const R=S.horas.filter(r=>r.funcionario_id===f.id&&r.dia===x.s).sort((a,b)=>a.inicio.localeCompare(b.inicio));const m=R.reduce((s,r)=>s+r.minutos,0);tot+=m;
    const ent=R.length?R[0].inicio.slice(0,5).replace(/^0/,''):'',sai=R.length?R[R.length-1].fim.slice(0,5).replace(/^0/,''):'';
@@ -304,16 +352,18 @@ function desenhar(){
  for(let i=0;i<pg;i++){const g=F.slice(i*4,i*4+4);while(g.length<4)g.push(null);
   h+='<div class="folha"><div class="cabf"><h1>Horas extras — '+MESES[S.mes]+' '+S.ano+'</h1><span>Grampel Soluções Gráficas</span><span class="pg">Folha '+(i+1)+' de '+pg+'</span></div><div class="blocos">'+g.map(bloco).join('')+'</div><div class="legf"><span><i style="background:#e8f0fa;border:1px solid #9db6d6"></i>Dia comum</span><span><i style="background:#7fb0e0"></i>Sábado</span><span><i style="background:#f6c98a"></i>Feriado'+(fers?' ('+fers+')':'')+'</span><span>Domingos não entram · total do mês em verde · 2× = dois períodos no dia</span></div><div class="ass"><div>Conferido por</div><div>Data</div></div></div>';}
  $('folhas').innerHTML=h;
- $('folhas').querySelectorAll('tr.l').forEach(tr=>tr.onclick=()=>abrirDia(tr.dataset.f,tr.dataset.d));
+ $('excel').innerHTML=F.map(bloco).join('');
+ $('excel').querySelectorAll('tr.l').forEach(tr=>tr.onclick=()=>abrirDia(tr.dataset.f,tr.dataset.d));
 }
 function abrirDia(fid,dia){
  const f=S.func.find(x=>x.id===fid),t=tipoDia(dia),regs=S.horas.filter(h=>h.funcionario_id===fid&&h.dia===dia).sort((a,b)=>a.inicio.localeCompare(b.inicio)),dt=new Date(dia+'T12:00:00');
  abrirModal('<h3>'+esc(f.nome)+'</h3><div class="sub">'+dt.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})+' · '+esc(t.n)+'</div>'+
   (regs.length?regs.map(r=>'<div class="reg"><span><b>'+r.inicio.slice(0,5)+' às '+r.fim.slice(0,5)+'</b> · '+hm(r.minutos)+(r.obs?'<br><small style="color:var(--cinza)">'+esc(r.obs)+'</small>':'')+'</span><button type="button" class="btn peq perigo" data-apagar="'+r.id+'">Apagar</button></div>').join(''):'<div class="vazio">Sem horas extras nesse dia.</div>')+
   '<div style="margin-top:12px;font-size:12px;color:var(--cinza)">Adicionar horário</div><div style="display:flex;gap:6px;align-items:center;margin-top:4px"><input id="mIni" placeholder="05:00" style="flex:1;height:34px;border:1px solid var(--linha);border-radius:8px;text-align:center"><span>às</span><input id="mFim" placeholder="10:00" style="flex:1;height:34px;border:1px solid var(--linha);border-radius:8px;text-align:center"><button type="button" class="btn pri peq" id="mAdd">Adicionar</button></div><div class="erro" id="mErro"></div><div style="text-align:right;margin-top:6px"><button type="button" class="btn" data-fechar>Fechar</button></div>');
- document.querySelectorAll('[data-apagar]').forEach(b=>b.onclick=async()=>{if(b.dataset.conf!=='1'){b.dataset.conf='1';b.textContent='Confirmar';return;}
+ document.querySelectorAll('[data-apagar]').forEach(b=>b.onclick=async()=>{if(S.fechados.has(+dia.slice(0,4))){$('mErro').textContent='Ano fechado: não dá para apagar.';return;}if(b.dataset.conf!=='1'){b.dataset.conf='1';b.textContent='Confirmar';return;}
   try{await exec(cliente().from('horas_extras').delete().eq('id',b.dataset.apagar));}catch(e){$('mErro').textContent='Não consegui apagar.';return;}await carregarMes();abrirDia(fid,dia);toast('Horário apagado.');});
  $('mAdd').onclick=async()=>{const a=lerHora($('mIni').value),b=lerHora($('mFim').value);if(isNaN(a)||isNaN(b)||b<=a){$('mErro').textContent='Confira o horário.';return;}
+  if(S.fechados.has(+dia.slice(0,4))){$('mErro').textContent='Ano fechado: não dá para alterar.';return;}
   if(regs.some(h=>lerHora(h.inicio)<b&&lerHora(h.fim)>a)){$('mErro').textContent='Esse horário cruza com um que já está lançado.';return;}
   try{await exec(cliente().from('horas_extras').insert({funcionario_id:fid,dia,inicio:fmtHora($('mIni').value),fim:fmtHora($('mFim').value),minutos:b-a}));}catch(e){$('mErro').textContent='Não consegui salvar.';return;}
   await carregarMes();abrirDia(fid,dia);toast('Horário lançado.');};
@@ -333,7 +383,22 @@ $('ferExtra').onclick=()=>{
 };
 
 /* exportar */
-$('exPrint').onclick=()=>window.print();
+$('exPrint').onclick=()=>{if(S.aba!=='plan')mostrarAba('plan');setTimeout(()=>window.print(),150);};
+/* planilhas anteriores e fechar ano */
+$('anteriores').onclick=()=>{
+ const anos=[...new Set([hoje.getFullYear(),...S.fechados])].sort((a,b)=>b-a);
+ abrirModal('<h3>Planilhas anteriores</h3><div class="sub">Escolha o mês para abrir a planilha.</div>'+anos.map(a=>'<div style="margin:10px 0 4px;font-weight:600;display:flex;align-items:center;gap:8px">'+a+(S.fechados.has(a)?' <span class="tag in">fechado</span>'+(S.admin?' <button type="button" class="lnk" data-reabrir="'+a+'">reabrir</button>':''):'')+'</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">'+MESES.map((m,i)=>'<button type="button" class="btn peq" data-ab="'+a+'-'+i+'"'+(a===hoje.getFullYear()&&i>hoje.getMonth()?' disabled style="opacity:.4"':'')+'>'+m.slice(0,3)+'</button>').join('')+'</div>').join('')+'<div style="text-align:right;margin-top:12px"><button type="button" class="btn" data-fechar>Fechar</button></div>');
+ document.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{const [a,m]=b.dataset.ab.split('-').map(Number);S.ano=a;S.mes=m;fecharModal();mostrarAba('plan');carregarMes();});
+ document.querySelectorAll('[data-reabrir]').forEach(b=>b.onclick=async()=>{if(b.dataset.conf!=='1'){b.dataset.conf='1';b.textContent='confirmar reabrir';return;}try{await exec(cliente().from('he_anos_fechados').delete().eq('ano',+b.dataset.reabrir));S.fechados.delete(+b.dataset.reabrir);}catch(e){toast('Não consegui reabrir.');return;}fecharModal();desenhar();toast('Ano reaberto.');});
+};
+$('fecharAno').onclick=()=>{
+ const sug=hoje.getMonth()<2?hoje.getFullYear()-1:hoje.getFullYear();
+ abrirModal('<h3>Fechar ano</h3><div class="sub">Fechar o ano guarda as planilhas dos 12 meses e trava o ano: ninguém consegue lançar, alterar ou apagar horas nele. Depois você abre esses meses em "Planilhas anteriores".</div><div class="f"><label for="faAno">Ano</label><input id="faAno" inputmode="numeric" value="'+sug+'"></div><div class="erro" id="faErro"></div><div style="display:flex;gap:8px"><button type="button" class="btn pri" id="faOk" style="flex:1">Fechar ano</button><button type="button" class="btn" data-fechar>Cancelar</button></div>');
+ $('faOk').onclick=async()=>{const a=parseInt($('faAno').value,10);if(!(a>2000&&a<=hoje.getFullYear())){$('faErro').textContent='Digite um ano válido.';return;}if(S.fechados.has(a)){$('faErro').textContent=a+' já está fechado.';return;}
+  if($('faOk').dataset.conf!=='1'){$('faOk').dataset.conf='1';$('faOk').textContent='Confirmar: fechar '+a;$('faErro').textContent='Confira o ano antes de confirmar.';return;}
+  try{await exec(cliente().from('he_anos_fechados').insert({ano:a}));S.fechados.add(a);}catch(e){$('faErro').textContent='Não consegui fechar o ano.';return;}
+  fecharModal();if(S.ano===a&&a<hoje.getFullYear()){S.ano=hoje.getFullYear();S.mes=hoje.getMonth();carregarMes();}else desenhar();toast(a+' fechado. As planilhas estão em Planilhas anteriores.');};
+};
 
 /* cadastro */
 function desenharCad(){
@@ -353,6 +418,12 @@ $('cOk').onclick=async()=>{const nome=$('cNome').value.trim().replace(/\s+/g,' '
  toast(S.edit?'Funcionário atualizado.':'Funcionário cadastrado.');limparCad();desenharCad();};
 [$('cNome'),$('cFunc')].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')$('cOk').click();}));
 ['lIni','lFim'].forEach(id=>$(id).addEventListener('blur',()=>{const v=$(id).value.trim();if(v&&!isNaN(lerHora(v)))$(id).value=fmtHora(v);}));
+$('login').onsubmit=async e=>{e.preventDefault();const C=window.GRAMPEL_CONFIG||{},u=String($('lgU').value||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim().replace(/\s+/g,'.').replace(/[^a-z0-9._-]/g,'').slice(0,60),p=$('lgS').value;
+ if(!u||!p){$('lgErro').textContent='Informe usuário e senha.';return;}
+ const r=await cliente().auth.signInWithPassword({email:u+'@'+(C.EMAIL_DOMINIO||'grampel.app'),password:p});
+ if(r.error){$('lgErro').textContent=/fetch|network/i.test(r.error.message)?'Sem conexão com o servidor.':'Usuário ou senha incorretos.';return;}
+ location.reload();};
+$('sair').onclick=async()=>{try{await cliente().auth.signOut();}catch(e){}location.reload();};
 iniciar();
 </script>
 </body>

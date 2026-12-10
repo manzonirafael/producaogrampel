@@ -645,7 +645,7 @@ async function entrar(user){
     return false;
   }
   S.msgLogin = '';
-  S.eu = {id:perfil.id, login:perfil.login, nome:perfil.nome, admin:!!perfil.admin, atendimento:!!perfil.atendimento && !perfil.admin, msgAtiva:perfil.msg_ativa !== false};
+  S.eu = {id:perfil.id, login:perfil.login, nome:perfil.nome, admin:!!perfil.admin, atendimento:!!perfil.atendimento && !perfil.admin, msgAtiva:perfil.msg_ativa !== false, horasExtras:!!perfil.horas_extras};
   S.aba = S.eu.admin ? 'producao' : 'consulta';
   await carregarTudo();
   assinarMudancas();
@@ -678,7 +678,7 @@ async function recarregar(t){
         if (antes !== msgLiberada()) agendar('mensagens');
         render(); return;
       }
-      S.usuarios = (await exec(sb.from('perfis').select('*').order('nome'))).map(u=>({id:u.id, login:u.login, nome:u.nome, admin:!!u.admin, atendimento:!!u.atendimento && !u.admin, msgAtiva:u.msg_ativa !== false}));
+      S.usuarios = (await exec(sb.from('perfis').select('*').order('nome'))).map(u=>({id:u.id, login:u.login, nome:u.nome, admin:!!u.admin, atendimento:!!u.atendimento && !u.admin, msgAtiva:u.msg_ativa !== false, horasExtras:!!u.horas_extras}));
       const eu = S.usuarios.find(u=>u.id===S.eu.id);
       if (!eu) return sair();
       if (!eu.admin){ S.eu.admin = false; S.eu.atendimento = eu.atendimento; S.aba = 'consulta'; fecharModal(); }
@@ -773,12 +773,12 @@ function inscreverHistorico(){
 // As ferramentas ficam fora do #app para não recarregarem quando o painel atualiza.
 S.ferr = 'corte';
 // Mude este número sempre que atualizar uma ferramenta, para o navegador não usar a versão guardada.
-const VERSAO_FERR = '49';
+const VERSAO_FERR = '50';
 const NOMES_FERR = {corte:'Aproveitamento de corte', etiquetas:'Gerar etiquetas', caixas:'Criar caixas', funcionarios:'Funcionários'};
 function tituloAba(aba){ return aba==='ferramentas' ? (NOMES_FERR[S.ferr]||'') : (TITULOS[aba]||''); }
 function mostrarFerramentas(on){
   const sec = $('#ferramentas'); sec.classList.toggle('hidden', !on); document.body.classList.toggle('em-ferr', on);
-  document.body.classList.toggle('ferr-larga', on && S.ferr==='caixas');
+  document.body.classList.toggle('ferr-larga', on && (S.ferr==='caixas' || S.ferr==='funcionarios'));
   if (!on) return;
   Object.keys(NOMES_FERR).forEach(k=>{
     const fr = $('#fr-'+k), ativo = S.ferr===k;
@@ -809,7 +809,7 @@ function render(focoBusca){
   casca.classList.remove('hidden');
   document.body.classList.add('logado');
   $('#quem-nome').textContent = S.eu.nome;
-  const abasPermitidas = S.eu.admin ? null : ['consulta','ferramentas'].concat(msgLiberada() ? ['mensagens'] : []);
+  const abasPermitidas = S.eu.admin ? null : ['consulta','ferramentas'].concat(msgLiberada() ? ['mensagens'] : []).concat(S.eu.horasExtras ? ['funcionarios'] : []);
   const abaAtual = !abasPermitidas || abasPermitidas.includes(S.aba) ? S.aba : 'consulta';
   $('#abas').querySelectorAll('button[data-aba]').forEach(b=>{
     b.classList.toggle('ativa', b.dataset.aba===abaAtual);
@@ -1427,6 +1427,7 @@ function modalUsuario(id){
         </div>
         <p class="dica" style="margin-top:-6px">Acompanhamento: só vê os trabalhos. Atendimento: vê e cadastra trabalhos, sem alterar etapas. Administrador: acesso total.</p>
         ${souEu?'<p class="dica">Você não pode mudar o seu próprio tipo de acesso.</p>':''}
+        ${u.admin?'':`<label class="check-linha" style="display:flex;gap:8px;align-items:center;margin:0 0 14px"><input type="checkbox" name="horasExtras" ${u.horasExtras?'checked':''}> Pode usar Funcionários e horas extras</label>`}
         <label class="campo">Nova senha (deixe em branco para manter)<input name="senha" type="password" autocomplete="new-password"></label>
         <div class="erro" id="eu-erro"></div>
       </div>
@@ -2194,6 +2195,12 @@ async function salvarUsuario(form){
       const r = await exec(sb.from('perfis').update({admin, atendimento}).eq('id', id).select('id'));
       if (!r || !r.length) throw new Error('Sem permissão');
       mud.push(`tipo alterado de ${TIPOS[tipoDe(u)]} para ${TIPOS[novoTipo]}`);
+    }
+    const he = form.horasExtras ? form.horasExtras.checked : u.horasExtras;
+    if (!admin && he !== u.horasExtras){
+      const r = await exec(sb.from('perfis').update({horas_extras:he}).eq('id', id).select('id'));
+      if (!r || !r.length) throw new Error('Sem permissão');
+      mud.push(he ? 'liberou Funcionários e horas extras' : 'tirou o acesso a Funcionários e horas extras');
     }
     if (senha){ await exec(sb.rpc('redefinir_senha', {alvo:id, nova:senha})); mud.push('senha redefinida'); }
     if (mud.length){ registrar(`Alterou o usuário ${u.nome}: ${mud.join(', ')}`); toast('Usuário atualizado.'); agendar('perfis'); }
