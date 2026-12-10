@@ -101,6 +101,7 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 .gir-bts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}.gir-bts button{height:28px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font:600 12px Inter,sans-serif;color:#3b4658}.gir-bts button:hover{background:#eef2f8}
 .ed-ico{height:30px;width:34px;margin-right:3px;color:#3b4658;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:#3b4658;padding:0}.ed-ico:hover{background:#eef2f8}.ed-ico svg{width:20px;height:20px;fill:currentColor;stroke:currentColor}
 .al-bts{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}
+.vf-it{display:flex;gap:7px;align-items:flex-start;padding:5px 4px;border-radius:6px;cursor:pointer;font-size:11.5px;line-height:1.35}.vf-it:hover{background:#f3f6fb}.vf-it.on{background:#fff4e5}.vf-ic{width:15px;height:15px;border-radius:50%;flex:none;color:#fff;font:700 10px/15px Inter,sans-serif;text-align:center;margin-top:1px}.vf-it small{display:block;color:var(--mut)}
 .al-top{display:flex;gap:3px;margin:0}.al-top button{width:30px;height:28px}.ed-sel{height:28px;border:1px solid var(--line);border-radius:6px;font:12px Inter,sans-serif;padding:0 4px;background:#fff}
 .ed-mb{height:26px!important;padding:0 10px!important;font-size:12px!important}
 .ed-menu{display:flex;align-items:center;gap:1px;padding:2px 6px;border-bottom:1px solid var(--line);background:#f7f9fc;position:relative;z-index:30}.ed-menu>div{position:relative}.ed-menu>div>button{border:0;background:none;padding:4px 9px;border-radius:5px;font:500 12.5px Inter,sans-serif;color:#334155;cursor:pointer}.ed-menu>div>button:hover,.ed-menu>div.ab>button{background:#e5ebf4;color:#0b3d91}
@@ -193,7 +194,7 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 <div class="lado-dir">
 <div class="topo-dir"><div class="vistas" role="tablist"><button data-vista="faca" class="on" role="tab">Faca</button><button data-vista="folha" role="tab">Montagem na folha</button><button data-vista="3d" role="tab">Caixa em 3D</button><button data-vista="livre" role="tab">Montagem livre</button></div><p class="err" id="err"></p></div>
 <div class="ed oculto" id="editor">
-<div class="ed-menu" id="edMenu"><div><button type="button">Arquivo</button><div class="ed-sub"><button type="button" data-ac="clk:edTrazer">Trazer da aba Faca<kbd></kbd></button><button type="button" data-ac="clk:edAbrir">Abrir arquivo (DXF, CF2, SVG)…<kbd></kbd></button><hr><button type="button" data-ac="clk:edSalvarBt">Salvar como nova faca<kbd></kbd></button><button type="button" data-ac="clk:edModeloBt">Transformar em modelo<kbd></kbd></button><hr><button type="button" data-ac="clk:edFolhaBt">Montar na folha<kbd></kbd></button><button type="button" data-ac="clk:exportar">Exportar…<kbd></kbd></button></div></div><div><button type="button">Editar</button><div class="ed-sub"><button type="button" data-ac="k:z:c">Desfazer<kbd>Ctrl+Z</kbd></button><button type="button" data-ac="k:z:cs">Refazer<kbd>Ctrl+Shift+Z</kbd></button><hr><button type="button" data-ac="k:x:c">Recortar<kbd>Ctrl+X</kbd></button><button type="button" data-ac="k:c:c">Copiar<kbd>Ctrl+C</kbd></button><button type="button" data-ac="k:v:c">Colar<kbd>Ctrl+V</kbd></button><button type="button" data-ac="k:Delete:">Excluir<kbd>Delete</kbd></button><hr><button type="button" data-ac="k:a:c">Selecionar tudo<kbd>Ctrl+A</kbd></button><button type="button" data-ac="k:Escape:">Desmarcar<kbd>Esc</kbd></button><hr><button type="button" data-ac="pn:Geral:incTec">Incremento do teclado…<kbd></kbd></button></div></div><div><button type="button">Objeto</button><div class="ed-sub"><button type="button" data-ac="k:g:c">Agrupar<kbd>Ctrl+G</kbd></button><button type="button" data-ac="k:g:cs">Desagrupar<kbd>Ctrl+Shift+G</kbd></button><hr><button type="button" data-ac="k:Enter:">Mover…<kbd>Enter</kbd></button><button type="button" data-ac="pn:Transformar:girAng">Girar…<kbd></kbd></button><button type="button" data-ac="k:o:">Refletir…<kbd>O</kbd></button><button type="button" data-ac="k:d:c">Repetir transformação<kbd>Ctrl+D</kbd></button><hr><button type="button" data-ac="clk:pfUnir">Unir formas<kbd></kbd></button><button type="button" data-ac="clk:alCentro">Centralizar na página<kbd></kbd></button><button type="button" data-ac="clk:edCoresBt">Cores dos traços…<kbd></kbd></button></div></div><div><button type="button">Exibir</button><div class="ed-sub"><button type="button" data-ac="k:0:c">Ajustar à tela<kbd>Ctrl+0</kbd></button><button type="button" data-ac="k:+:c">Aproximar<kbd>Ctrl++</kbd></button><button type="button" data-ac="k:-:c">Afastar<kbd>Ctrl+−</kbd></button><hr><button type="button" data-ac="pn:Camadas:">Camadas (mostrar / ocultar)<kbd></kbd></button><button type="button" data-ac="pn:Página:">Tamanho da página…<kbd></kbd></button></div></div><div><button type="button">Janela</button><div class="ed-sub"><button type="button" data-ac="pn:Cor:">Cor<kbd></kbd></button><button type="button" data-ac="pn:Pathfinder:">Pathfinder<kbd></kbd></button><button type="button" data-ac="pn:Transformar:">Transformar<kbd></kbd></button><button type="button" data-ac="pn:Geral:">Geral<kbd></kbd></button><button type="button" data-ac="pn:Página:">Página<kbd></kbd></button><button type="button" data-ac="pn:Camadas:">Camadas<kbd></kbd></button><button type="button" data-ac="pn:Atalhos:">Atalhos<kbd></kbd></button></div></div><div><button type="button">Ajuda</button><div class="ed-sub"><button type="button" data-ac="pn:Atalhos:">Atalhos do teclado<kbd></kbd></button></div></div><span style="flex:1"></span><button type="button" class="bt2 ed-mb" id="edSalvarBt">Salvar como nova faca</button>
+<div class="ed-menu" id="edMenu"><div><button type="button">Arquivo</button><div class="ed-sub"><button type="button" data-ac="clk:edTrazer">Trazer da aba Faca<kbd></kbd></button><button type="button" data-ac="clk:edAbrir">Abrir arquivo (DXF, CF2, SVG)…<kbd></kbd></button><hr><button type="button" data-ac="clk:edSalvarBt">Salvar como nova faca<kbd></kbd></button><button type="button" data-ac="clk:edModeloBt">Transformar em modelo<kbd></kbd></button><hr><button type="button" data-ac="clk:edFolhaBt">Montar na folha<kbd></kbd></button><button type="button" data-ac="clk:exportar">Exportar…<kbd></kbd></button></div></div><div><button type="button">Editar</button><div class="ed-sub"><button type="button" data-ac="k:z:c">Desfazer<kbd>Ctrl+Z</kbd></button><button type="button" data-ac="k:z:cs">Refazer<kbd>Ctrl+Shift+Z</kbd></button><hr><button type="button" data-ac="k:x:c">Recortar<kbd>Ctrl+X</kbd></button><button type="button" data-ac="k:c:c">Copiar<kbd>Ctrl+C</kbd></button><button type="button" data-ac="k:v:c">Colar<kbd>Ctrl+V</kbd></button><button type="button" data-ac="k:Delete:">Excluir<kbd>Delete</kbd></button><hr><button type="button" data-ac="k:a:c">Selecionar tudo<kbd>Ctrl+A</kbd></button><button type="button" data-ac="k:Escape:">Desmarcar<kbd>Esc</kbd></button><hr><button type="button" data-ac="pn:Geral:incTec">Incremento do teclado…<kbd></kbd></button></div></div><div><button type="button">Objeto</button><div class="ed-sub"><button type="button" data-ac="k:g:c">Agrupar<kbd>Ctrl+G</kbd></button><button type="button" data-ac="k:g:cs">Desagrupar<kbd>Ctrl+Shift+G</kbd></button><hr><button type="button" data-ac="k:Enter:">Mover…<kbd>Enter</kbd></button><button type="button" data-ac="pn:Transformar:girAng">Girar…<kbd></kbd></button><button type="button" data-ac="k:o:">Refletir…<kbd>O</kbd></button><button type="button" data-ac="k:d:c">Repetir transformação<kbd>Ctrl+D</kbd></button><hr><button type="button" data-ac="clk:pfUnir">Unir formas<kbd></kbd></button><button type="button" data-ac="clk:alCentro">Centralizar na página<kbd></kbd></button><button type="button" data-ac="clk:edCoresBt">Cores dos traços…<kbd></kbd></button><hr><button type="button" data-ac="vf:">Verificar a faca<kbd></kbd></button></div></div><div><button type="button">Exibir</button><div class="ed-sub"><button type="button" data-ac="k:0:c">Ajustar à tela<kbd>Ctrl+0</kbd></button><button type="button" data-ac="k:+:c">Aproximar<kbd>Ctrl++</kbd></button><button type="button" data-ac="k:-:c">Afastar<kbd>Ctrl+−</kbd></button><hr><button type="button" data-ac="pn:Camadas:">Camadas (mostrar / ocultar)<kbd></kbd></button><button type="button" data-ac="pn:Página:">Tamanho da página…<kbd></kbd></button></div></div><div><button type="button">Janela</button><div class="ed-sub"><button type="button" data-ac="pn:Cor:">Cor<kbd></kbd></button><button type="button" data-ac="pn:Pathfinder:">Pathfinder<kbd></kbd></button><button type="button" data-ac="pn:Transformar:">Transformar<kbd></kbd></button><button type="button" data-ac="pn:Geral:">Geral<kbd></kbd></button><button type="button" data-ac="pn:Página:">Página<kbd></kbd></button><button type="button" data-ac="pn:Camadas:">Camadas<kbd></kbd></button><button type="button" data-ac="pn:Atalhos:">Atalhos<kbd></kbd></button><button type="button" data-ac="pn:Verificação:">Verificação técnica<kbd></kbd></button></div></div><div><button type="button">Ajuda</button><div class="ed-sub"><button type="button" data-ac="pn:Atalhos:">Atalhos do teclado<kbd></kbd></button></div></div><span style="flex:1"></span><button type="button" class="bt2 ed-mb" id="edSalvarBt">Salvar como nova faca</button>
 <button type="button" class="bt2 pri ed-mb" id="edFolhaBt">Montar na folha</button></div>
 <div class="ed-top">
 <span class="ed-lbl">Traço</span>
@@ -263,6 +264,11 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 <div class="ed-cantos"><span class="ec ec0"></span><input id="epR0" inputmode="decimal" title="Canto de cima, à esquerda"><button type="button" id="epRLig" class="on" title="Ligado: os 4 cantos com o mesmo raio. Clique para soltar e mudar cada canto."><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.6 0l3-3a4 4 0 00-5.6-5.6l-1 1M14 10a4 4 0 00-5.6 0l-3 3a4 4 0 005.6 5.6l1-1" fill="none" stroke-width="2"/></svg></button><input id="epR1" inputmode="decimal" title="Canto de cima, à direita"><span class="ec ec1"></span>
 <span class="ec ec3"></span><input id="epR3" inputmode="decimal" title="Canto de baixo, à esquerda"><input id="epR2" inputmode="decimal" title="Canto de baixo, à direita"><span class="ec ec2"></span></div>
 <label class="chk"><input type="checkbox" id="epRDim"> Dimensionar cantos</label></div>
+</div></details>
+<details class="pn" id="pnVerif"><summary>Verificação técnica <span id="vfResumo"></span></summary><div class="pn-c">
+<div class="ed-dica" style="margin-bottom:6px">Procura linhas repetidas, pontas soltas, frestas, corte em cima de vinco e traços fora da página. Não corrige nada sozinho.</div>
+<button type="button" class="bt2 pri" id="vfBt" style="width:100%">Verificar a faca</button>
+<div id="vfLista" style="margin-top:6px"></div>
 </div></details>
 <details class="pn" open><summary>Geral</summary><div class="pn-c">
 <div class="f"><label for="incTec">Incremento do teclado (mm)</label><input id="incTec" inputmode="decimal"></div>
@@ -1769,7 +1775,7 @@ function edUnirFormas(){
 }
 $('pfUnir').onclick=edUnirFormas;
 /* histórico */
-function edGravar(){ED.ver=(ED.ver||0)+1;ED.hist=ED.hist.slice(0,ED.hp+1);ED.hist.push(JSON.stringify(ED.obj));if(ED.hist.length>200)ED.hist.shift();ED.hp=ED.hist.length-1;ED.sujo=true;edDesenhar();}
+function edGravar(){ED.ver=(ED.ver||0)+1;ED.hist=ED.hist.slice(0,ED.hp+1);ED.hist.push(JSON.stringify(ED.obj));if(ED.hist.length>200)ED.hist.shift();ED.hp=ED.hist.length-1;ED.sujo=true;if(ED.verif){ED.verif=edVerificar();ED.verifAtivo=null;edVerifMostrar();}edDesenhar();}
 function edVoltar(d){const n=ED.hp+d;if(n<0||n>=ED.hist.length)return;setTimeout(()=>{if(ED.pen&&!ED.obj.some(o=>o.id===ED.pen))ED.pen=null;if(ED.nos)ED.nos=new Set([...ED.nos].filter(c=>{const [id,i]=c.split('|');const o=ED.obj.find(x=>x.id===id);return o&&o.k==='bez'&&o.nos[+i];}));edSobre();},0);ED.ver=(ED.ver||0)+1;ED.hp=n;ED.obj=JSON.parse(ED.hist[n]);ED.sel=new Set([...ED.sel].filter(id=>ED.obj.some(o=>o.id===id)));ED.sujo=true;edDesenhar();}
 /* vista */
 function edVB(){const r=edSv.getBoundingClientRect();if(!r.width)return;const v=ED.v;edSv.setAttribute('viewBox',[v.x0,v.y0,r.width/v.k,r.height/v.k].join(' '));edPagDesenhar();
@@ -1809,7 +1815,7 @@ function edSobre(){
   if(ED.snap.tipo==='guia'){const pares=ED.snap.pares||(ED.snap.guias||[]).map(g=>[g,p]);pares.forEach(([g,q])=>{const dx=q[0]-g[0],dy=q[1]-g[1],L=Math.hypot(dx,dy)||1,ext=30/k;s+='<line x1="'+(g[0]-dx/L*ext)+'" y1="'+(g[1]-dy/L*ext)+'" x2="'+(q[0]+dx/L*ext)+'" y2="'+(q[1]+dy/L*ext)+'" stroke="'+mg+'" stroke-width="'+w+'"/>';});}
   else if(ED.snap.tipo==='ponto')s+='<rect x="'+(p[0]-r)+'" y="'+(p[1]-r)+'" width="'+2*r+'" height="'+2*r+'" fill="none" stroke="'+mg+'" stroke-width="'+(1.3*w)+'"/>';
   if(ED.snap.rot)s+='<text x="'+(p[0]+7/k)+'" y="'+(p[1]-7/k)+'" fill="'+mg+'" style="font:600 '+(11/k)+'px Inter,sans-serif">'+ED.snap.rot+'</text>';}
- s=edModeloSVG()+s;
+ s=edModeloSVG()+s+edVerifSVG();
  if(ED.raioTxt)s+=edEtiqueta(ED.raioTxt[0],ED.raioTxt[1]);
  if(ED.dXY){const [p,dx,dy]=ED.dXY;s+=edEtiqueta(p,'dX '+fm((Math.round(dx*100)/100)||0)+' · dY '+fm((Math.round(dy*100)/100)||0)+' mm');}
  edCantosVivos().forEach(w=>s+='<circle cx="'+w.p[0]+'" cy="'+w.p[1]+'" r="'+3.5/k+'" fill="#fff" stroke="#1f6feb" stroke-width="'+(1.2/k)+'"/><circle cx="'+w.p[0]+'" cy="'+w.p[1]+'" r="'+1.2/k+'" fill="#1f6feb"/>');
@@ -2168,6 +2174,66 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>{if(vista==='livre'&&e.key==='Alt')e.preventDefault();if(e.key===' '&&ED.espaco){ED.espaco=false;edFerramenta(ED.tool);}});
 window.addEventListener('resize',()=>{if(vista==='livre'){edVB();edDesenhar();}});
+/* verificação técnica: só aponta os problemas na prancheta; não altera o desenho */
+const VF_NOME={c:'corte',v:'vinco',m:'meio-corte',s:'serrilha'};
+function edVerificar(){
+ const T=0.02,FRESTA=1.0,objs=ED.obj.filter(o=>o.tipo!=='x'&&edVisivel(o)),segs=[],pontas=[],achados=[];
+ objs.forEach(o=>edGeo(o).forEach((p,pi)=>{
+  let L=0;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1e-6)continue;L+=l;segs.push({a,b,l,o,pi,i,t:o.tipo});}
+  if(L<0.2&&L>0)achados.push({g:'curto',t:o.tipo,p:p[0],txt:'Traço de '+VF_NOME[o.tipo]+' muito curto',det:fm(Math.round(L*100)/100)+' mm — sobra de desenho?',ids:[o.id]});
+  const fech=p.length>2&&Math.hypot(p[0][0]-p[p.length-1][0],p[0][1]-p[p.length-1][1])<T;
+  if(!fech&&p.length>1){pontas.push({p:p[0],o,pi,i:1,t:o.tipo});pontas.push({p:p[p.length-1],o,pi,i:p.length-1,t:o.tipo});}
+ }));
+ // grade para achar vizinhos rápido
+ const C=5,grade=new Map(),chave=(x,y)=>Math.floor(x/C)+','+Math.floor(y/C);
+ segs.forEach((s,k)=>{const x0=Math.floor((Math.min(s.a[0],s.b[0])-FRESTA)/C),x1=Math.floor((Math.max(s.a[0],s.b[0])+FRESTA)/C),y0=Math.floor((Math.min(s.a[1],s.b[1])-FRESTA)/C),y1=Math.floor((Math.max(s.a[1],s.b[1])+FRESTA)/C);
+  if((x1-x0+1)*(y1-y0+1)>4000)return;for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const kk=x+','+y;if(!grade.has(kk))grade.set(kk,[]);grade.get(kk).push(k);}});
+ const perto=P=>grade.get(chave(P[0],P[1]))||[];
+ // 1) linhas repetidas / corte em cima de vinco
+ const visto=new Set(),sob=new Map();
+ grade.forEach(lista=>{for(let x=0;x<lista.length;x++)for(let y=x+1;y<lista.length;y++){
+  const i=lista[x],j=lista[y],par=i<j?i+'_'+j:j+'_'+i;if(visto.has(par))continue;visto.add(par);
+  const A=segs[i],B=segs[j];if(A.o===B.o&&A.pi===B.pi&&Math.abs(A.i-B.i)<=1)continue;
+  const ux=(A.b[0]-A.a[0])/A.l,uy=(A.b[1]-A.a[1])/A.l,vx=(B.b[0]-B.a[0])/B.l,vy=(B.b[1]-B.a[1])/B.l;if(Math.abs(ux*vy-uy*vx)>2e-3)continue;
+  const d=P=>Math.abs((P[0]-A.a[0])*uy-(P[1]-A.a[1])*ux);if(d(B.a)>T||d(B.b)>T)continue;
+  const pr=P=>(P[0]-A.a[0])*ux+(P[1]-A.a[1])*uy,t0=Math.max(0,Math.min(pr(B.a),pr(B.b))),t1=Math.min(A.l,Math.max(pr(B.a),pr(B.b)));if(t1-t0<0.05)continue;
+  const mesmo=A.t===B.t,k=mesmo?'dup|'+A.t:'mix|'+[A.t,B.t].sort().join(''),grupo=k+'|'+[A.o.id,B.o.id].sort().join('|');
+  const m=[A.a[0]+ux*(t0+t1)/2,A.a[1]+uy*(t0+t1)/2];
+  if(!sob.has(grupo))sob.set(grupo,{k,mesmo,tA:A.t,tB:B.t,L:0,p:m,ids:[...new Set([A.o.id,B.o.id])]});sob.get(grupo).L+=t1-t0;}});
+ sob.forEach(g=>{if(g.L<0.1)return;
+  if(g.mesmo)achados.push({g:'dup',t:g.tA,p:g.p,txt:'Linha de '+VF_NOME[g.tA]+' repetida',det:fm(Math.round(g.L*10)/10)+' mm desenhados duas vezes — a máquina passa duas vezes',ids:g.ids});
+  else achados.push({g:'mix',t:g.tA,p:g.p,txt:VF_NOME[g.tA][0].toUpperCase()+VF_NOME[g.tA].slice(1)+' em cima de '+VF_NOME[g.tB],det:fm(Math.round(g.L*10)/10)+' mm no mesmo lugar',ids:g.ids});});
+ // 2) pontas soltas e frestas
+ pontas.forEach(P=>{let dm=1e9;
+  const cand=new Set();for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)(grade.get((Math.floor(P.p[0]/C)+dx)+','+(Math.floor(P.p[1]/C)+dy))||[]).forEach(k=>cand.add(k));
+  cand.forEach(k=>{const S=segs[k];if(S.o===P.o&&S.pi===P.pi&&S.i===P.i)return;dm=Math.min(dm,distSeg(P.p,S.a,S.b));});
+  if(dm<=T)return;
+  const nome=VF_NOME[P.t];
+  if(dm<=FRESTA)achados.push({g:'fresta',t:P.t,p:P.p,txt:'Fresta na ponta do '+nome,det:'Fica a '+fm(Math.round(dm*100)/100)+' mm do traço vizinho — não fecha',ids:[P.o.id]});
+  else if(P.t==='c')achados.push({g:'solta',t:P.t,p:P.p,txt:'Ponta de corte solta',det:'Termina no meio do papel — confira se é uma fenda de propósito',ids:[P.o.id],leve:1});
+  else achados.push({g:'solta',t:P.t,p:P.p,txt:'Ponta de '+nome+' solta',det:'Não encosta em nenhum traço',ids:[P.o.id],leve:1});});
+ // 3) fora da página
+ if(ED.pag){const W=ED.pag.w,H=ED.pag.h;objs.forEach(o=>{const B=edCaixa([o]);if(B&&(B.x0<-T||B.y0<-T||B.x1>W+T||B.y1>H+T))achados.push({g:'fora',t:o.tipo,p:[Math.max(0,Math.min(W,(B.x0+B.x1)/2)),Math.max(0,Math.min(H,(B.y0+B.y1)/2))],txt:'Traço fora da página',det:VF_NOME[o.tipo]+' passa da borda da página',ids:[o.id],leve:1});});}
+ // ponta solta e fresta repetidas no mesmo ponto viram uma só
+ const fim=[],usados=new Set();achados.forEach(a=>{const k=a.g+'|'+Math.round(a.p[0]*20)+','+Math.round(a.p[1]*20);if(usados.has(k))return;usados.add(k);fim.push(a);});
+ return fim;
+}
+function edVerifMostrar(){
+ const L=ED.verif||[],box=$('vfLista'),erros=L.filter(a=>!a.leve).length,avisos=L.length-erros;
+ $('vfResumo').textContent=ED.verif?(L.length?(erros?erros+(erros>1?' erros':' erro'):'')+(erros&&avisos?' · ':'')+(avisos?avisos+(avisos>1?' avisos':' aviso'):''):'tudo certo'):'';
+ $('vfResumo').style.color=erros?'#b91c1c':avisos?'#b45309':'#15803d';
+ if(!ED.verif){box.innerHTML='';return;}
+ if(!L.length){box.innerHTML='<div class="vf-it"><span class="vf-ic" style="background:#16a34a">✓</span><div><b>Nada encontrado</b><small>Sem linhas repetidas, pontas soltas, frestas ou corte em cima de vinco.</small></div></div>';return;}
+ box.innerHTML=L.map((a,i)=>'<div class="vf-it'+(ED.verifAtivo===i?' on':'')+'" data-vf="'+i+'"><span class="vf-ic" style="background:'+(a.leve?'#f59e0b':'#ef4444')+'">!</span><div><b>'+a.txt+'</b><small>'+a.det+' · X '+fm(Math.round(a.p[0]*10)/10)+' Y '+fm(Math.round(a.p[1]*10)/10)+'</small></div></div>').join('');
+ box.querySelectorAll('[data-vf]').forEach(d=>d.onclick=()=>{const a=L[+d.dataset.vf];ED.verifAtivo=+d.dataset.vf;
+  const r=edSv.getBoundingClientRect(),k=Math.max(ED.v.k,4);ED.v.k=k;ED.v.x0=a.p[0]-r.width/2/k;ED.v.y0=a.p[1]-r.height/2/k;ED.sel=new Set(a.ids.filter(id=>ED.obj.some(o=>o.id===id)));edVB();edDesenhar();edVerifMostrar();});
+}
+function edVerifSVG(){
+ if(!ED.verif||!ED.verif.length)return '';const k=ED.v.k,r=9/k;
+ return ED.verif.map((a,i)=>{const c=a.leve?'#f59e0b':'#ef4444',on=ED.verifAtivo===i;return '<circle cx="'+a.p[0]+'" cy="'+a.p[1]+'" r="'+(on?r*1.6:r)+'" fill="'+c+'" fill-opacity="'+(on?.25:.15)+'" stroke="'+c+'" stroke-width="'+(on?2.2:1.4)/k+'"/>';}).join('');
+}
+$('vfBt').onclick=()=>{const t0=performance.now();ED.verif=edVerificar();ED.verifAtivo=null;edVerifMostrar();edDesenhar();
+ $('edCont').textContent='Verificação: '+(ED.verif.length?ED.verif.length+' ponto(s) para conferir':'nada encontrado')+' ('+Math.round(performance.now()-t0)+' ms).';};
 /* menu de cima (Arquivo, Editar, Objeto, Exibir, Janela, Ajuda): usa as mesmas funções dos botões e atalhos */
 (function(){
  const M=$('edMenu'),fecha=()=>M.querySelectorAll(':scope>div').forEach(d=>d.classList.remove('ab'));
@@ -2176,6 +2242,7 @@ window.addEventListener('resize',()=>{if(vista==='livre'){edVB();edDesenhar();}}
  document.addEventListener('click',fecha);
  M.querySelectorAll('[data-ac]').forEach(b=>b.onclick=e=>{e.stopPropagation();fecha();const [t,a,m]=b.dataset.ac.split(':');
   if(t==='clk'){$(a).click();return;}
+  if(t==='vf'){const d=$('pnVerif');d.open=true;d.scrollIntoView({block:'nearest',behavior:'smooth'});$('vfBt').click();return;}
   if(t==='k'){const k=a===''?':':a;document.dispatchEvent(new KeyboardEvent('keydown',{key:k,ctrlKey:(m||'').includes('c'),shiftKey:(m||'').includes('s'),bubbles:true}));return;}
   if(t==='pn'){const d=[...document.querySelectorAll('.ed-props details.pn')].find(x=>x.querySelector('summary').textContent.trim().startsWith(a));if(d){d.open=true;d.scrollIntoView({block:'nearest',behavior:'smooth'});if(m)setTimeout(()=>{$(m).focus();$(m).select&&$(m).select();},250);}}
  });
