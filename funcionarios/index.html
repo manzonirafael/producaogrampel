@@ -82,12 +82,31 @@ table.l{width:100%;border-collapse:collapse}
 .vazio{color:var(--cinza);font-size:13px;padding:8px 0}
 .aviso{padding:40px 20px;text-align:center;color:var(--cinza)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:9px 16px;border-radius:9px;font-size:13px;z-index:60}
-@media print{.topo .abas,.topo .mes .ic,.lanc,.acoes,.leg .lnk{display:none!important}.grade{overflow:visible;border:0}.g td.d{height:auto;padding:3px}body{font-size:11px}.card{border:0;padding:0}.wrap{padding:0}}
+.planbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--linha)}
+#folhas{background:#e9edf3;padding:14px 0;min-height:60vh}
+.folha{width:210mm;height:297mm;margin:0 auto 14px;background:#fff;padding:8mm;box-shadow:0 2px 10px rgba(0,0,0,.12);display:flex;flex-direction:column}
+.folha .cabf{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--azul);padding-bottom:4px;margin-bottom:4mm}
+.folha .cabf h1{font-size:14px;color:var(--azul)}.folha .cabf span{color:var(--cinza);font-size:10px}.folha .cabf .pg{margin-left:auto}
+.blocos{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;flex:1;align-content:start}
+.ft{width:100%;border-collapse:collapse;table-layout:fixed}
+.ft th.nome{background:#3d7fc4;color:#fff;font-size:11px;font-style:italic;padding:3px 2px;border:1px solid #2a5f99;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ft th.col{background:#dfe9f6;color:#0b3d7a;font-size:8px;font-weight:600;padding:2px 0;border:1px solid #9db6d6}
+.ft td{border:1px solid #9db6d6;height:8.3mm;text-align:center;font-size:9.5px;padding:0}
+.ft td.dia{font-weight:700;font-style:italic;color:#0b3d7a}
+.ft tr.com td{background:#f4f8fd}.ft tr.com:nth-child(even) td{background:#e8f0fa}
+.ft tr.sab td{background:#7fb0e0;color:#062c57}.ft tr.fer td{background:#f6c98a;color:#6a3a00}
+.ft tr.l{cursor:pointer}.ft tr.l:hover td{outline:1.5px solid var(--azul);outline-offset:-1.5px}
+.ft td.h{font-weight:600}.ft td.tot{background:#22a05a!important;color:#fff;font-weight:700;font-size:11px;height:7mm;border-color:#178046}.ft td.vz{border:0;background:none!important}
+.ft sup{font-size:7px;color:#b42318}
+.folha .legf{display:flex;gap:10px;font-size:8.5px;color:var(--cinza);margin-top:3mm;flex-wrap:wrap}.folha .legf i{display:inline-block;width:9px;height:9px;border-radius:2px;vertical-align:-1px;margin-right:3px}
+.folha .ass{display:flex;gap:16mm;margin-top:5mm;font-size:9px;color:var(--cinza)}.folha .ass div{flex:1;border-top:1px solid #9db6d6;padding-top:2px;text-align:center}
+@page{size:A4 portrait;margin:0}
+@media print{.topo,.planbar,#telaHoras,#telaCad,#modalRaiz,.toast{display:none!important}#folhas{background:#fff;padding:0;min-height:0}.folha{margin:0;box-shadow:none;page-break-after:always;break-after:page}.ft tr.l:hover td{outline:0}}
 </style>
 </head>
 <body>
 <div class="topo">
- <div class="abas"><button type="button" class="on" data-aba="horas">Horas extras</button><button type="button" data-aba="cad">Cadastro de funcionários</button></div>
+ <div class="abas"><button type="button" class="on" data-aba="horas">Lançar horas</button><button type="button" data-aba="plan">Planilha do mês</button><button type="button" data-aba="cad">Cadastro de funcionários</button></div>
  <div class="mes" id="mesBox"><button type="button" class="ic" id="mesAnt" aria-label="Mês anterior">‹</button><b id="mesNome"></b><button type="button" class="ic" id="mesProx" aria-label="Próximo mês">›</button></div>
 </div>
 <div id="carregando" class="aviso">Carregando…</div>
@@ -113,11 +132,12 @@ table.l{width:100%;border-collapse:collapse}
    <button type="button" class="btn pri" id="lOk" style="width:100%;margin-top:4px">Lançar</button>
   </div>
  </div>
- <div class="card">
-  <h2>Resumo do mês <span class="acoes"><button type="button" class="btn peq" id="exCsv">Baixar planilha (Excel)</button><button type="button" class="btn peq" id="exPrint">Imprimir / PDF</button></span></h2>
-  <div class="grade" id="grade"></div>
-  <div class="leg"><span><i style="background:var(--com)"></i>Dia comum</span><span><i style="background:var(--sab)"></i>Sábado</span><span><i style="background:var(--fer)"></i>Feriado</span><span>Domingos não aparecem.</span><span>Clique num quadradinho para ver, corrigir ou apagar.</span><button type="button" class="lnk" id="ferExtra">Marcar outro dia como feriado…</button></div>
- </div>
+</div>
+
+<div class="oculto" id="telaPlan">
+ <div class="planbar"><span class="leg"><span><i style="background:#e8f0fa"></i>Dia comum</span><span><i style="background:#7fb0e0"></i>Sábado</span><span><i style="background:#f6c98a"></i>Feriado</span><span>Domingos não entram. Clique numa linha para corrigir ou apagar.</span></span>
+ <span class="acoes"><button type="button" class="lnk" id="ferExtra">Marcar outro dia como feriado…</button><button type="button" class="btn peq" id="exCsv">Baixar planilha (Excel)</button><button type="button" class="btn peq pri" id="exPrint">Imprimir / PDF</button></span></div>
+ <div id="folhas"></div>
 </div>
 
 <div class="wrap oculto" id="telaCad">
@@ -143,7 +163,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const SEM=['dom','seg','ter','qua','qui','sex','sáb'];
-const S={func:[],horas:[],extras:[],ano:0,mes:0,sel:new Set(),edit:null};
+const S={func:[],horas:[],extras:[],ano:0,mes:0,sel:new Set(),edit:null,aba:'horas'};
 const hoje=new Date();S.ano=hoje.getFullYear();S.mes=hoje.getMonth();
 function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800);}
 const iso=(a,m,d)=>a+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
@@ -188,7 +208,7 @@ async function carregarMes(){
  try{S.horas=await exec(cliente().from('horas_extras').select('*').gte('dia',ini).lte('dia',fim).order('inicio'));}catch(e){console.warn(e);toast('Não consegui carregar as horas do mês.');S.horas=[];}
  $('mesNome').textContent=MESES[S.mes]+' '+S.ano;desenhar();
 }
-function mostrarAba(a){document.querySelectorAll('.abas button').forEach(b=>b.classList.toggle('on',b.dataset.aba===a));$('telaHoras').classList.toggle('oculto',a!=='horas');$('telaCad').classList.toggle('oculto',a!=='cad');$('mesBox').classList.toggle('oculto',a!=='horas');desenhar();}
+function mostrarAba(a){S.aba=a;document.querySelectorAll('.abas button').forEach(b=>b.classList.toggle('on',b.dataset.aba===a));$('telaHoras').classList.toggle('oculto',a!=='horas');$('telaPlan').classList.toggle('oculto',a!=='plan');$('telaCad').classList.toggle('oculto',a!=='cad');$('mesBox').classList.toggle('oculto',a!=='plan');desenhar();}
 document.querySelectorAll('.abas button').forEach(b=>b.onclick=()=>mostrarAba(b.dataset.aba));
 $('mesAnt').onclick=()=>{S.mes--;if(S.mes<0){S.mes=11;S.ano--;}carregarMes();};
 $('mesProx').onclick=()=>{S.mes++;if(S.mes>11){S.mes=0;S.ano++;}carregarMes();};
@@ -240,22 +260,24 @@ function diasDoMes(){const n=new Date(S.ano,S.mes+1,0).getDate(),L=[];for(let d=
 function totaisDe(id){const r={com:0,sab:0,fer:0,tot:0};S.horas.filter(h=>h.funcionario_id===id).forEach(h=>{const t=tipoDia(h.dia).t;if(r[t]!==undefined)r[t]+=h.minutos;r.tot+=h.minutos;});return r;}
 function linhasResumo(){const comHoras=new Set(S.horas.map(h=>h.funcionario_id));return S.func.filter(f=>f.ativo||comHoras.has(f.id));}
 function desenhar(){
- if(!$('telaCad').classList.contains('oculto')){desenharCad();return;}
- desenharPres();desenharPessoas();
+ if(S.aba==='cad'){desenharCad();return;}
+ if(S.aba!=='plan'){desenharPres();desenharPessoas();return;}
  const D=diasDoMes(),F=linhasResumo();
- if(!F.length){$('grade').innerHTML='<div class="aviso">Nenhum funcionário cadastrado.</div>';return;}
- let h='<table class="g"><thead><tr><th class="nome">Funcionário</th>'+D.map(x=>'<th class="'+(x.t==='com'?'':x.t)+'" title="'+esc(x.n)+'">'+x.d+'<small>'+x.sem+'</small></th>').join('')+'<th>Comum</th><th class="sab">Sábado</th><th class="fer">Feriado</th><th>Total</th></tr></thead><tbody>';
- const T={com:0,sab:0,fer:0,tot:0};
- F.forEach(f=>{h+='<tr><td class="nome">'+esc(f.nome)+(f.ativo?'':' <span class="tag in">inativo</span>')+'</td>';
-  D.forEach(x=>{const m=S.horas.filter(r=>r.funcionario_id===f.id&&r.dia===x.s).reduce((s,r)=>s+r.minutos,0);h+='<td class="d '+(x.t==='com'?'':x.t)+'" data-f="'+f.id+'" data-d="'+x.s+'">'+(m?'<b>'+hm(m)+'</b>':'')+'</td>';});
-  const t=totaisDe(f.id);['com','sab','fer','tot'].forEach(k=>T[k]+=t[k]);
-  h+='<td class="tot">'+(t.com?hm(t.com):'—')+'</td><td class="tot">'+(t.sab?hm(t.sab):'—')+'</td><td class="tot">'+(t.fer?hm(t.fer):'—')+'</td><td class="tot'+(t.tot?' t':'')+'">'+hm(t.tot)+'</td></tr>';});
- h+='</tbody><tfoot><tr><td class="nome">Total</td>'+D.map(x=>{const m=S.horas.filter(r=>r.dia===x.s).reduce((s,r)=>s+r.minutos,0);return '<td>'+(m?hm(m):'')+'</td>';}).join('')+'<td>'+hm(T.com)+'</td><td>'+hm(T.sab)+'</td><td>'+hm(T.fer)+'</td><td>'+hm(T.tot)+'</td></tr></tfoot></table>';
- $('grade').innerHTML=h;
- $('grade').querySelectorAll('td.d').forEach(td=>td.onclick=()=>abrirDia(td.dataset.f,td.dataset.d));
+ if(!F.length){$('folhas').innerHTML='<div class="aviso">Nenhum funcionário cadastrado.</div>';return;}
+ const fers=D.filter(x=>x.t==='fer').map(x=>x.d+' · '+esc(x.n)).join(', ');
+ const bloco=f=>{if(!f)return '<div></div>';let tot=0;
+  const linhas=D.map(x=>{const R=S.horas.filter(r=>r.funcionario_id===f.id&&r.dia===x.s).sort((a,b)=>a.inicio.localeCompare(b.inicio));const m=R.reduce((s,r)=>s+r.minutos,0);tot+=m;
+   const ent=R.length?R[0].inicio.slice(0,5).replace(/^0/,''):'',sai=R.length?R[R.length-1].fim.slice(0,5).replace(/^0/,''):'';
+   return '<tr class="l '+x.t+'" data-f="'+f.id+'" data-d="'+x.s+'" title="'+esc(x.n)+'"><td class="dia">'+x.d+'</td><td>'+ent+'</td><td>'+sai+'</td><td class="h">'+hm(m)+(R.length>1?'<sup title="'+R.length+' períodos no dia">'+R.length+'×</sup>':'')+'</td></tr>';}).join('');
+  return '<table class="ft"><thead><tr><th class="nome" colspan="4" title="'+esc(f.nome)+'">'+esc(f.nome)+'</th></tr><tr><th class="col" style="width:20%">Dia</th><th class="col">Entrada</th><th class="col">Saída</th><th class="col">Horas</th></tr></thead><tbody>'+linhas+'<tr><td class="vz" colspan="3"></td><td class="tot">'+hm(tot)+'</td></tr></tbody></table>';};
+ const pg=Math.ceil(F.length/4);let h='';
+ for(let i=0;i<pg;i++){const g=F.slice(i*4,i*4+4);while(g.length<4)g.push(null);
+  h+='<div class="folha"><div class="cabf"><h1>Horas extras — '+MESES[S.mes]+' '+S.ano+'</h1><span>Grampel Soluções Gráficas</span><span class="pg">Folha '+(i+1)+' de '+pg+'</span></div><div class="blocos">'+g.map(bloco).join('')+'</div><div class="legf"><span><i style="background:#e8f0fa;border:1px solid #9db6d6"></i>Dia comum</span><span><i style="background:#7fb0e0"></i>Sábado</span><span><i style="background:#f6c98a"></i>Feriado'+(fers?' ('+fers+')':'')+'</span><span>Domingos não entram · total do mês em verde · 2× = dois períodos no dia</span></div><div class="ass"><div>Conferido por</div><div>Data</div></div></div>';}
+ $('folhas').innerHTML=h;
+ $('folhas').querySelectorAll('tr.l').forEach(tr=>tr.onclick=()=>abrirDia(tr.dataset.f,tr.dataset.d));
 }
 function abrirDia(fid,dia){
- const f=S.func.find(x=>x.id===fid),t=tipoDia(dia),regs=S.horas.filter(h=>h.funcionario_id===fid&&h.dia===dia),dt=new Date(dia+'T12:00:00');
+ const f=S.func.find(x=>x.id===fid),t=tipoDia(dia),regs=S.horas.filter(h=>h.funcionario_id===fid&&h.dia===dia).sort((a,b)=>a.inicio.localeCompare(b.inicio)),dt=new Date(dia+'T12:00:00');
  abrirModal('<h3>'+esc(f.nome)+'</h3><div class="sub">'+dt.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})+' · '+esc(t.n)+'</div>'+
   (regs.length?regs.map(r=>'<div class="reg"><span><b>'+r.inicio.slice(0,5)+' às '+r.fim.slice(0,5)+'</b> · '+hm(r.minutos)+(r.obs?'<br><small style="color:var(--cinza)">'+esc(r.obs)+'</small>':'')+'</span><button type="button" class="btn peq perigo" data-apagar="'+r.id+'">Apagar</button></div>').join(''):'<div class="vazio">Sem horas extras nesse dia.</div>')+
   '<div style="margin-top:12px;font-size:12px;color:var(--cinza)">Adicionar horário</div><div style="display:flex;gap:6px;align-items:center;margin-top:4px"><input id="mIni" placeholder="05:00" style="flex:1;height:34px;border:1px solid var(--linha);border-radius:8px;text-align:center"><span>às</span><input id="mFim" placeholder="10:00" style="flex:1;height:34px;border:1px solid var(--linha);border-radius:8px;text-align:center"><button type="button" class="btn pri peq" id="mAdd">Adicionar</button></div><div class="erro" id="mErro"></div><div style="text-align:right;margin-top:6px"><button type="button" class="btn" data-fechar>Fechar</button></div>');
