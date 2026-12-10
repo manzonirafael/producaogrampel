@@ -1438,6 +1438,8 @@ function edImaGrupo(anc,dx,dy,excl){
  if(bx)guias.push([bx.t,[bx.q[0]+ndx,bx.q[1]+ndy]]);if(by)guias.push([by.t,[by.q[0]+ndx,by.q[1]+ndy]]);
  return {dx:ndx,dy:ndy,snap:{p,tipo:'guia',rot:bx&&by?'interseção':'alinhado',pares:guias}};
 }
+// Shift: trava em 0/45/90° e ainda para exatamente onde cruza outro traço (ou alinha com outro ponto)
+function edTravaIma(a,P,excl){const b=edTrava45(a,P),L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-9)return {p:b,tipo:null};const sn=edImaEixo(b,a,[(b[0]-a[0])/L,(b[1]-a[1])/L],excl||null,[]);return sn.tipo?sn:{p:b,tipo:null};}
 function edTrava45(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ang=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4);return [a[0]+L*Math.cos(ang),a[1]+L*Math.sin(ang)];}
 /* ---------- curvas: caneta (P), seleção direta (A), adicionar ponto (+), converter ponto (Shift+C) ---------- */
 // objeto 'bez': nos = [{p:[x,y], hi:[x,y]|null, ho:[x,y]|null, liso:bool}], closed
@@ -1566,7 +1568,7 @@ function edPenFim(){
 function edPenDown(e,P){
  const k=ED.v.k;let o=ED.pen?ED.obj.find(x=>x.id===ED.pen):null;if(ED.pen&&!o)ED.pen=null;
  let q=edIma(P,o?new Set([o.id]):null,o?{origem:o.nos[o.nos.length-1].p}:{}).p;
- if(o&&e.shiftKey)q=edTrava45(o.nos[o.nos.length-1].p,P);
+ if(o&&e.shiftKey)q=edTravaIma(o.nos[o.nos.length-1].p,P,new Set([o.id])).p;
  if(o&&o.nos.length&&Math.hypot(o.nos[o.nos.length-1].p[0]-P[0],o.nos[o.nos.length-1].p[1]-P[1])<6/k){ // no último ponto: corta a alça
   const n=o.nos[o.nos.length-1];n.ho=null;n.liso=false;edArr={t:'penArr',o,i:o.nos.length-1,sx:e.clientX,sy:e.clientY,cont:true,corte:true};edDesenhar();return;}
  if(o&&o.nos.length>2&&Math.hypot(o.nos[0].p[0]-P[0],o.nos[0].p[1]-P[1])<6/k){ // fecha
@@ -2020,7 +2022,7 @@ edSv.addEventListener('pointermove',e=>{
  if(edArr&&edArr.t==='zoomArr'){const A=edArr,dx=e.clientX-A.sx;if(Math.abs(dx)>3)A.mexeu=true;if(!A.mexeu)return;const v=ED.v,k2=cl(A.k0*Math.exp(dx/180),0.2,400),r=edSv.getBoundingClientRect(),px=A.sx-r.left,py=A.sy-r.top;v.k=k2;v.x0=A.P0[0]-px/k2;v.y0=A.P0[1]-py/k2;edVB();edDesenhar();return;}
  if(edArr&&edArr.t==='penArr'){edPenMove(e,P);return;}
  if(edArr&&['nos','alca','puxar','marqNos','vivo'].includes(edArr.t)){edDiretaMove(e,P);return;}
- if(!edArr&&ED.tool==='pen'&&!ED.espaco){const o=ED.pen&&ED.obj.find(x=>x.id===ED.pen);let sn=edIma(P,o?new Set([o.id]):null,o?{origem:o.nos[o.nos.length-1].p}:{});if(o&&e.shiftKey){sn={p:edTrava45(o.nos[o.nos.length-1].p,P),tipo:null};}ED.snap=sn.tipo?sn:null;ED.penMouse=sn.p;edSobre();return;}
+ if(!edArr&&ED.tool==='pen'&&!ED.espaco){const o=ED.pen&&ED.obj.find(x=>x.id===ED.pen);let sn=edIma(P,o?new Set([o.id]):null,o?{origem:o.nos[o.nos.length-1].p}:{});if(o&&e.shiftKey){sn=edTravaIma(o.nos[o.nos.length-1].p,P,new Set([o.id]));}ED.snap=sn.tipo?sn:null;ED.penMouse=sn.p;edSobre();return;}
  if(!edArr&&['dsel','conv','add'].includes(ED.tool)){if(ED.snap){ED.snap=null;edSobre();}return;}
  if(!edArr&&ED.tool==='sel'&&!ED.espaco){const gc=edCantoGiro(P),k2=ED.v.k,naAlca=edAlcas().some(h=>Math.abs(h.p[0]-P[0])<6/k2&&Math.abs(h.p[1]-P[1])<6/k2);edSv.style.cursor=gc&&!naAlca?CURSOR_GIRO:'default';}
  if(edArr&&edArr.t==='girar'){const A=edArr,O=JSON.parse(A.orig);A.ids.forEach((id,i)=>{const j=ED.obj.findIndex(o=>o.id===id);if(j>=0)ED.obj[j]=JSON.parse(JSON.stringify(O[i]));});
@@ -2032,7 +2034,7 @@ edSv.addEventListener('pointermove',e=>{
  if(A.t==='pan'){ED.v.x0=A.x0-(e.clientX-A.sx)/k;ED.v.y0=A.y0-(e.clientY-A.sy)/k;edVB();return;}
  if(A.t==='novo'){
   let sn=edIma(P,null,ED.tool==='line'?{origem:A.a}:{}),b=sn.p;ED.snap=sn;
-  if(ED.tool==='line'){if(e.shiftKey){b=edTrava45(A.a,P);ED.snap=null;}ED.prev={k:'line',a:A.a,b,tipo:ED.tipo};}
+  if(ED.tool==='line'){if(e.shiftKey){const sn=edTravaIma(A.a,P);b=sn.p;ED.snap=sn.tipo?sn:null;}ED.prev={k:'line',a:A.a,b,tipo:ED.tipo};}
   else ED.prev=Object.assign(edCaixaDe(A.a,b,e.shiftKey,e.altKey,ED.tool==='ell'?'ell':'rect'),{tipo:ED.tipo});
   edSobre();return;
  }
@@ -2048,7 +2050,7 @@ edSv.addEventListener('pointermove',e=>{
  }else if(A.t==='ponta'){
   const o=S[0],outra=A.w==='a'?o.b:o.a;let q;
   if(!e.shiftKey){const sn=edIma(P,ED.sel,{origem:outra});ED.snap=sn.tipo?sn:null;q=sn.p;o[A.w]=q;edDesenhar();return;}
-  if(e.shiftKey){q=edTrava45(outra,P);ED.snap=null;}else{const sn=edIma(P,ED.sel);ED.snap=sn.tipo?sn:null;q=sn.p;}
+  if(e.shiftKey){const sn=edTravaIma(outra,P,ED.sel);q=sn.p;ED.snap=sn.tipo?sn:null;}else{const sn=edIma(P,ED.sel);ED.snap=sn.tipo?sn:null;q=sn.p;}
   o[A.w]=q;
  }else if(A.t==='canto'){
   const w=A.w,d=((P[0]-A.P0[0])*w.sx+(P[1]-A.P0[1])*w.sy)/2,o=S[0],m=Math.min(Math.abs(o.w),Math.abs(o.h))/2,R=[...A.R0];
