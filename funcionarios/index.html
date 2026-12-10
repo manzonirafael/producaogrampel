@@ -82,34 +82,59 @@ table.l{width:100%;border-collapse:collapse}
 .vazio{color:var(--cinza);font-size:13px;padding:8px 0}
 .aviso{padding:40px 20px;text-align:center;color:var(--cinza)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:9px 16px;border-radius:9px;font-size:13px;z-index:60}
-#telaPlan:not(.oculto){display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 58px)}
-.planlado{border-right:1px solid var(--linha);padding:16px;background:#fafbfd}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.nav{border-right:1px solid var(--linha);padding:14px 12px;background:#fafbfd}
+.nav-tit{font-size:12px;font-weight:700;color:var(--azul);text-transform:uppercase;letter-spacing:.4px;margin:2px 6px 10px}
+.nav-it{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;padding:9px 10px;border-radius:8px;cursor:pointer;font-weight:500;color:var(--tinta);text-align:left;margin-bottom:2px}
+.nav-it svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nav-it:hover{background:var(--azul-claro)}.nav-it.on{background:var(--azul);color:#fff}
+.conteudo{min-width:0}
+@media (max-width:760px){.app{grid-template-columns:1fr}.nav{border-right:0;border-bottom:1px solid var(--linha)}}
 .pl-tit{font-size:12px;font-weight:600;color:var(--azul);text-transform:uppercase;letter-spacing:.3px;margin-bottom:8px}
 .pl-cor{display:flex;align-items:center;gap:8px;font-size:13px;margin:5px 0}.pl-cor i{width:16px;height:16px;border-radius:3px}
 .pl-dica{font-size:12px;color:var(--cinza);margin:8px 0;line-height:1.45}
-@media (max-width:760px){#telaPlan:not(.oculto){grid-template-columns:1fr}.planlado{border-right:0;border-bottom:1px solid var(--linha)}}
 #folhas{background:#e9edf3;padding:14px 0;min-height:60vh}
 .folha{width:210mm;height:297mm;margin:0 auto 14px;background:#fff;padding:8mm;box-shadow:0 2px 10px rgba(0,0,0,.12);display:flex;flex-direction:column}
 .folha .cabf{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--azul);padding-bottom:4px;margin-bottom:4mm}
 .folha .cabf h1{font-size:14px;color:var(--azul)}.folha .cabf span{color:var(--cinza);font-size:10px}.folha .cabf .pg{margin-left:auto}
 .blocos{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;flex:1;align-content:start}
 .ft{width:100%;border-collapse:collapse;table-layout:fixed}
-.ft th.nome{background:#3d7fc4;color:#fff;font-size:11px;font-style:italic;padding:3px 2px;border:1px solid #2a5f99;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ft th.nome{background:#3d7fc4;color:#fff;font-size:10px;font-style:italic;padding:3px 2px;border:1px solid #2a5f99;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ft th.col{background:#dfe9f6;color:#0b3d7a;font-size:8px;font-weight:600;padding:2px 0;border:1px solid #9db6d6}
-.ft td{border:1px solid #9db6d6;height:8.3mm;text-align:center;font-size:9.5px;padding:0}
+.ft td{border:1px solid #9db6d6;height:5mm;text-align:center;font-size:9px;padding:0;line-height:1}
 .ft td.dia{font-weight:700;font-style:italic;color:#0b3d7a}
 .ft tr.com td{background:#f4f8fd}.ft tr.com:nth-child(even) td{background:#e8f0fa}
 .ft tr.sab td{background:#7fb0e0;color:#062c57}.ft tr.fer td{background:#f6c98a;color:#6a3a00}
 .ft tr.l{cursor:pointer}.ft tr.l:hover td{outline:1.5px solid var(--azul);outline-offset:-1.5px}
-.ft td.h{font-weight:600}.ft td.tot{background:#22a05a!important;color:#fff;font-weight:700;font-size:11px;height:7mm;border-color:#178046}.ft td.vz{border:0;background:none!important}
+.ft td.h{font-weight:600}.ft td.tot{background:#22a05a!important;color:#fff;font-weight:700;font-size:10px;height:5.5mm;border-color:#178046}.ft td.vz{border:0;background:none!important}
 .ft sup{font-size:7px;color:#b42318}
 .folha .legf{display:flex;gap:10px;font-size:8.5px;color:var(--cinza);margin-top:3mm;flex-wrap:wrap}.folha .legf i{display:inline-block;width:9px;height:9px;border-radius:2px;vertical-align:-1px;margin-right:3px}
 .folha .ass{display:flex;gap:16mm;margin-top:5mm;font-size:9px;color:var(--cinza)}.folha .ass div{flex:1;border-top:1px solid #9db6d6;padding-top:2px;text-align:center}
 @page{size:A4 portrait;margin:0}
-@media print{.topo,.planlado,#telaHoras,#telaCad,#modalRaiz,.toast{display:none!important}#folhas{background:#fff;padding:0;min-height:0}.folha{margin:0;box-shadow:none;page-break-after:always;break-after:page}.ft tr.l:hover td{outline:0}}
+@media print{.app{display:block}.nav,.topo,#telaHoras,#telaCad,#modalRaiz,.toast{display:none!important}#folhas{background:#fff;padding:0;min-height:0}.folha{margin:0;box-shadow:none;page-break-after:always;break-after:page}.ft tr.l:hover td{outline:0}}
 </style>
 </head>
 <body>
+<div class="app">
+<aside class="nav">
+ <div class="nav-tit">Horas extras</div>
+ <button type="button" class="nav-it on" data-aba="horas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Lançar horas</button>
+ <button type="button" class="nav-it" data-aba="plan"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9h16M4 14h16M10 4v16"/></svg>Planilha do mês</button>
+ <button type="button" class="nav-it" data-aba="cad"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/></svg>Cadastro de funcionários</button>
+<div id="navPlan" class="oculto" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--linha)">
+  <div class="pl-tit">Cores da planilha</div>
+  <div class="pl-cor"><i style="background:#e8f0fa;border:1px solid #9db6d6"></i>Dia comum</div>
+  <div class="pl-cor"><i style="background:#7fb0e0"></i>Sábado</div>
+  <div class="pl-cor"><i style="background:#f6c98a"></i>Feriado</div>
+  <div class="pl-cor"><i style="background:#22a05a"></i>Total do mês</div>
+  <p class="pl-dica">Domingos não entram. Clique numa linha da planilha para corrigir ou apagar um horário.</p>
+  <div class="pl-tit" style="margin-top:14px">Feriados do mês</div>
+  <div id="plFer" class="pl-dica"></div>
+  <button type="button" class="lnk" id="ferExtra">Marcar outro dia como feriado…</button>
+  <button type="button" class="btn pri" id="exPrint" style="width:100%;margin-top:16px">Imprimir planilha</button>
+</div>
+</aside>
+<main class="conteudo">
 <div class="topo oculto" id="topo">
  <div class="mes" id="mesBox"><button type="button" class="ic" id="mesAnt" aria-label="Mês anterior">‹</button><b id="mesNome"></b><button type="button" class="ic" id="mesProx" aria-label="Próximo mês">›</button></div>
 </div>
@@ -139,18 +164,6 @@ table.l{width:100%;border-collapse:collapse}
 </div>
 
 <div class="oculto" id="telaPlan">
- <aside class="planlado">
-  <div class="pl-tit">Cores da planilha</div>
-  <div class="pl-cor"><i style="background:#e8f0fa;border:1px solid #9db6d6"></i>Dia comum</div>
-  <div class="pl-cor"><i style="background:#7fb0e0"></i>Sábado</div>
-  <div class="pl-cor"><i style="background:#f6c98a"></i>Feriado</div>
-  <div class="pl-cor"><i style="background:#22a05a"></i>Total do mês</div>
-  <p class="pl-dica">Domingos não entram. Clique numa linha da planilha para corrigir ou apagar um horário.</p>
-  <div class="pl-tit" style="margin-top:14px">Feriados do mês</div>
-  <div id="plFer" class="pl-dica"></div>
-  <button type="button" class="lnk" id="ferExtra">Marcar outro dia como feriado…</button>
-  <button type="button" class="btn pri" id="exPrint" style="width:100%;margin-top:16px">Imprimir planilha</button>
- </aside>
  <div id="folhas"></div>
 </div>
 
@@ -169,6 +182,8 @@ table.l{width:100%;border-collapse:collapse}
    <p style="font-size:12px;color:var(--cinza);margin-top:8px">Quem sai da empresa fica inativo: some do lançamento, mas as horas antigas continuam no resumo.</p>
   </div>
  </div>
+</div>
+</main>
 </div>
 <div id="modalRaiz"></div>
 
@@ -222,7 +237,8 @@ async function carregarMes(){
  try{S.horas=await exec(cliente().from('horas_extras').select('*').gte('dia',ini).lte('dia',fim).order('inicio'));}catch(e){console.warn(e);toast('Não consegui carregar as horas do mês.');S.horas=[];}
  $('mesNome').textContent=MESES[S.mes]+' '+S.ano;desenhar();
 }
-function mostrarAba(a){if(!['horas','plan','cad'].includes(a))a='horas';S.aba=a;try{history.replaceState(null,'','#'+a);}catch(e){}$('telaHoras').classList.toggle('oculto',a!=='horas');$('telaPlan').classList.toggle('oculto',a!=='plan');$('telaCad').classList.toggle('oculto',a!=='cad');$('topo').classList.toggle('oculto',a!=='plan');desenhar();}
+document.querySelectorAll('.nav-it').forEach(b=>b.onclick=()=>mostrarAba(b.dataset.aba));
+function mostrarAba(a){if(!['horas','plan','cad'].includes(a))a='horas';S.aba=a;try{history.replaceState(null,'','#'+a);}catch(e){}document.querySelectorAll('.nav-it').forEach(b=>b.classList.toggle('on',b.dataset.aba===a));$('navPlan').classList.toggle('oculto',a!=='plan');$('telaHoras').classList.toggle('oculto',a!=='horas');$('telaPlan').classList.toggle('oculto',a!=='plan');$('telaCad').classList.toggle('oculto',a!=='cad');$('topo').classList.toggle('oculto',a!=='plan');desenhar();}
 $('mesAnt').onclick=()=>{S.mes--;if(S.mes<0){S.mes=11;S.ano--;}carregarMes();};
 $('mesProx').onclick=()=>{S.mes++;if(S.mes>11){S.mes=0;S.ano++;}carregarMes();};
 

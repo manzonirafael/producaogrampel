@@ -458,12 +458,7 @@ ol.ordem .on{flex:1;font-weight:500}
       <button data-aba="historico" title="Histórico"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span class="rotulo-menu">Histórico</span></button>
       <button data-aba="cadastros" title="Processos de Produção"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span class="rotulo-menu">Processos de Produção</span></button>
       <button data-aba="usuarios" title="Usuários"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span class="rotulo-menu">Usuários</span></button>
-      <button class="menu-grupo" id="grupo-func" title="Funcionários" aria-expanded="false" aria-controls="sub-func"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 11-4.7"/><circle cx="17.5" cy="16.5" r="4"/><path d="M17.5 14.5v2l1.4 1"/></svg><span class="rotulo-menu">Funcionários</span><svg class="ic seta-grupo" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-      <div class="submenu hidden" id="sub-func">
-        <button data-func-ir="horas" title="Lançar horas"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span class="rotulo-menu">Lançar horas</span></button>
-        <button data-func-ir="plan" title="Planilha do mês"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9h16M4 14h16M10 4v16"/></svg><span class="rotulo-menu">Planilha do mês</span></button>
-        <button data-func-ir="cad" title="Cadastro de funcionários"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/></svg><span class="rotulo-menu">Cadastro de funcionários</span></button>
-      </div>
+      <button data-aba="funcionarios" title="Funcionários"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 11-4.7"/><circle cx="17.5" cy="16.5" r="4"/><path d="M17.5 14.5v2l1.4 1"/></svg><span class="rotulo-menu">Funcionários</span></button>
       <button class="menu-grupo" id="grupo-ferr" title="Ferramentas" aria-expanded="false" aria-controls="sub-ferr"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" fill="none"/></svg><span class="rotulo-menu">Ferramentas</span><svg class="ic seta-grupo" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="submenu hidden" id="sub-ferr">
         <button data-ferr-ir="corte" title="Aproveitamento de corte"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v12M4 9h16M4 15h16"/></svg><span class="rotulo-menu">Aproveitamento de corte</span></button>
@@ -778,10 +773,9 @@ function inscreverHistorico(){
 // As ferramentas ficam fora do #app para não recarregarem quando o painel atualiza.
 S.ferr = 'corte';
 // Mude este número sempre que atualizar uma ferramenta, para o navegador não usar a versão guardada.
-const VERSAO_FERR = '48';
+const VERSAO_FERR = '49';
 const NOMES_FERR = {corte:'Aproveitamento de corte', etiquetas:'Gerar etiquetas', caixas:'Criar caixas', funcionarios:'Funcionários'};
-const NOMES_FUNC = {horas:'Lançar horas extras', plan:'Planilha do mês', cad:'Cadastro de funcionários'};
-function tituloAba(aba){ return aba==='ferramentas' ? (NOMES_FERR[S.ferr]||'') : aba==='funcionarios' ? (NOMES_FUNC[S.funcAba||'horas']) : (TITULOS[aba]||''); }
+function tituloAba(aba){ return aba==='ferramentas' ? (NOMES_FERR[S.ferr]||'') : (TITULOS[aba]||''); }
 function mostrarFerramentas(on){
   const sec = $('#ferramentas'); sec.classList.toggle('hidden', !on); document.body.classList.toggle('em-ferr', on);
   document.body.classList.toggle('ferr-larga', on && S.ferr==='caixas');
@@ -789,16 +783,9 @@ function mostrarFerramentas(on){
   Object.keys(NOMES_FERR).forEach(k=>{
     const fr = $('#fr-'+k), ativo = S.ferr===k;
     fr.classList.toggle('hidden', !ativo);
-    if (ativo && !fr.getAttribute('src')) fr.setAttribute('src', fr.dataset.src + '?v=' + VERSAO_FERR + (k==='funcionarios' ? '#' + (S.funcAba||'horas') : ''));
+    if (ativo && !fr.getAttribute('src')) fr.setAttribute('src', fr.dataset.src + '?v=' + VERSAO_FERR);
   });
 }
-function abrirGrupoFunc(abrir){$('#grupo-func').setAttribute('aria-expanded', abrir ? 'true' : 'false');$('#sub-func').classList.toggle('hidden', !abrir);}
-$('#grupo-func').addEventListener('click', ()=>abrirGrupoFunc($('#grupo-func').getAttribute('aria-expanded')!=='true'));
-$('#sub-func').addEventListener('click', e=>{
-  const b = e.target.closest('[data-func-ir]'); if (!b) return;
-  S.funcAba = b.dataset.funcIr; S.aba = 'funcionarios'; S.confirmar = null; abrirGrupoFunc(true); fecharMenu(); render(true);
-  try { const fr = $('#fr-funcionarios'); if (fr.contentWindow && fr.contentWindow.mostrarAba) fr.contentWindow.mostrarAba(S.funcAba); } catch(e){}
-});
 function abrirGrupoFerr(abrir){
   const g = $('#grupo-ferr'); g.setAttribute('aria-expanded', abrir ? 'true' : 'false');
   $('#sub-ferr').classList.toggle('hidden', !abrir);
@@ -830,8 +817,6 @@ function render(focoBusca){
   });
   $('#titulo-aba').textContent = tituloAba(abaAtual);
   $('#abas').querySelectorAll('[data-ferr-ir]').forEach(b=>b.classList.toggle('ativa', abaAtual==='ferramentas' && b.dataset.ferrIr===S.ferr));
-  $('#grupo-func').classList.toggle('hidden', !S.eu.admin); if (!S.eu.admin) $('#sub-func').classList.add('hidden');
-  $('#abas').querySelectorAll('[data-func-ir]').forEach(b=>b.classList.toggle('ativa', abaAtual==='funcionarios' && b.dataset.funcIr===(S.funcAba||'horas')));
 
   const ativo = document.activeElement;
   const idFoco = ativo && ativo.id && ativo.id.startsWith('busca-') ? ativo.id : null;
