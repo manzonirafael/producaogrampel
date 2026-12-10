@@ -116,21 +116,22 @@ table.l{width:100%;border-collapse:collapse}
 .folha{width:210mm;height:297mm;margin:0 auto 14px;background:#fff;padding:8mm;box-shadow:0 2px 10px rgba(0,0,0,.12);display:flex;flex-direction:column}
 .folha .cabf{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--azul);padding-bottom:4px;margin-bottom:4mm}
 .folha .cabf h1{font-size:14px;color:var(--azul)}.folha .cabf span{color:var(--cinza);font-size:10px}.folha .cabf .pg{margin-left:auto}
-.blocos{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;flex:1;align-content:start}
+.blocos{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto;gap:4mm 3mm;flex:1;align-content:start}
+.folha,.folha *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ft{width:100%;border-collapse:collapse;table-layout:fixed}
 .ft th.nome{background:#3d7fc4;color:#fff;font-size:10px;font-style:italic;padding:3px 2px;border:1px solid #2a5f99;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ft th.col{background:#dfe9f6;color:#0b3d7a;font-size:8px;font-weight:600;padding:2px 0;border:1px solid #9db6d6}
-.ft td{border:1px solid #9db6d6;height:5mm;text-align:center;font-size:9px;padding:0;line-height:1}
+.ft td{border:1px solid #9db6d6;height:3.85mm;text-align:center;font-size:8px;padding:0;line-height:1}
 .ft td.dia{font-weight:700;font-style:italic;color:#0b3d7a}
 .ft tr.com td{background:#f4f8fd}.ft tr.com:nth-child(even) td{background:#e8f0fa}
 .ft tr.sab td{background:#7fb0e0;color:#062c57}.ft tr.fer td{background:#f6c98a;color:#6a3a00}
 .ft tr.l{cursor:pointer}.ft tr.l:hover td{outline:1.5px solid var(--azul);outline-offset:-1.5px}
-.ft td.h{font-weight:600}.ft td.tot{background:#22a05a!important;color:#fff;font-weight:700;font-size:10px;height:5.5mm;border-color:#178046}.ft td.vz{border:0;background:none!important}
+.ft td.h{font-weight:600}.ft td.tot{background:#22a05a!important;color:#fff;font-weight:700;font-size:10px;height:4.3mm;border-color:#178046}.ft td.vz{border:0;background:none!important}
 .ft sup{font-size:7px;color:#b42318}
 .folha .legf{display:flex;gap:10px;font-size:8.5px;color:var(--cinza);margin-top:3mm;flex-wrap:wrap}.folha .legf i{display:inline-block;width:9px;height:9px;border-radius:2px;vertical-align:-1px;margin-right:3px}
 .folha .ass{display:flex;gap:16mm;margin-top:5mm;font-size:9px;color:var(--cinza)}.folha .ass div{flex:1;border-top:1px solid #9db6d6;padding-top:2px;text-align:center}
 @page{size:A4 portrait;margin:0}
-@media print{.app{display:block}.excel{display:none!important}#folhas{display:block!important}.nav,.topo,#telaHoras,#telaCad,#modalRaiz,.toast{display:none!important}#folhas{background:#fff;padding:0;min-height:0}.folha{margin:0;box-shadow:none;page-break-after:always;break-after:page}.ft tr.l:hover td{outline:0}}
+@media print{html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#fff}.app{display:block}.excel{display:none!important}#folhas{display:block!important}.nav,.topo,#telaHoras,#telaCad,#modalRaiz,.toast{display:none!important}#folhas{background:#fff;padding:0;min-height:0}.folha{margin:0;box-shadow:none;page-break-after:always;break-after:page}.ft tr.l:hover td{outline:0}}
 </style>
 </head>
 <body>
@@ -210,7 +211,7 @@ table.l{width:100%;border-collapse:collapse}
   <div class="card">
    <h2>Funcionários <span style="margin-left:auto;font-size:12.5px;font-weight:500;color:var(--cinza)" id="cQt"></span></h2>
    <table class="l"><thead><tr><th>Nome</th><th>Função</th><th>Situação</th><th></th></tr></thead><tbody id="cLista"></tbody></table>
-   <p style="font-size:12px;color:var(--cinza);margin-top:8px">Quem sai da empresa fica inativo: some do lançamento, mas as horas antigas continuam no resumo.</p>
+   <p style="font-size:12px;color:var(--cinza);margin-top:8px">Inativo some do lançamento. Excluir tira da lista de vez; as horas que ele já tinha continuam só nas planilhas dos meses em que trabalhou.</p>
   </div>
  </div>
 </div>
@@ -348,8 +349,8 @@ function desenhar(){
    const ent=R.length?R[0].inicio.slice(0,5).replace(/^0/,''):'',sai=R.length?R[R.length-1].fim.slice(0,5).replace(/^0/,''):'';
    return '<tr class="l '+x.t+'" data-f="'+f.id+'" data-d="'+x.s+'" title="'+esc(x.n)+'"><td class="dia">'+x.d+'</td><td>'+ent+'</td><td>'+sai+'</td><td class="h">'+hm(m)+(R.length>1?'<sup title="'+R.length+' períodos no dia">'+R.length+'×</sup>':'')+'</td></tr>';}).join('');
   return '<table class="ft"><thead><tr><th class="nome" colspan="4" title="'+esc(f.nome)+'">'+esc(f.nome)+'</th></tr><tr><th class="col" style="width:20%">Dia</th><th class="col">Entrada</th><th class="col">Saída</th><th class="col">Horas</th></tr></thead><tbody>'+linhas+'<tr><td class="vz" colspan="3"></td><td class="tot">'+hm(tot)+'</td></tr></tbody></table>';};
- const pg=Math.ceil(F.length/4);let h='';
- for(let i=0;i<pg;i++){const g=F.slice(i*4,i*4+4);while(g.length<4)g.push(null);
+ const POR=6,pg=Math.ceil(F.length/POR);let h='';
+ for(let i=0;i<pg;i++){const g=F.slice(i*POR,i*POR+POR);while(g.length<POR)g.push(null);
   h+='<div class="folha"><div class="cabf"><h1>Horas extras — '+MESES[S.mes]+' '+S.ano+'</h1><span>Grampel Soluções Gráficas</span><span class="pg">Folha '+(i+1)+' de '+pg+'</span></div><div class="blocos">'+g.map(bloco).join('')+'</div><div class="legf"><span><i style="background:#e8f0fa;border:1px solid #9db6d6"></i>Dia comum</span><span><i style="background:#7fb0e0"></i>Sábado</span><span><i style="background:#f6c98a"></i>Feriado'+(fers?' ('+fers+')':'')+'</span><span>Domingos não entram · total do mês em verde · 2× = dois períodos no dia</span></div><div class="ass"><div>Conferido por</div><div>Data</div></div></div>';}
  $('folhas').innerHTML=h;
  $('excel').innerHTML=F.map(bloco).join('');
@@ -402,17 +403,24 @@ $('fecharAno').onclick=()=>{
 
 /* cadastro */
 function desenharCad(){
- const L=[...S.func].sort((a,b)=>(b.ativo-a.ativo)||a.nome.localeCompare(b.nome));
+ const L=S.func.filter(f=>!f.excluido).sort((a,b)=>(b.ativo-a.ativo)||a.nome.localeCompare(b.nome));
  $('cQt').textContent=S.func.filter(f=>f.ativo).length+' ativos';
- $('cLista').innerHTML=L.length?L.map(f=>'<tr><td><b>'+esc(f.nome)+'</b></td><td>'+esc(f.funcao||'—')+'</td><td><span class="tag '+(f.ativo?'at':'in')+'">'+(f.ativo?'Ativo':'Inativo')+'</span></td><td style="text-align:right;white-space:nowrap"><button type="button" class="btn peq" data-ed="'+f.id+'">Editar</button> <button type="button" class="btn peq" data-at="'+f.id+'">'+(f.ativo?'Inativar':'Reativar')+'</button></td></tr>').join(''):'<tr><td colspan="4" class="vazio">Nenhum funcionário cadastrado ainda.</td></tr>';
+ $('cLista').innerHTML=L.length?L.map(f=>'<tr><td><b>'+esc(f.nome)+'</b></td><td>'+esc(f.funcao||'—')+'</td><td><span class="tag '+(f.ativo?'at':'in')+'">'+(f.ativo?'Ativo':'Inativo')+'</span></td><td style="text-align:right;white-space:nowrap"><button type="button" class="btn peq" data-ed="'+f.id+'">Editar</button> <button type="button" class="btn peq" data-at="'+f.id+'">'+(f.ativo?'Inativar':'Reativar')+'</button>'+(f.ativo?'':' <button type="button" class="btn peq" style="color:#b42318;border-color:#f1c4c0" data-ex="'+f.id+'">Excluir</button>')+'</td></tr>').join(''):'<tr><td colspan="4" class="vazio">Nenhum funcionário cadastrado ainda.</td></tr>';
  $('cLista').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const f=S.func.find(x=>x.id===b.dataset.ed);S.edit=f.id;$('cNome').value=f.nome;$('cFunc').value=f.funcao||'';$('cTit').textContent='Editar funcionário';$('cOk').textContent='Salvar';$('cCancel').classList.remove('oculto');$('cNome').focus();});
+ $('cLista').querySelectorAll('[data-ex]').forEach(b=>b.onclick=async()=>{const f=S.func.find(x=>x.id===b.dataset.ex);
+  if(b.dataset.conf!=='1'){b.dataset.conf='1';b.textContent='Confirmar exclusão';return;}
+  const c=cliente();let r=await c.from('funcionarios').delete().eq('id',f.id);
+  if(r.error&&String(r.error.code)==='23503'){r=await c.from('funcionarios').update({excluido:true,ativo:false}).eq('id',f.id);if(!r.error)f.excluido=true;}
+  else if(!r.error)S.func=S.func.filter(x=>x.id!==f.id);
+  if(r.error){toast('Não consegui excluir.');return;}
+  if(S.edit===f.id)limparCad();toast(f.nome+' excluído do cadastro.');desenharCad();});
  $('cLista').querySelectorAll('[data-at]').forEach(b=>b.onclick=async()=>{const f=S.func.find(x=>x.id===b.dataset.at);try{await exec(cliente().from('funcionarios').update({ativo:!f.ativo}).eq('id',f.id));f.ativo=!f.ativo;S.sel.delete(f.id);}catch(e){toast('Não consegui alterar.');return;}desenharCad();});
 }
 function limparCad(){S.edit=null;$('cNome').value='';$('cFunc').value='';$('cTit').textContent='Novo funcionário';$('cOk').textContent='Cadastrar';$('cCancel').classList.add('oculto');$('cErro').textContent='';}
 $('cCancel').onclick=limparCad;
 $('cOk').onclick=async()=>{const nome=$('cNome').value.trim().replace(/\s+/g,' '),funcao=$('cFunc').value.trim();
  if(!nome){$('cErro').textContent='Digite o nome.';return;}
- if(S.func.some(f=>f.id!==S.edit&&f.nome.toLowerCase()===nome.toLowerCase())){$('cErro').textContent='Já existe um funcionário com esse nome.';return;}
+ if(S.func.some(f=>!f.excluido&&f.id!==S.edit&&f.nome.toLowerCase()===nome.toLowerCase())){$('cErro').textContent='Já existe um funcionário com esse nome.';return;}
  try{if(S.edit){await exec(cliente().from('funcionarios').update({nome,funcao}).eq('id',S.edit));}else{await exec(cliente().from('funcionarios').insert({nome,funcao}));}
   S.func=await exec(cliente().from('funcionarios').select('*').order('nome'));}catch(e){console.warn(e);$('cErro').textContent='Não consegui salvar.';return;}
  toast(S.edit?'Funcionário atualizado.':'Funcionário cadastrado.');limparCad();desenharCad();};
