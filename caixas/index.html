@@ -596,7 +596,20 @@ function analisarBandeja(A){
  const Y=med(prim),seg=[[esq],[dir],[cim],[bai]].map(([L])=>L.length>1?Math.abs(L[1]-L[0]):null).filter(v=>v!==null),dPar=seg.length?Math.max(0,Math.round((Y-med(seg))*100)/100):0;
  const papel=n=>n===0?'Y':n===1?'Y2':'fixo';
  const eixo=(menos,base0,base1,mais,pb)=>{const K=[...menos.slice().reverse(),base0,base1,...mais],R=[];menos.slice().reverse().forEach((v,i)=>R.push(papel(menos.length-1-i)));R.push(pb);mais.forEach((v,i)=>R.push(papel(i)));return {K,R};};
- return {ok:true,tipo:'bandeja',cut:A.cut,cre:A.cre,w:A.w,h:A.h,X:xb-xa,Z:yb-ya,Y,dPar,ex:eixo(esq,xa,xb,dir,'X'),ey:eixo(cim,ya,yb,bai,'Z'),motivo:''};
+ // abas de canto: presas numa ponta de parede por um vinco só; quando dobram, deitam ao longo da parede vizinha,
+ // então o comprimento delas acompanha a outra medida (aba presa na parede de cima/baixo → Z; na de lado → X)
+ const abas=[];let regs=[];try{regs=regioesFaca(A.cut,A.cre);}catch(e){}
+ // anel das paredes: a aba fica além da 1ª parede (os triângulos do canto dobrado ficam dentro dele e seguem a grade)
+ const anel=(L,a,b)=>[L.length?L[0]:a,L.length?L[0]:b],[topo]=anel(cim,ya),[pe]=anel(bai,yb),[esqA]=anel(esq,xa),[dirA]=anel(dir,xb);
+ regs.forEach(rg=>{const P=pontoInterno(rg.poly);if(!((P[0]<xa||P[0]>xb)&&(P[1]<ya||P[1]>yb)))return;
+  const ver=[],hor=[];
+  gv.forEach(g=>{if(Math.abs(g.c-xa)>3&&Math.abs(g.c-xb)>3)return;const pts=rg.poly.filter(q=>Math.abs(q[0]-g.c)<0.05);if(pts.length<2)return;const y0=Math.min(...pts.map(q=>q[1])),y1=Math.max(...pts.map(q=>q[1]));if(y1-y0>1&&cobre(g,y0,y1)>0.9)ver.push(g.c);});
+  gh.forEach(g=>{if(Math.abs(g.c-ya)>3&&Math.abs(g.c-yb)>3)return;const pts=rg.poly.filter(q=>Math.abs(q[1]-g.c)<0.05);if(pts.length<2)return;const x0=Math.min(...pts.map(q=>q[0])),x1=Math.max(...pts.map(q=>q[0]));if(x1-x0>1&&cobre(g,x0,x1)>0.9)hor.push(g.c);});
+  let y0r=1e9,y1r=-1e9,x0r=1e9,x1r=-1e9;rg.poly.forEach(q=>{x0r=Math.min(x0r,q[0]);x1r=Math.max(x1r,q[0]);y0r=Math.min(y0r,q[1]);y1r=Math.max(y1r,q[1]);});
+  const foraY=y1r<=topo+0.5||y0r>=pe-0.5,foraX=x1r<=esqA+0.5||x0r>=dirA-0.5;
+  if(ver.length===1&&!hor.length&&foraY)abas.push({eixo:'x',c:ver[0],poly:rg.poly.map(q=>[Math.round(q[0]*100)/100,Math.round(q[1]*100)/100])});
+  else if(hor.length===1&&!ver.length&&foraX)abas.push({eixo:'y',c:hor[0],poly:rg.poly.map(q=>[Math.round(q[0]*100)/100,Math.round(q[1]*100)/100])});});
+ return {ok:true,tipo:'bandeja',abas,abasV:1,cut:A.cut,cre:A.cre,w:A.w,h:A.h,X:xb-xa,Z:yb-ya,Y,dPar,ex:eixo(esq,xa,xb,dir,'X'),ey:eixo(cim,ya,yb,bai,'Z'),motivo:''};
 }
 function analisarCartucho(F){
  const B=limites(F.cut,F.cre),t=([x,y])=>[x-B.x0,y-B.y0];
@@ -643,7 +656,12 @@ function esticarBandeja(A,X,Z,Y,o){
    for(let i=0;i<n;i++)if(v<=K[i+1]){const w=K[i+1]-K[i],w2=NK[i+1]-NK[i],m=Math.min(3,w/4,w2/4);
     if(v-K[i]<=m)return NK[i]+(v-K[i]);if(K[i+1]-v<=m)return NK[i+1]-(K[i+1]-v);return NK[i]+m+(v-K[i]-m)*(w2-2*m)/(w-2*m);}
    return v;};};
- const fx=eixo(A.ex),fy=eixo(A.ey),f=([x,y])=>[fx(x),fy(y)],mp=L=>(L||[]).map(p=>p.map(f));
+ const fx=eixo(A.ex),fy=eixo(A.ey),kx=X/A.X,kz=Z/A.Z;
+ const abas=(A.abas||[]).map(a=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;a.poly.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);});return Object.assign({x0,y0,x1,y1},a);});
+ const naAba=q=>abas.find(a=>q[0]>=a.x0-0.05&&q[0]<=a.x1+0.05&&q[1]>=a.y0-0.05&&q[1]<=a.y1+0.05&&(dentro(q,a.poly)||a.poly.some((p,i)=>distSeg(q,a.poly[(i+a.poly.length-1)%a.poly.length],p)<0.05)));
+ const f=([x,y])=>{const a=abas.length?naAba([x,y]):null;if(!a)return [fx(x),fy(y)];
+  return a.eixo==='x'?[fx(a.c)+(x-a.c)*kz,fy(y)]:[fx(x),fy(a.c)+(y-a.c)*kx];};
+ const mp=L=>(L||[]).map(p=>p.map(f));
  const ix=A.ex.R.indexOf('X'),iy=A.ey.R.indexOf('Z'),x0=fx(A.ex.K[ix]),x1=fx(A.ex.K[ix+1]),y0=fy(A.ey.K[iy]),y1=fy(A.ey.K[iy+1]);
  const lab=[{t:'FUNDO',x:(x0+x1)/2,y:(y0+y1)/2-Math.min(Z*0.12,8)},{t:'X',x:(x0+x1)/2,y:y1-Math.min(Z*0.15,10),big:1},{t:'Z',x:x0+Math.min(X*0.08,10),y:(y0+y1)/2,big:1}];
  return {cut:mp(A.cut),cre:mp(A.cre),mc:mp(A.mc),ser:mp(A.ser),lab,pan:[{n:'FUNDO',x0,y0,x1,y1,seg:1}]};
@@ -666,7 +684,7 @@ function esticar(Mo,X,Z,Y,escala,o){
 }
 
 (function(){ // modelos salvos antes de a análise melhorar: tenta de novo
- try{const l=lerModelos();let mudou=false;l.forEach(m=>{if(m.analise&&!m.analise.ok&&m.analise.cut&&m.analise.cut.length){const A=analisarFaca({cut:m.analise.cut,cre:m.analise.cre||[]});if(A.ok){m.analise=Object.assign({},m.analise,A,{cut:m.analise.cut,cre:m.analise.cre,motivo:''});mudou=true;}}});if(mudou)gravarModelos(l);}catch(e){}
+ try{const l=lerModelos();let mudou=false;l.forEach(m=>{if(m.analise&&(!m.analise.ok||(m.analise.tipo==='bandeja'&&!m.analise.abasV))&&m.analise.cut&&m.analise.cut.length){const A=analisarFaca({cut:m.analise.cut,cre:m.analise.cre||[]});if(A.ok){m.analise=Object.assign({},m.analise,A,{cut:m.analise.cut,cre:m.analise.cre,motivo:''});mudou=true;}}});if(mudou)gravarModelos(l);}catch(e){}
 })();
 function modeloPorId(id){return lerModelos().find(m=>m.id===id);}
 function gerar(o){
