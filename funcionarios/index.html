@@ -102,7 +102,7 @@ table.l{width:100%;border-collapse:collapse}
 .res-it b{font-size:14px}.res-it small{display:block;color:var(--cinza);font-size:11px;font-weight:400}
 .res-it.zero b{color:var(--cinza);font-weight:500}
 .fechado{background:var(--ambar-claro);color:var(--ambar);border:1px solid #f2d3a3;border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:10px}
-.login{max-width:340px;margin:12vh auto;padding:24px;border:1px solid var(--linha);border-radius:14px}
+.tela-login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--azul);padding:24px;overflow:auto}.tela-login.oculto{display:none}.caixa-login{width:100%;max-width:380px;text-align:center}.caixa-login img{width:260px;max-width:80%;margin-bottom:26px}.login{background:#fff;border-radius:16px;padding:26px 24px;text-align:left;box-shadow:0 20px 50px rgba(0,0,0,.25)}.login h2{margin:0 0 2px;font-size:19px}.lg-sub{margin:0 0 16px;color:var(--cinza);font-size:14px}.login .btn{padding:12px}
 .nav-tit{font-size:12px;font-weight:700;color:var(--azul);text-transform:uppercase;letter-spacing:.4px;margin:2px 6px 10px}
 .nav-it{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;padding:9px 10px;border-radius:8px;cursor:pointer;font-weight:500;color:var(--tinta);text-align:left;margin-bottom:2px}
 .nav-it svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -164,7 +164,7 @@ table.l{width:100%;border-collapse:collapse}
 </div>
 <div id="carregando" class="aviso">Carregando…</div>
 <div id="semAcesso" class="aviso oculto">Este usuário não tem acesso a Funcionários e horas extras. Peça a um administrador para liberar em Usuários.</div>
-<form class="login oculto" id="login" autocomplete="on"><img src="../icons/logo.png" alt="Grampel" style="height:44px;display:block;margin:0 auto 14px"><h2 style="font-size:16px;text-align:center;margin-bottom:14px">Horas extras</h2><div class="f"><label for="lgU">Usuário</label><input id="lgU" autocomplete="username"></div><div class="f" style="margin-top:8px"><label for="lgS">Senha</label><input id="lgS" type="password" autocomplete="current-password"></div><div class="erro" id="lgErro"></div><button type="submit" class="btn pri" style="width:100%">Entrar</button><p style="font-size:12px;color:var(--cinza);margin-top:10px;text-align:center">Use o mesmo usuário e senha do sistema Grampel.</p></form>
+<div class="tela-login oculto" id="telaLogin"><div class="caixa-login"><img src="../icons/logo.png" alt="Grampel Soluções Gráficas"><form class="login" id="login" autocomplete="on"><h2>Horas extras</h2><p class="lg-sub">Funcionários</p><div class="f"><label for="lgU">Usuário</label><input id="lgU" autocomplete="username"></div><div class="f" style="margin-top:8px"><label for="lgS">Senha</label><input id="lgS" type="password" autocomplete="current-password"></div><div class="erro" id="lgErro"></div><button type="submit" class="btn pri" style="width:100%">Entrar</button><p style="font-size:12px;color:var(--cinza);margin-top:10px;text-align:center">Use o mesmo usuário e senha do sistema Grampel.</p></form></div></div>
 
 <div class="wrap oculto" id="telaHoras">
  <div class="lanc">
@@ -256,7 +256,7 @@ async function iniciar(){
  if(!c){$('carregando').textContent='Sem conexão com o sistema.';return;}
  try{
   const ses=(await c.auth.getSession()).data.session;
-  if(!ses){$('carregando').classList.add('oculto');if(window.parent===window){$('login').classList.remove('oculto');$('nav').classList.add('oculto');$('app').style.gridTemplateColumns='1fr';setTimeout(()=>$('lgU').focus(),0);}else $('semAcesso').classList.remove('oculto');return;}
+  if(!ses){$('carregando').classList.add('oculto');if(window.parent===window){$('telaLogin').classList.remove('oculto');$('nav').classList.add('oculto');$('app').style.gridTemplateColumns='1fr';setTimeout(()=>$('lgU').focus(),0);}else $('semAcesso').classList.remove('oculto');return;}
   const pf=(await exec(c.from('perfis').select('nome,admin,horas_extras').eq('id',ses.user.id)))[0];
   S.admin=!!(pf&&pf.admin);
   if(!pf||!(pf.admin||pf.horas_extras)){$('carregando').classList.add('oculto');$('semAcesso').classList.remove('oculto');if(window.parent===window){$('navPe').classList.remove('oculto');$('quem').textContent=pf?pf.nome:'';}return;}
