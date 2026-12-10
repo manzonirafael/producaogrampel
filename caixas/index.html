@@ -163,6 +163,7 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 </div>
 <div class="sec" id="secMedidas"><h2>MEDIDAS INTERNAS (mm)</h2>
 <div class="g3" id="medBox"><div class="f"><label>X · frente</label><input id="X" inputmode="decimal" value="80"></div><div class="f"><label>Z · lateral</label><input id="Z" inputmode="decimal" value="40"></div><div class="f"><label>Y · altura</label><input id="Y" inputmode="decimal" value="120"></div></div>
+<div class="g3 oculto" id="parBox"><div class="f"><label>Desconto parede dupla</label><input id="dPar" inputmode="decimal" value="1"></div></div>
 <div class="g3 oculto" id="escBox"><div class="f"><label>Escala (%)</label><input id="escala" inputmode="decimal" value="100"></div></div>
 </div>
 <div class="sec fam-cart" id="secPapel"><h2>PAPEL E COMPENSAÇÕES (mm)</h2>
@@ -547,7 +548,33 @@ function lerSVG(txt){
 function simplificar(p,tol){if(p.length<3)return p;const keep=new Uint8Array(p.length);keep[0]=keep[p.length-1]=1;const pilha=[[0,p.length-1]];
  while(pilha.length){const [i,j]=pilha.pop();const [x1,y1]=p[i],[x2,y2]=p[j],dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1e-9;let m=-1,k=-1;for(let q=i+1;q<j;q++){const d=l<1e-6?Math.hypot(p[q][0]-x1,p[q][1]-y1):Math.abs(dy*p[q][0]-dx*p[q][1]+x2*y1-y2*x1)/l;if(d>m){m=d;k=q;}}if(m>tol){keep[k]=1;pilha.push([i,k],[k,j]);}}
  return p.filter((_,i)=>keep[i]);}
-function analisarFaca(F){
+function analisarFaca(F){const A=analisarCartucho(F);if(A.ok)return A;const B=analisarBandeja(A);return B.ok?B:A;}
+// bandeja: fundo retangular de vincos no meio (X × Z) e paredes em volta (Y); a 2ª faixa de cada lado é a parede dupla
+function analisarBandeja(A){
+ const V=[],H=[];
+ A.cre.forEach(p=>{for(let k=1;k<p.length;k++){const [a,b]=p[k-1],[x,y]=p[k];if(Math.abs(x-a)<0.3&&Math.abs(y-b)>2)V.push({c:(a+x)/2,i0:Math.min(b,y),i1:Math.max(b,y)});else if(Math.abs(y-b)<0.3&&Math.abs(x-a)>2)H.push({c:(b+y)/2,i0:Math.min(a,x),i1:Math.max(a,x)});}});
+ const agrupar=L=>{const gr=[];L.sort((a,b)=>a.c-b.c).forEach(v=>{const g=gr.find(g=>Math.abs(g.c-v.c)<0.6);if(g)g.iv.push([v.i0,v.i1]);else gr.push({c:v.c,iv:[[v.i0,v.i1]]});});return gr;};
+ const cobre=(g,a,b)=>{const iv=g.iv.map(([p,q])=>[Math.max(p,a),Math.min(q,b)]).filter(([p,q])=>q>p).sort((u,v)=>u[0]-v[0]);let s=0,fim=-1e9;iv.forEach(([p,q])=>{if(p>fim){s+=q-p;fim=q;}else if(q>fim){s+=q-fim;fim=q;}});return s/(b-a);};
+ const gv=agrupar(V),gh=agrupar(H);let best=null;
+ for(let i=0;i<gv.length;i++)for(let j=i+1;j<gv.length;j++)for(let k=0;k<gh.length;k++)for(let l=k+1;l<gh.length;l++){
+  const xa=gv[i].c,xb=gv[j].c,ya=gh[k].c,yb=gh[l].c,ar=(xb-xa)*(yb-ya);if(xb-xa<5||yb-ya<5||(best&&ar<=best.ar))continue;
+  if(!(cobre(gv[i],ya,yb)>0.95&&cobre(gv[j],ya,yb)>0.95&&cobre(gh[k],xa,xb)>0.95&&cobre(gh[l],xa,xb)>0.95))continue;
+  // o fundo é um painel só: nenhum vinco o atravessa
+  if(gv.some(g=>g.c>xa+0.5&&g.c<xb-0.5&&cobre(g,ya,yb)>0.5)||gh.some(g=>g.c>ya+0.5&&g.c<yb-0.5&&cobre(g,xa,xb)>0.5))continue;
+  best={xa,xb,ya,yb,ar};}
+ if(!best)return {ok:false};
+ const {xa,xb,ya,yb}=best;
+ const lado=(gr,a0,a1,de,ate,sinal)=>gr.filter(g=>(g.c-de)*sinal>0.5&&cobre(g,a0,a1)>0.8).map(g=>g.c).sort((p,q)=>(p-q)*sinal);
+ const esq=lado(gv,ya,yb,xa,0,-1),dir=lado(gv,ya,yb,xb,0,1),cim=lado(gh,xa,xb,ya,0,-1),bai=lado(gh,xa,xb,yb,0,1);
+ const prim=[[esq,xa],[dir,xb],[cim,ya],[bai,yb]].filter(([L])=>L.length).map(([L,b])=>Math.abs(L[0]-b));
+ if(prim.length<2)return {ok:false};
+ const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)];};
+ const Y=med(prim),seg=[[esq],[dir],[cim],[bai]].map(([L])=>L.length>1?Math.abs(L[1]-L[0]):null).filter(v=>v!==null),dPar=seg.length?Math.max(0,Math.round((Y-med(seg))*100)/100):0;
+ const papel=n=>n===0?'Y':n===1?'Y2':'fixo';
+ const eixo=(menos,base0,base1,mais,pb)=>{const K=[...menos.slice().reverse(),base0,base1,...mais],R=[];menos.slice().reverse().forEach((v,i)=>R.push(papel(menos.length-1-i)));R.push(pb);mais.forEach((v,i)=>R.push(papel(i)));return {K,R};};
+ return {ok:true,tipo:'bandeja',cut:A.cut,cre:A.cre,w:A.w,h:A.h,X:xb-xa,Z:yb-ya,Y,dPar,ex:eixo(esq,xa,xb,dir,'X'),ey:eixo(cim,ya,yb,bai,'Z'),motivo:''};
+}
+function analisarCartucho(F){
  const B=limites(F.cut,F.cre),t=([x,y])=>[x-B.x0,y-B.y0];
  const cut=F.cut.map(p=>simplificar(p.map(t),0.03)),cre=F.cre.map(p=>simplificar(p.map(t),0.03));
  const verts=[];
@@ -585,9 +612,22 @@ function compensarPartes(A,f,o,ybN){
   if(r.papel==='tampa')nd=dist*(r.d+cT)/r.d;else if(r.papel==='seg')nd=dist+cT;else nd=dist*Math.max(r.d-(r.papel==='po'?cP:cF),0.5)/r.d;
   return [p[0],r.dobra+r.lado*nd];};
 }
+function esticarBandeja(A,X,Z,Y,o){
+ const d=o&&o.dPar>=0?o.dPar:(A.dPar||0),nova={X,Z,Y,Y2:Math.max(Y-d,1)};
+ const eixo=({K,R})=>{const NK=[K[0]];R.forEach((r,i)=>NK.push(NK[i]+(r==='fixo'?K[i+1]-K[i]:r==='X'||r==='Z'?nova[r]:nova[r])));
+  return v=>{const n=K.length-1;if(v<=K[0])return v;if(v>=K[n])return NK[n]+(v-K[n]);
+   for(let i=0;i<n;i++)if(v<=K[i+1]){const w=K[i+1]-K[i],w2=NK[i+1]-NK[i],m=Math.min(3,w/4,w2/4);
+    if(v-K[i]<=m)return NK[i]+(v-K[i]);if(K[i+1]-v<=m)return NK[i+1]-(K[i+1]-v);return NK[i]+m+(v-K[i]-m)*(w2-2*m)/(w-2*m);}
+   return v;};};
+ const fx=eixo(A.ex),fy=eixo(A.ey),f=([x,y])=>[fx(x),fy(y)],mp=L=>(L||[]).map(p=>p.map(f));
+ const ix=A.ex.R.indexOf('X'),iy=A.ey.R.indexOf('Z'),x0=fx(A.ex.K[ix]),x1=fx(A.ex.K[ix+1]),y0=fy(A.ey.K[iy]),y1=fy(A.ey.K[iy+1]);
+ const lab=[{t:'FUNDO',x:(x0+x1)/2,y:(y0+y1)/2-Math.min(Z*0.12,8)},{t:'X',x:(x0+x1)/2,y:y1-Math.min(Z*0.15,10),big:1},{t:'Z',x:x0+Math.min(X*0.08,10),y:(y0+y1)/2,big:1}];
+ return {cut:mp(A.cut),cre:mp(A.cre),mc:mp(A.mc),ser:mp(A.ser),lab,pan:[{n:'FUNDO',x0,y0,x1,y1,seg:1}]};
+}
 function esticar(Mo,X,Z,Y,escala,o){
  const A=Mo.analise;
  if(!A.ok){const k=(escala||100)/100;const f=([x,y])=>[x*k,y*k];return {cut:A.cut.map(p=>p.map(f)),cre:A.cre.map(p=>p.map(f)),mc:(A.mc||[]).map(p=>p.map(f)),ser:(A.ser||[]).map(p=>p.map(f)),lab:[],pan:[]};}
+ if(A.tipo==='bandeja')return esticarBandeja(A,X,Z,Y,o);
  const kx=[X/A.X,Z/A.Z,X/A.X,Z/A.Z],xs=A.xs,nx=[xs[0]];for(let k=0;k<4;k++)nx.push(nx[k]+(xs[k+1]-xs[k])*kx[k]);
  const kz=Z/A.Z,ky=Y/A.Y;
  const fx=x=>{if(x<=xs[0])return x;if(x>=xs[4])return nx[4]+(x-xs[4]);for(let k=0;k<4;k++)if(x<=xs[k+1])return nx[k]+(x-xs[k])*kx[k];return x;};
@@ -602,7 +642,7 @@ function esticar(Mo,X,Z,Y,escala,o){
 }
 
 (function(){ // modelos salvos antes de a análise melhorar: tenta de novo
- try{const l=lerModelos();let mudou=false;l.forEach(m=>{if(m.analise&&!m.analise.ok&&m.analise.cut&&m.analise.cut.length){const A=analisarFaca({cut:m.analise.cut,cre:m.analise.cre||[]});if(A.ok){m.analise=Object.assign({},m.analise,{ok:true,xs:A.xs,yt:A.yt,yb:A.yb,X:A.X,Z:A.Z,Y:A.Y,pan:A.pan,motivo:''});mudou=true;}}});if(mudou)gravarModelos(l);}catch(e){}
+ try{const l=lerModelos();let mudou=false;l.forEach(m=>{if(m.analise&&!m.analise.ok&&m.analise.cut&&m.analise.cut.length){const A=analisarFaca({cut:m.analise.cut,cre:m.analise.cre||[]});if(A.ok){m.analise=Object.assign({},m.analise,A,{cut:m.analise.cut,cre:m.analise.cre,motivo:''});mudou=true;}}});if(mudou)gravarModelos(l);}catch(e){}
 })();
 function modeloPorId(id){return lerModelos().find(m=>m.id===id);}
 function gerar(o){
@@ -643,7 +683,7 @@ function padroes(){const e=esp()||0;if(!manual.cT)$('cT').value=fm(e);if(!manual
 function ler(){
  const v=id=>num($(id).value);
  const o={mod:$('mod').value,X:v('X'),Y:v('Y'),Z:v('Z'),g:v('G'),e:esp(),cT:v('cT')||0,cP:v('cP')||0,cF:v('cF')||0,T:v('T'),gF:$('gForma').value,tF:$('tForma').value,pF:$('pForma').value,trava:$('trava').value,cantoF:$('cantoF').value,gA1:v('gA1')||0,gA2:v('gA2')||0,
-  jan:$('jan').checked,jW:v('jW')||0,jH:v('jH')||0,jR:v('jR')||0,escala:v('escala')||100};
+  jan:$('jan').checked,jW:v('jW')||0,jH:v('jH')||0,jR:v('jR')||0,escala:v('escala')||100,dPar:$('dPar').value.trim()===''?-1:v('dPar')};
  const MoH=CART.includes(o.mod)?null:modeloPorId(o.mod.slice(2)),hib=!!(MoH&&MoH.analise.ok&&MoH.analise.sistema);
  if(CART.includes(o.mod)||hib){
   if(!(o.X>0&&o.Y>0&&o.Z>0))return {erro:'Preencha as medidas com números maiores que zero.'};
@@ -1172,10 +1212,11 @@ function ajustarCampos(){
  $('janBox').classList.toggle('oculto',!$('jan').checked);
  $('bExcluir').classList.toggle('oculto',cart0);
  $('custBox').classList.toggle('oculto',cart0);
+ $('parBox').classList.toggle('oculto',!(Mo&&Mo.analise.ok&&Mo.analise.tipo==='bandeja'));
  $('secPapel').classList.toggle('oculto',!(cart||(Mo&&Mo.analise.ok&&Mo.analise.partes)));
  $('medBox').classList.toggle('oculto',!cart&&!(Mo&&Mo.analise.ok));
  $('escBox').classList.toggle('oculto',cart||!!(Mo&&Mo.analise.ok));
- if(Mo)$('custBox').innerHTML=hib?'Modelo do sistema feito do seu desenho: colagem, tampa, abas de pó e compensações usam as opções abaixo, como no Fundo automático'+(Mo.analise.sistema.fundo==='desenho'||Mo.analise.sistema.topo==='desenho'?'; o '+(Mo.analise.sistema.fundo==='desenho'?'fundo':'topo')+' vem do desenho e acompanha X e Z (a "Folga do fundo" encolhe a profundidade)':'')+'. Original: '+fm(Mo.analise.X)+' × '+fm(Mo.analise.Z)+' × '+fm(Mo.analise.Y)+' mm.':Mo.analise.ok&&Mo.analise.partes?'Modelo com partes marcadas. Para outras medidas, o sistema estica os painéis X e Z e a altura Y, e aplica as compensações do papel: a tampa cresce o valor de "Tampa", as abas de pó encolhem a "Folga abas de pó" e o fundo encolhe a "Folga do fundo". Original: '+fm(Mo.analise.X)+' × '+fm(Mo.analise.Z)+' × '+fm(Mo.analise.Y)+' mm.':Mo.analise.ok?'Modelo importado. Para outras medidas, o sistema estica os painéis X e Z e a altura Y; as abas de cima e de baixo acompanham o Z. Ângulos podem mudar um pouco quando X e Z mudam em proporções diferentes. Original: '+fm(Mo.analise.X)+' × '+fm(Mo.analise.Z)+' × '+fm(Mo.analise.Y)+' mm.':'Modelo importado sem os 4 painéis reconhecidos: dá para usar no tamanho original ou mudar a escala.';
+ if(Mo)$('custBox').innerHTML=Mo.analise.ok&&Mo.analise.tipo==='bandeja'?'Bandeja: X é a largura do fundo, Z a profundidade e Y a altura da parede. A parede dupla fica Y menos o desconto. Abas e travas da ponta mantêm a medida desenhada. Original: '+fm(Mo.analise.X)+' × '+fm(Mo.analise.Z)+' × '+fm(Mo.analise.Y)+' mm.':hib?'Modelo do sistema feito do seu desenho: colagem, tampa, abas de pó e compensações usam as opções abaixo, como no Fundo automático'+(Mo.analise.sistema.fundo==='desenho'||Mo.analise.sistema.topo==='desenho'?'; o '+(Mo.analise.sistema.fundo==='desenho'?'fundo':'topo')+' vem do desenho e acompanha X e Z (a "Folga do fundo" encolhe a profundidade)':'')+'. Original: '+fm(Mo.analise.X)+' × '+fm(Mo.analise.Z)+' × '+fm(Mo.analise.Y)+' mm.':Mo.analise.ok&&Mo.analise.partes?'Modelo com partes marcadas. Para outras medidas, o sistema estica os painéis X e Z e a altura Y, e aplica as compensações do papel: a tampa cresce o valor de "Tampa", as abas de pó encolhem a "Folga abas de pó" e o fundo encolhe a "Folga do fundo". Original: '+fm(Mo.analise.X)+' × '+fm(Mo.analise.Z)+' × '+fm(Mo.analise.Y)+' mm.':Mo.analise.ok?'Modelo importado. Para outras medidas, o sistema estica os painéis X e Z e a altura Y; as abas de cima e de baixo acompanham o Z. Ângulos podem mudar um pouco quando X e Z mudam em proporções diferentes. Original: '+fm(Mo.analise.X)+' × '+fm(Mo.analise.Z)+' × '+fm(Mo.analise.Y)+' mm.':'Modelo importado sem os 4 painéis reconhecidos: dá para usar no tamanho original ou mudar a escala.';
 }
 function trocarVista(v){
  vista=v;
@@ -1219,7 +1260,7 @@ let confirmaPend=0;function confirmarExcluir(){const agora=Date.now();if(agora-c
 $('esp').addEventListener('change',()=>{$('espOutraBox').classList.toggle('oculto',$('esp').value!=='outra');padroes();desenhar();});
 $('espOutra').addEventListener('input',()=>{padroes();desenhar();});
 $('restaurar').onclick=()=>{manual={cT:false,cP:false,cF:false};padroes();desenhar();};
-$('mod').addEventListener('input',()=>{const m=$('mod').value;if(!CART.includes(m)){const Mo=modeloPorId(m.slice(2));if(Mo&&Mo.analise.ok){$('X').value=fm(Mo.analise.X);$('Z').value=fm(Mo.analise.Z);$('Y').value=fm(Mo.analise.Y);const S=Mo.analise.sistema;if(S){if(S.G)$('G').value=fm(S.G);if(S.T)$('T').value=fm(S.T);}}}});
+$('mod').addEventListener('input',()=>{const m=$('mod').value;if(!CART.includes(m)){const Mo=modeloPorId(m.slice(2));if(Mo&&Mo.analise.ok){$('X').value=fm(Mo.analise.X);$('Z').value=fm(Mo.analise.Z);$('Y').value=fm(Mo.analise.Y);if(Mo.analise.tipo==='bandeja')$('dPar').value=fm(Mo.analise.dPar||0);const S=Mo.analise.sistema;if(S){if(S.G)$('G').value=fm(S.G);if(S.T)$('T').value=fm(S.T);}}}});
 ['mod','cantoF','X','Y','Z','escala','G','gForma','gA1','gA2','T','tForma','pForma','trava','cotas','jan','jW','jH','jR','papel','pW','pH','pincaLado','pinca','margem','gap','sentido','modoEnc'].forEach(id=>$(id).addEventListener('input',()=>{ajustarCampos();if(vista==='3d'){d3.t=0;d3.alvo=0;}desenhar();}));
 $('papel').addEventListener('input',()=>$('papelOutro').classList.toggle('oculto',$('papel').value!=='outro'));
 document.querySelectorAll('[data-vista]').forEach(b=>b.onclick=()=>trocarVista(b.dataset.vista));
@@ -2183,6 +2224,7 @@ function edModeloIni(){
  const R=edPorTipo();$('err').textContent='';
  if(!R.c.length||!R.v.length){$('err').textContent='Para virar modelo, a faca precisa ter traços de Corte e de Vinco.';return;}
  const L=limites(R.c,R.v),A=analisarFaca({cut:R.c,cre:R.v});
+ if(A.ok&&A.tipo==='bandeja'){$('err').textContent='Essa faca é uma bandeja: use "Salvar como nova faca". Ela já muda de medida (X, Z e Y) sem precisar marcar as partes.';return;}
  if(!A.ok){$('err').textContent='Não achei os 4 painéis da caixa (X, Z, X, Z): '+A.motivo+' Confira se os vincos verticais vão de cima a baixo do corpo.';return;}
  let regs;try{regs=regioesFaca(R.c,R.v);}catch(e){regs=[];}
  if(!regs.length){$('err').textContent='Não consegui separar as áreas da faca. Confira se os cortes fecham o contorno.';return;}
