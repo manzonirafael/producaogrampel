@@ -31,7 +31,7 @@ aside{width:var(--side);flex:none;background:#fff;border-right:1px solid var(--l
 aside h2{font:700 17px Inter,sans-serif;margin:0 0 2px}
 aside p.sub{margin:0 0 16px;color:var(--mut);font-size:13px}
 aside h3{font:600 12px Inter,sans-serif;color:var(--mut);margin:18px 0 8px;text-transform:none;letter-spacing:0}
-.wrap{flex:1;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:20px;padding:20px max(2vw,14px);max-width:1200px;margin:0 auto}
+.wrap{flex:1;display:flex;flex-direction:column;gap:18px;max-width:760px!important;padding:20px max(2vw,14px);max-width:1200px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .card h2{font:600 15px Inter,sans-serif;margin:0 0 14px;color:var(--mut)}
 .f{margin-bottom:12px}
@@ -63,8 +63,19 @@ aside h3{font:600 12px Inter,sans-serif;color:var(--mut);margin:18px 0 8px;text-
 .et .qtd{display:flex;justify-content:space-between;align-items:baseline}
 .et .num{font-size:calc(11pt*var(--k))}
 .et .vazio{color:#b8bec9}
+.oculto{display:none!important}
+header{gap:0}.abas{display:flex;align-items:center;flex:1;justify-content:center;gap:0}
+.aba{background:none;border:0;color:rgba(255,255,255,.72);font:700 17px Inter,sans-serif;padding:10px 26px;cursor:pointer;border-radius:10px}.aba:hover{color:#fff;background:rgba(255,255,255,.1)}.aba.on{color:#fff}
+.abas i{width:1px;height:24px;background:rgba(255,255,255,.55)}
+.card h2 small{font:400 13px Inter,sans-serif;color:var(--mut);margin-left:6px}
+.lin{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.lin input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:16px Inter,sans-serif}
+.tam{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.tam button{width:36px;height:42px;border:0;background:#f4f6fa;font:700 15px Inter,sans-serif;color:var(--azul);cursor:pointer}.tam button:hover{background:#e6ecf6}
+.tam span{width:52px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.lin .rm{width:32px;height:32px;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;border-radius:8px}.lin .rm:hover{background:#fdecea;color:#c62828}
 .livre-box{margin-top:16px}.livre-box summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:10px;font:600 15px Inter,sans-serif;color:var(--ink)}.livre-box summary::-webkit-details-marker{display:none}.livre-box summary:before{content:'▸';color:var(--mut);transition:transform .15s}.livre-box[open] summary:before{transform:rotate(90deg)}.livre-box summary small{font:400 13px Inter,sans-serif;color:var(--mut)}
-.et.livre{justify-content:center}.et .ltxt{font-size:calc(30pt*var(--k));white-space:pre-line;overflow-wrap:anywhere;line-height:1.12}.et .ltxt.ph{color:#b8bec9}
+.et.livre{justify-content:center}.et .ltxt div{overflow-wrap:anywhere;line-height:1.12}.et .ltxt.ph{color:#b8bec9}
 #impressao{display:none}
 @media(max-width:880px){.wrap{grid-template-columns:minmax(0,1fr)}.prev-box{order:-1}}
 @media(max-width:700px){aside{position:fixed;left:0;top:64px;z-index:4;box-shadow:0 10px 30px rgba(0,0,0,.2)}}
@@ -81,8 +92,7 @@ aside h3{font:600 12px Inter,sans-serif;color:var(--mut);margin:18px 0 8px;text-
 <body class="fechado">
 <header>
 <button class="menu-btn" id="menu" aria-label="Abrir configurações" title="Configurações">&#9776;</button>
-<img src="icons/icon-192.png" alt="">
-<h1>Gerar etiquetas</h1>
+<nav class="abas" aria-label="Tipo de etiqueta"><button type="button" class="aba on" data-t="serv">Etiqueta de Serviços</button><i></i><button type="button" class="aba" data-t="livre">Etiqueta Livre</button></nav>
 </header>
 
 <div class="layout">
@@ -122,8 +132,10 @@ aside h3{font:600 12px Inter,sans-serif;color:var(--mut);margin:18px 0 8px;text-
 </aside>
 
 <div class="wrap">
-<div class="col-esq">
-<div class="card">
+<div class="prev-box">
+<div class="stage" id="stage"><div id="scaler" style="transform-origin:center center"></div></div>
+<div class="legenda" id="leg"></div>
+<div class="card" id="formServ">
 <h2>Dados da etiqueta</h2>
 <div class="f"><label for="data">Data</label><input id="data" type="date"></div>
 <div class="f"><label for="cli">Nome do cliente</label><input id="cli" autocomplete="off"></div>
@@ -138,23 +150,19 @@ aside h3{font:600 12px Inter,sans-serif;color:var(--mut);margin:18px 0 8px;text-
 <div style="height:8px"></div>
 <button class="btn btn-sec" id="limpar">Limpar campos</button>
 </div>
-<details class="card livre-box" id="livre">
-<summary><span>Etiqueta livre</span><small>sem logo, escreva o que quiser</small></summary>
-<div style="margin-top:14px">
-<div class="f"><label for="livTxt">Texto da etiqueta</label><textarea id="livTxt" rows="5" placeholder="Digite aqui o texto da etiqueta"></textarea></div>
-<div class="dois">
+<div class="card oculto" id="formLivre">
+<h2>Etiqueta livre <small>sem logo, escreva o que quiser</small></h2>
+<div id="linhasLiv"></div>
+<button type="button" class="link" id="addLinha">+ Adicionar linha</button>
+<div class="dois" style="margin-top:14px">
 <div class="f"><label for="livQt">Quantas etiquetas</label><input id="livQt" inputmode="numeric" value="1" autocomplete="off"></div>
 <div class="f"><label for="livAl">Alinhamento</label><select id="livAl"><option value="center" selected>Centralizado</option><option value="left">À esquerda</option></select></div>
 </div>
 <p class="err" id="errLiv"></p>
 <button class="btn btn-pri" id="imprimirLiv">Imprimir etiqueta livre</button>
+<div style="height:8px"></div>
+<button class="btn btn-sec" id="limparLiv">Limpar campos</button>
 </div>
-</details>
-</div>
-
-<div class="prev-box">
-<div class="stage" id="stage"><div id="scaler" style="transform-origin:center center"></div></div>
-<div class="legenda" id="leg"></div>
 </div>
 </div>
 </div>
@@ -190,10 +198,20 @@ function pacotes(){
  const cheios=Math.floor(q/p),resto=q%p;
  return {q,p,cheios,resto,total:cheios+(resto?1:0)};
 }
-const livre=()=>$('livre').open;
+let aba='serv';const livre=()=>aba==='livre';
+let LIN=[{t:'',p:28}];
+function desenharLinhas(){
+ $('linhasLiv').innerHTML=LIN.map((l,i)=>'<div class="lin"><input data-i="'+i+'" value="'+esc(l.t)+'" placeholder="'+(i?'Linha '+(i+1):'Digite o texto')+'" aria-label="Texto da linha '+(i+1)+'"><div class="tam"><button type="button" data-m="'+i+'" title="Diminuir fonte" aria-label="Diminuir fonte">A−</button><span>'+l.p+' pt</span><button type="button" data-p="'+i+'" title="Aumentar fonte" aria-label="Aumentar fonte">A+</button></div>'+(LIN.length>1?'<button type="button" class="rm" data-r="'+i+'" title="Remover linha" aria-label="Remover linha">×</button>':'<span style="width:32px"></span>')+'</div>').join('');
+ $('linhasLiv').querySelectorAll('input').forEach(x=>{x.oninput=()=>{LIN[+x.dataset.i].t=x.value;atualizar();};x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const i=+x.dataset.i;LIN.splice(i+1,0,{t:'',p:LIN[i].p});desenharLinhas();atualizar();$('linhasLiv').querySelector('[data-i="'+(i+1)+'"]').focus();}};});
+ const passo=p=>p<12?1:p<36?2:4;
+ $('linhasLiv').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const l=LIN[+b.dataset.m];l.p=Math.max(6,l.p-passo(l.p-1));desenharLinhas();atualizar();});
+ $('linhasLiv').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const l=LIN[+b.dataset.p];l.p=Math.min(120,l.p+passo(l.p));desenharLinhas();atualizar();});
+ $('linhasLiv').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{LIN.splice(+b.dataset.r,1);desenharLinhas();atualizar();});
+}
 function etiquetaLivre(k){
- const [w,h]=tamanho(),m=parseFloat(String($('mg').value).replace(',','.'))||0,t=$('livTxt').value.replace(/\s+$/,'');
- return '<div class="et livre" style="--h:'+h+'mm;--k:'+k+';width:'+w+'mm;height:'+h+'mm;padding:'+m+'mm;text-align:'+($('livAl').value==='left'?'left':'center')+';font-family:'+esc(fonteCss())+';font-weight:'+($('negrito').checked?'700':'400')+'"><div class="ltxt'+(t?'':' ph')+'">'+(t?esc(t):'Seu texto aqui')+'</div></div>';
+ const [w,h]=tamanho(),m=parseFloat(String($('mg').value).replace(',','.'))||0,tem=LIN.some(l=>l.t.trim());
+ const t=tem?LIN.map(l=>'<div style="font-size:calc('+l.p+'pt*var(--k))">'+(esc(l.t)||'&nbsp;')+'</div>').join(''):'<div style="font-size:calc(28pt*var(--k))">Seu texto aqui</div>';
+ return '<div class="et livre" style="--h:'+h+'mm;--k:'+k+';width:'+w+'mm;height:'+h+'mm;padding:'+m+'mm;text-align:'+($('livAl').value==='left'?'left':'center')+';font-family:'+esc(fonteCss())+';font-weight:'+($('negrito').checked?'700':'400')+'"><div class="ltxt'+(tem?'':' ph')+'">'+t+'</div></div>';
 }
 function etiqueta(qtd,idx,total,k){
  const [w,h]=tamanho(),m=parseFloat(String($('mg').value).replace(',','.'))||0;
@@ -238,12 +256,11 @@ function atualizar(){
 }
 function imprimirLivre(){
  $('errLiv').textContent='';
- if(!$('livTxt').value.trim()){$('errLiv').textContent='Escreva o texto da etiqueta.';$('livTxt').focus();return;}
+ if(!LIN.some(l=>l.t.trim())){$('errLiv').textContent='Escreva o texto da etiqueta.';$('linhasLiv').querySelector('input').focus();return;}
  const n=int($('livQt').value)||1;if(n>500){$('errLiv').textContent='O máximo é 500 etiquetas por vez.';return;}
  $('impressao').innerHTML=etiquetaLivre(kAtual).repeat(n);setTimeout(()=>window.print(),50);
 }
 function imprimir(){
- if(livre()){$('livre').open=false;atualizar();}
  const pk=pacotes();
  if(!pk){$('err').textContent='Preencha a quantidade total e a quantidade por pacote.';(int($('qt').value)?$('qp'):$('qt')).focus();return;}
  if(pk.total>500){$('err').textContent='Isso daria '+pk.total+' etiquetas. O máximo é 500 por vez.';return;}
@@ -269,15 +286,17 @@ async function buscarFontes(){
 ['data','cli','os','qt','qp','mg','cw','ch','numPac','negrito'].forEach(id=>$(id).addEventListener('input',atualizar));
 $('serv').addEventListener('input',()=>{limitarLinhas();atualizar();});
 $('fonte').addEventListener('change',atualizar);
-['livTxt','livQt'].forEach(id=>$(id).addEventListener('input',atualizar));$('livAl').addEventListener('change',atualizar);
-$('livre').addEventListener('toggle',()=>{atualizar();if(livre())$('livTxt').focus();});
-['cli','serv','os','qt','qp','data'].forEach(id=>$(id).addEventListener('focus',()=>{if(livre()){$('livre').open=false;}}));
+$('livQt').addEventListener('input',atualizar);$('livAl').addEventListener('change',atualizar);
+document.querySelectorAll('.aba').forEach(b=>b.onclick=()=>{aba=b.dataset.t;document.querySelectorAll('.aba').forEach(x=>x.classList.toggle('on',x===b));$('formServ').classList.toggle('oculto',livre());$('formLivre').classList.toggle('oculto',!livre());atualizar();});
+$('addLinha').onclick=()=>{LIN.push({t:'',p:LIN[LIN.length-1].p});desenharLinhas();atualizar();$('linhasLiv').querySelector('[data-i="'+(LIN.length-1)+'"]').focus();};
+$('limparLiv').onclick=()=>{LIN=[{t:'',p:28}];$('livQt').value='1';desenharLinhas();atualizar();};
+desenharLinhas();
 $('imprimirLiv').onclick=imprimirLivre;
 $('tam').addEventListener('change',()=>{$('custom').style.display=$('tam').value==='custom'?'grid':'none';atualizar();});
 $('menu').onclick=()=>{document.body.classList.toggle('fechado');setTimeout(atualizar,220);};
 $('buscarFontes').onclick=buscarFontes;
 $('imprimir').onclick=imprimir;
-$('limpar').onclick=()=>{['cli','serv','os','qt','qp','livTxt'].forEach(id=>$(id).value='');$('livQt').value='1';$('data').value=hoje();limitarLinhas();atualizar();$('cli').focus();};
+$('limpar').onclick=()=>{['cli','serv','os','qt','qp'].forEach(id=>$(id).value='');$('data').value=hoje();limitarLinhas();atualizar();$('cli').focus();};
 const ro=new ResizeObserver(ajustar);ro.observe($('stage'));
 if(document.fonts)document.fonts.ready.then(atualizar);
 limitarLinhas();atualizar();
