@@ -55,11 +55,11 @@ aside h3{font:600 12px Inter,sans-serif;color:var(--mut);margin:18px 0 8px;text-
 .et{--k:1;background:#fff;color:#000;overflow:hidden;display:flex;flex-direction:column;line-height:1.08}
 .et .topo{display:flex;justify-content:space-between;align-items:flex-start;gap:3mm}
 .et .logo{height:calc(var(--h)*0.2*var(--k))}
-.et .data{font-size:calc(12pt*var(--k));white-space:nowrap}.et .data b{font-size:calc(14pt*var(--k));font-weight:inherit}
-.et .cli{font-size:calc(19pt*var(--k));margin-top:calc(var(--h)*0.06*var(--k));overflow-wrap:anywhere}
-.et .serv{font-size:calc(16pt*var(--k));white-space:pre-line;overflow-wrap:anywhere;margin-top:calc(var(--h)*0.01)}
+.et .data{font-size:calc(var(--fd,14pt)*.857*var(--k));white-space:nowrap}.et .data b{font-size:calc(var(--fd,14pt)*var(--k));font-weight:inherit}
+.et .cli{font-size:calc(var(--fc,19pt)*var(--k));margin-top:calc(var(--h)*0.06*var(--k));overflow-wrap:anywhere}
+.et .serv{font-size:calc(var(--fs,16pt)*var(--k));white-space:pre-line;overflow-wrap:anywhere;margin-top:calc(var(--h)*0.01)}
 .et .rod{margin-top:auto;padding-top:calc(var(--h)*0.04*var(--k));display:flex;flex-direction:column;gap:calc(var(--h)*0.025*var(--k))}
-.et .os,.et .qtd{font-size:calc(14pt*var(--k));white-space:nowrap}
+.et .os,.et .qtd{font-size:calc(var(--fo,14pt)*var(--k));white-space:nowrap}
 .et .qtd{display:flex;justify-content:space-between;align-items:baseline}
 .et .num{font-size:calc(11pt*var(--k))}
 .et .vazio{color:#b8bec9}
@@ -86,6 +86,33 @@ header{gap:0}.abas{display:flex;align-items:center;flex:1;justify-content:center
   #impressao .et{break-after:page;page-break-after:always}
   #impressao .et:last-child{break-after:auto;page-break-after:auto}
 }
+/* cabe na tela do PC sem rolar */
+header{padding:6px max(1.5vw,10px);height:52px}.menu-btn{width:40px;height:40px;font-size:20px}.aba{font-size:16px;padding:8px 22px}
+.layout{height:calc(100vh - 52px);overflow:hidden}
+aside{top:52px;min-height:0;height:100%;max-height:none;padding:14px 16px}
+aside p.sub{margin-bottom:10px}aside h3{margin:12px 0 6px}
+aside .f input,aside .f select{height:38px;font-size:15px}
+.amostra{font-size:18px;padding:5px 10px;margin-bottom:8px}.chk{margin:4px 0 6px;font-size:14px}.dica{font-size:12px;padding:8px 10px}
+.wrap{height:100%;overflow:auto;padding:12px max(1.5vw,12px);gap:10px;max-width:900px!important}
+.prev-box{flex:1;min-height:150px;gap:4px}
+.stage{flex:1;min-height:0;padding:12px;border-radius:12px}
+.legenda{font-size:12px}
+.card{padding:12px 14px;border-radius:12px;flex:none}.card h2{margin:0 0 8px;font-size:14px}
+.f{margin-bottom:6px}.f label{font-size:12px;margin-bottom:3px;align-items:center;min-height:22px}
+.f input,.f select{height:36px;font-size:15px}.f textarea{padding:6px 10px;font-size:15px;line-height:1.3}
+.f label small{font-weight:400;margin-left:6px;color:#8a93a3}
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}.grade .larga{grid-column:1/-1}
+.botoes{display:flex;gap:8px;align-items:center;margin-top:4px}.botoes .btn{height:40px;font-size:15px;flex:1}.botoes .link{flex:none;padding:0 4px}
+.err{margin:0 0 4px}.err:empty{display:none}
+.tm{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff}
+.tm button{border:0;background:#f4f6fa;color:var(--azul);font:700 11px Inter,sans-serif;width:26px;height:20px;cursor:pointer;padding:0}.tm button:hover{background:#e6ecf6}
+.tm b{font:500 11px Inter,sans-serif;color:var(--ink);width:38px;text-align:center;font-variant-numeric:tabular-nums}
+.lin{margin-bottom:6px}.lin input{height:36px;font-size:15px}.tam button{height:34px;width:32px}.tam span{width:46px;font-size:13px}
+#formLivre .dois{margin-top:8px!important}
+@media(min-width:1000px){.wrap{display:grid;grid-template-columns:minmax(340px,430px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:'form prev';max-width:1500px!important;align-items:start}
+ .prev-box{grid-area:prev;height:100%}.card{grid-area:form;max-height:100%;overflow:auto}.botoes{flex-wrap:wrap}.botoes .btn{flex:1 1 45%}}
+aside h3{margin:8px 0 3px}aside .f{margin-bottom:4px}aside .chk{margin:2px 0 4px}.amostra{margin-bottom:4px!important}aside p.sub{font-size:12px;margin-bottom:0}aside .f input,aside .f select{height:34px}.dica{line-height:1.35}
+@media(max-height:560px),(max-width:700px){.layout{height:auto;overflow:visible}.wrap{height:auto;overflow:visible}.stage{min-height:200px}}
 </style>
 <style id="pagina"></style>
 </head>
@@ -135,20 +162,19 @@ header{gap:0}.abas{display:flex;align-items:center;flex:1;justify-content:center
 <div class="prev-box">
 <div class="stage" id="stage"><div id="scaler" style="transform-origin:center center"></div></div>
 <div class="legenda" id="leg"></div>
+</div>
 <div class="card" id="formServ">
 <h2>Dados da etiqueta</h2>
-<div class="f"><label for="data">Data</label><input id="data" type="date"></div>
-<div class="f"><label for="cli">Nome do cliente</label><input id="cli" autocomplete="off"></div>
-<div class="f"><label for="serv"><span>Nome do serviço</span><span id="linhas">até 3 linhas</span></label><textarea id="serv" rows="3"></textarea></div>
-<div class="f"><label for="os">Nº da O.S.</label><input id="os" inputmode="numeric" autocomplete="off"></div>
-<div class="dois">
+<div class="grade">
+<div class="f"><label for="data"><span>Data</span><span data-fzc="data"></span></label><input id="data" type="date"></div>
+<div class="f"><label for="os"><span>Nº O.S. / quantidade</span><span data-fzc="os"></span></label><input id="os" inputmode="numeric" autocomplete="off"></div>
+<div class="f larga"><label for="cli"><span>Nome do cliente</span><span data-fzc="cli"></span></label><input id="cli" autocomplete="off"></div>
+<div class="f larga"><label for="serv"><span>Nome do serviço <small id="linhas">até 3 linhas</small></span><span data-fzc="serv"></span></label><textarea id="serv" rows="3"></textarea></div>
 <div class="f"><label for="qt">Quantidade total</label><input id="qt" inputmode="numeric" autocomplete="off"></div>
 <div class="f"><label for="qp">Quantidade por pacote</label><input id="qp" inputmode="numeric" autocomplete="off"></div>
 </div>
 <p class="err" id="err"></p>
-<button class="btn btn-pri" id="imprimir">Imprimir etiquetas</button>
-<div style="height:8px"></div>
-<button class="btn btn-sec" id="limpar">Limpar campos</button>
+<div class="botoes"><button class="btn btn-pri" id="imprimir">Imprimir etiquetas</button><button class="btn btn-sec" id="limpar">Limpar campos</button><button type="button" class="link" id="fzPad" title="Volta os tamanhos de fonte ao padrão">Fontes padrão</button></div>
 </div>
 <div class="card oculto" id="formLivre">
 <h2>Etiqueta livre <small>sem logo, escreva o que quiser</small></h2>
@@ -159,10 +185,7 @@ header{gap:0}.abas{display:flex;align-items:center;flex:1;justify-content:center
 <div class="f"><label for="livAl">Alinhamento</label><select id="livAl"><option value="center" selected>Centralizado</option><option value="left">À esquerda</option></select></div>
 </div>
 <p class="err" id="errLiv"></p>
-<button class="btn btn-pri" id="imprimirLiv">Imprimir etiqueta livre</button>
-<div style="height:8px"></div>
-<button class="btn btn-sec" id="limparLiv">Limpar campos</button>
-</div>
+<div class="botoes"><button class="btn btn-pri" id="imprimirLiv">Imprimir etiqueta livre</button><button class="btn btn-sec" id="limparLiv">Limpar campos</button></div>
 </div>
 </div>
 </div>
@@ -213,11 +236,14 @@ function etiquetaLivre(k){
  const t=tem?LIN.map(l=>'<div style="font-size:calc('+l.p+'pt*var(--k))">'+(esc(l.t)||'&nbsp;')+'</div>').join(''):'<div style="font-size:calc(28pt*var(--k))">Seu texto aqui</div>';
  return '<div class="et livre" style="--h:'+h+'mm;--k:'+k+';width:'+w+'mm;height:'+h+'mm;padding:'+m+'mm;text-align:'+($('livAl').value==='left'?'left':'center')+';font-family:'+esc(fonteCss())+';font-weight:'+($('negrito').checked?'700':'400')+'"><div class="ltxt'+(tem?'':' ph')+'">'+t+'</div></div>';
 }
+const FZ_PAD={data:14,cli:19,serv:16,os:14},FZ={...FZ_PAD};
+const fzPasso=p=>p<12?1:p<36?2:4;
+function fzCtl(c){return '<span class="tm"><button type="button" data-fz="'+c+'" data-d="-1" title="Diminuir fonte" aria-label="Diminuir fonte">A−</button><b id="fz-'+c+'">'+FZ[c]+' pt</b><button type="button" data-fz="'+c+'" data-d="1" title="Aumentar fonte" aria-label="Aumentar fonte">A+</button></span>';}
 function etiqueta(qtd,idx,total,k){
  const [w,h]=tamanho(),m=parseFloat(String($('mg').value).replace(',','.'))||0;
  const v=id=>esc($(id).value.trim())||'&nbsp;';
  const d=br($('data').value);
- return '<div class="et" style="--h:'+h+'mm;--k:'+k+';width:'+w+'mm;height:'+h+'mm;padding:'+m+'mm;font-family:'+esc(fonteCss())+';font-weight:'+($('negrito').checked?'700':'400')+'">'+
+ return '<div class="et" style="--h:'+h+'mm;--k:'+k+';--fd:'+FZ.data+'pt;--fc:'+FZ.cli+'pt;--fs:'+FZ.serv+'pt;--fo:'+FZ.os+'pt;width:'+w+'mm;height:'+h+'mm;padding:'+m+'mm;font-family:'+esc(fonteCss())+';font-weight:'+($('negrito').checked?'700':'400')+'">'+
   '<div class="topo"><img class="logo" src="'+LOGO+'" alt="Grampel"><div class="data">Data: <b>'+d+'</b></div></div>'+
   '<div class="cli">'+v('cli','Nome do cliente')+'</div>'+
   '<div class="serv">'+v('serv','Nome do serviço')+'</div>'+
@@ -234,10 +260,9 @@ function caber(){
 }
 function ajustar(){
  const [w,h]=tamanho(),pxmm=96/25.4,st=$('stage');
- const aw=st.clientWidth-40;
- const s=Math.min(aw/(w*pxmm),2.2);
- const sc=$('scaler');sc.style.transform='scale('+s+')';sc.style.width=(w*pxmm)+'px';sc.style.height=(h*pxmm)+'px';
- st.style.height=(h*pxmm*s+40)+'px';
+ const aw=st.clientWidth-24,ah=st.clientHeight-24;
+ const s=Math.max(0.2,Math.min(aw/(w*pxmm),ah/(h*pxmm),2.2));
+ const sc=$('scaler');sc.style.transform='scale('+s+')';sc.style.width=(w*pxmm)+'px';sc.style.height=(h*pxmm)+'px';sc.style.flex='none';
 }
 function limitarLinhas(){
  const t=$('serv'),ls=t.value.split('\n');
@@ -289,6 +314,10 @@ $('fonte').addEventListener('change',atualizar);
 $('livQt').addEventListener('input',atualizar);$('livAl').addEventListener('change',atualizar);
 document.querySelectorAll('.aba').forEach(b=>b.onclick=()=>{aba=b.dataset.t;document.querySelectorAll('.aba').forEach(x=>x.classList.toggle('on',x===b));$('formServ').classList.toggle('oculto',livre());$('formLivre').classList.toggle('oculto',!livre());atualizar();});
 $('addLinha').onclick=()=>{LIN.push({t:'',p:LIN[LIN.length-1].p});desenharLinhas();atualizar();$('linhasLiv').querySelector('[data-i="'+(LIN.length-1)+'"]').focus();};
+function desenharFz(){document.querySelectorAll('[data-fzc]').forEach(x=>{x.innerHTML=fzCtl(x.dataset.fzc);});
+ document.querySelectorAll('[data-fz]').forEach(b=>b.onclick=e=>{e.preventDefault();const c=b.dataset.fz,p=FZ[c];FZ[c]=+b.dataset.d>0?Math.min(60,p+fzPasso(p)):Math.max(6,p-fzPasso(p-1));desenharFz();atualizar();});}
+$('fzPad').onclick=()=>{Object.assign(FZ,FZ_PAD);desenharFz();atualizar();};
+desenharFz();
 $('limparLiv').onclick=()=>{LIN=[{t:'',p:28}];$('livQt').value='1';desenharLinhas();atualizar();};
 desenharLinhas();
 $('imprimirLiv').onclick=imprimirLivre;
