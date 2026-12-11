@@ -1,6 +1,6 @@
 // Service worker do app Gerar Etiquetas (independente do sistema de O.S.)
 // Ao publicar uma nova versão, mude o número abaixo (v2, v3...) para os aparelhos atualizarem.
-const VERSAO = 'etiquetas-v5';
+const VERSAO = 'etiquetas-v6';
 const ARQUIVOS = [
   './',
   './index.html',

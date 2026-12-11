@@ -113,6 +113,18 @@ aside .f input,aside .f select{height:38px;font-size:15px}
  .prev-box{grid-area:prev;height:100%}.card{grid-area:form;max-height:100%;overflow:auto}.botoes{flex-wrap:wrap}.botoes .btn{flex:1 1 45%}}
 aside h3{margin:8px 0 3px}aside .f{margin-bottom:4px}aside .chk{margin:2px 0 4px}.amostra{margin-bottom:4px!important}aside p.sub{font-size:12px;margin-bottom:0}aside .f input,aside .f select{height:34px}.dica{line-height:1.35}
 @media(max-height:560px),(max-width:700px){.layout{height:auto;overflow:visible}.wrap{height:auto;overflow:visible}.stage{min-height:200px}}
+/* configurações: gaveta que abre por cima da tela, sem empurrar nada */
+aside{position:fixed!important;left:0;top:52px!important;bottom:0;height:auto!important;width:300px;z-index:20;margin:0!important;box-shadow:12px 0 32px rgba(10,30,70,.18);transform:translateX(0);transition:transform .22s ease,visibility .22s;visibility:visible}
+.fechado aside{transform:translateX(-105%);visibility:hidden}
+.veu{position:fixed;inset:52px 0 0 0;background:rgba(14,23,38,.12);z-index:19;opacity:1;transition:opacity .22s}
+.fechado .veu{opacity:0;pointer-events:none}
+.side-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.side-x{border:0;background:#f1f4f9;width:30px;height:30px;border-radius:8px;font-size:18px;line-height:1;color:var(--mut);cursor:pointer;flex:none}.side-x:hover{background:#e6ecf6;color:var(--ink)}
+/* área de trabalho: formulário à esquerda, etiqueta à direita, ocupando a tela */
+.layout{display:block}
+.wrap{max-width:none!important;margin:0!important;padding:12px!important;gap:12px!important}
+@media(min-width:1000px){.wrap{grid-template-columns:minmax(320px,34%) minmax(0,1fr)!important;align-items:stretch!important}.card{align-self:start}}
+.grade .f:nth-child(-n+2) label{min-height:22px}
 </style>
 <style id="pagina"></style>
 </head>
@@ -123,8 +135,9 @@ aside h3{margin:8px 0 3px}aside .f{margin-bottom:4px}aside .chk{margin:2px 0 4px
 </header>
 
 <div class="layout">
+<div class="veu" id="veu"></div>
 <aside id="side" aria-label="Configurações">
-<h2>Configurações</h2>
+<div class="side-top"><h2>Configurações</h2><button type="button" class="side-x" id="fecharSide" aria-label="Fechar configurações" title="Fechar">×</button></div>
 <p class="sub">Valem só enquanto o programa estiver aberto. Nada fica salvo.</p>
 
 <h3>Tamanho da etiqueta</h3>
@@ -164,10 +177,9 @@ aside h3{margin:8px 0 3px}aside .f{margin-bottom:4px}aside .chk{margin:2px 0 4px
 <div class="legenda" id="leg"></div>
 </div>
 <div class="card" id="formServ">
-<h2>Dados da etiqueta</h2>
 <div class="grade">
+<div class="f"><label for="os"><span>Número da O.S.</span><span data-fzc="os"></span></label><input id="os" inputmode="numeric" autocomplete="off"></div>
 <div class="f"><label for="data"><span>Data</span><span data-fzc="data"></span></label><input id="data" type="date"></div>
-<div class="f"><label for="os"><span>Nº O.S. / quantidade</span><span data-fzc="os"></span></label><input id="os" inputmode="numeric" autocomplete="off"></div>
 <div class="f larga"><label for="cli"><span>Nome do cliente</span><span data-fzc="cli"></span></label><input id="cli" autocomplete="off"></div>
 <div class="f larga"><label for="serv"><span>Nome do serviço <small id="linhas">até 3 linhas</small></span><span data-fzc="serv"></span></label><textarea id="serv" rows="3"></textarea></div>
 <div class="f"><label for="qt">Quantidade total</label><input id="qt" inputmode="numeric" autocomplete="off"></div>
@@ -322,7 +334,10 @@ $('limparLiv').onclick=()=>{LIN=[{t:'',p:28}];$('livQt').value='1';desenharLinha
 desenharLinhas();
 $('imprimirLiv').onclick=imprimirLivre;
 $('tam').addEventListener('change',()=>{$('custom').style.display=$('tam').value==='custom'?'grid':'none';atualizar();});
-$('menu').onclick=()=>{document.body.classList.toggle('fechado');setTimeout(atualizar,220);};
+const side=on=>document.body.classList.toggle('fechado',!on);
+$('menu').onclick=()=>side(document.body.classList.contains('fechado'));
+$('veu').onclick=()=>side(false);$('fecharSide').onclick=()=>side(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')side(false);});
 $('buscarFontes').onclick=buscarFontes;
 $('imprimir').onclick=imprimir;
 $('limpar').onclick=()=>{['cli','serv','os','qt','qp'].forEach(id=>$(id).value='');$('data').value=hoje();limitarLinhas();atualizar();$('cli').focus();};
