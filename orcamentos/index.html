@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Criar orçamento · Grampel</title>
+<style>
+:root{--azul:#033584;--azul2:#0a4aa8;--azul-claro:#e8eef8;--linha:#dfe5ee;--tinta:#1d2533;--cinza:#6b7486;--fundo:#f3f6fa;--verde:#1b7a43;--verm:#c62828;--amb:#a15c00;--amb-claro:#fff4e0}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}body{font:15px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tinta);background:var(--fundo)}
+button,input,select,textarea{font:inherit;color:inherit}
+.oculto{display:none!important}
+.topo{background:var(--azul);color:#fff;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:6px;height:52px;position:sticky;top:0;z-index:5}
+.ab{background:none;border:0;color:rgba(255,255,255,.72);font-weight:700;font-size:15.5px;padding:8px 16px;border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.ab:hover{background:rgba(255,255,255,.1);color:#fff}.ab.on{background:rgba(255,255,255,.16);color:#fff}
+.bd{background:#ff5a4f;color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:1px 7px}
+main{max-width:780px;margin:0 auto;padding:16px 14px 40px}
+.sec{background:#fff;border:1px solid var(--linha);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 16px}
+.sec>summary::-webkit-details-marker{display:none}
+.num{width:28px;height:28px;border-radius:50%;background:var(--azul-claro);color:var(--azul);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.sec.ok .num{background:var(--verde);color:#fff}
+.tit{font-weight:600;flex:none}.tit small{font-weight:400;color:var(--cinza);margin-left:6px;font-size:12.5px}
+.val{flex:1;text-align:right;color:var(--cinza);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sec.ok .val{color:var(--azul);font-weight:600}
+.seta{color:var(--cinza);transition:transform .15s;flex:none}.sec[open] .seta{transform:rotate(180deg)}
+.corpo{padding:2px 16px 16px 56px}
+.grupo{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--cinza);margin:12px 0 6px}.grupo:first-child{margin-top:4px}
+.ops{display:flex;flex-wrap:wrap;gap:8px}
+.op{border:1px solid var(--linha);background:#fff;border-radius:9px;padding:8px 14px;cursor:pointer;font-size:14px}
+.op:hover{border-color:#b8c7dd;background:#f8fafd}.op.on{background:var(--azul);border-color:var(--azul);color:#fff;font-weight:600}
+.op.multi.on:before{content:'✓ '}
+input.txt,textarea.txt{width:100%;border:1px solid var(--linha);border-radius:10px;padding:0 12px;font-size:16px;background:#fff}
+input.txt{height:44px}textarea.txt{padding:10px 12px;min-height:80px;resize:vertical}
+input.txt:focus,textarea.txt:focus{outline:2px solid #b8cdf0;border-color:var(--azul2)}
+.dica{font-size:12.5px;color:var(--cinza);margin-top:6px}
+.atalhos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.atalhos .op{padding:5px 10px;font-size:13px}
+.enviar{width:100%;height:52px;border:0;border-radius:12px;background:var(--azul);color:#fff;font-weight:700;font-size:16px;cursor:pointer;margin-top:8px}
+.enviar:hover{background:var(--azul2)}.enviar:disabled{opacity:.6;cursor:wait}
+.erro{color:var(--verm);font-size:13.5px;margin:10px 2px 0}.erro:empty{display:none}
+.vazio{text-align:center;color:var(--cinza);padding:50px 10px}
+.card{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.card.novo{border-color:#f2c27a;box-shadow:0 0 0 1px #f2c27a inset}
+.ch{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ch b{font-size:16px}.ch small{display:block;color:var(--cinza);font-size:12.5px;margin-top:2px}
+.ch .vend{color:var(--azul);font-weight:700}
+.st{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:8px;white-space:nowrap}
+.st.novo{background:var(--amb-claro);color:var(--amb)}.st.vis{background:var(--azul-claro);color:var(--azul)}
+.dl{display:grid;grid-template-columns:160px 1fr;gap:4px 12px;margin-top:10px;font-size:14px}
+.dl dt{color:var(--cinza)}.dl dd{margin:0;white-space:pre-line}
+.acoes{display:flex;gap:8px;margin-top:12px}
+.bt{height:36px;border-radius:9px;border:1px solid var(--linha);background:#fff;padding:0 14px;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--azul)}
+.bt:hover{background:var(--azul-claro)}
+.trava{font-size:12.5px;color:var(--cinza);margin-top:10px}
+.edit{margin-top:8px;font-size:12.5px;color:var(--cinza)}
+.filtros{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.filtros select,.filtros input{height:38px;border:1px solid var(--linha);border-radius:9px;padding:0 10px;background:#fff;font-size:14px}
+.filtros input{flex:1;min-width:160px}
+.filtros span{font-size:13px;color:var(--cinza)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2533;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.aviso{max-width:520px;margin:12vh auto;text-align:center;color:var(--cinza)}
+@media(max-width:560px){.corpo{padding-left:16px}.dl{grid-template-columns:1fr}.dl dt{margin-top:6px}.ab{font-size:14px;padding:8px 10px}}
+</style></head><body>
+<div class="topo" id="topo"></div>
+<main id="tela"><div class="aviso">Carregando…</div></main>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function cliente(){try{if(window.parent!==window&&window.parent.sbGrampel)return window.parent.sbGrampel;}catch(e){}return null;}
+async function exec(q){const r=await q;if(r.error)throw r.error;return r.data;}
+const COM_PAGINAS=['Talão','Bloco','Caderno','Calendário de Parede','Calendário de Mesa','Encarte'];
+const CAMPOS=[
+ {k:'cliente',t:'Cliente',tipo:'texto',ph:'Nome do cliente'},
+ {k:'qtd',t:'Quantidade do serviço',tipo:'numero',ph:'Ex.: 1000'},
+ {k:'tipo',t:'Tipo de serviço',tipo:'um',ops:['Encarte','Caixa','Folder','Panfleto','Talão','Bloco','Caderno','Envelope','Tag','Etiqueta','Calendário de Parede','Calendário de Mesa']},
+ {k:'paginas',t:'Páginas ou folhas',tipo:'texto',ph:'Ex.: 50 folhas por bloco, 96 páginas',se:f=>COM_PAGINAS.includes(f.tipo),dica:'Quantas folhas ou páginas tem cada unidade.'},
+ {k:'tamanho',t:'Tamanho',tipo:'texto',ph:'Ex.: 21 × 29,7 cm',atalhos:['A4 (21 × 29,7 cm)','A5 (14,8 × 21 cm)','A6 (10,5 × 14,8 cm)','10 × 15 cm','9 × 5 cm']},
+ {k:'estilo',t:'Estilo de impressão',tipo:'um',ops:['Só frente','Frente e verso']},
+ {k:'cores',t:'Cores',tipo:'um',ops:['Colorido (4 cores)','1 cor','2 cores','Pantone (cor especial)']},
+ {k:'papel',t:'Papel',tipo:'grupos',grupos:[['Couché Brilho',['70g','90g','115g','150g','210g']],['Triplex',['250g Duo Design','320g']],['Duplex',['190g','215g','240g','265g','295g']],['Off-set',['56g','63g','75g','90g','120g','180g']]]},
+ {k:'acab',t:'Acabamentos',tipo:'varios',ops:['Dobra','Corte','Vinco','Picote','Laminado','Grampeado','Lombada Quadrada','Wire-o'],dica:'Pode marcar mais de um. Se não tiver, escolha Sem acabamento.'},
+ {k:'impressao',t:'Impressão',tipo:'um',ops:['Off-set','Digital']},
+ {k:'prazo',t:'Prazo',tipo:'um',ops:['5 dias','10 dias','15 dias','20 dias','25 dias','30 dias']},
+ {k:'obs',t:'Observações',tipo:'area',opc:true,ph:'Algo mais que o atendimento precisa saber (opcional)'}
+];
+let sb=null,EU=null,aba='criar',F={},ORC=[],editando=null,abertoIdx=0,filtroVend='',busca='',enviando=false,canal=null;
+const ehAtend=()=>EU&&(EU.admin||EU.atendimento);
+const fmtQ=v=>v?Number(v).toLocaleString('pt-BR'):'';
+const ativos=f=>CAMPOS.filter(c=>!c.se||c.se(f));
+function valorDe(c,f){const v=f[c.k];
+ if(c.tipo==='varios')return (v&&v.length)?v.join(', '):(f.acabNenhum?'Sem acabamento':'');
+ if(c.tipo==='numero')return v?fmtQ(v)+' unidades':'';
+ return v||'';}
+function preenchido(c,f){if(c.tipo==='varios')return !!((f.acab&&f.acab.length)||f.acabNenhum);if(c.opc)return true;return !!String(f[c.k]||'').trim();}
+function marcado(c,f){return c.opc?!!String(f[c.k]||'').trim():preenchido(c,f);}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),2600);}
+function paraLinha(f){return {cliente:f.cliente.trim(),quantidade:+f.qtd,tipo:f.tipo,paginas:COM_PAGINAS.includes(f.tipo)?(f.paginas||'').trim():null,tamanho:f.tamanho.trim(),estilo:f.estilo,cores:f.cores,papel:f.papel,acabamentos:f.acabNenhum?[]:(f.acab||[]),impressao:f.impressao,prazo_dias:parseInt(f.prazo,10),obs:(f.obs||'').trim()||null};}
+function deLinha(o){return {cliente:o.cliente,qtd:String(o.quantidade),tipo:o.tipo,paginas:o.paginas||'',tamanho:o.tamanho,estilo:o.estilo,cores:o.cores,papel:o.papel,acab:[...(o.acabamentos||[])],acabNenhum:!(o.acabamentos||[]).length,impressao:o.impressao,prazo:o.prazo_dias+' dias',obs:o.obs||''};}
+function desenharAbas(){
+ const novos=ORC.filter(o=>!o.visto_em).length;
+ const L=ehAtend()?[['criar','Criar orçamento'],['recebidos','Orçamentos recebidos']]:[['criar','Criar orçamento'],['meus','Meus orçamentos']];
+ if(!L.some(x=>x[0]===aba))aba='criar';
+ $('topo').innerHTML=L.map(([k,n])=>'<button class="ab'+(aba===k?' on':'')+'" data-a="'+k+'">'+n+(k==='recebidos'&&novos?' <span class="bd">'+novos+'</span>':'')+'</button>').join('');
+ $('topo').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{aba=b.dataset.a;editando=null;desenhar();});
+}
+function formulario(f,titulo,botao){
+ const L=ativos(f);let h=titulo?'<p style="margin:0 0 12px;color:var(--cinza)">'+titulo+'</p>':'';
+ L.forEach((c,i)=>{const ok=marcado(c,f);
+  h+='<details class="sec'+(ok?' ok':'')+'" data-k="'+c.k+'" data-i="'+i+'"'+(i===abertoIdx?' open':'')+'><summary><span class="num">'+(ok?'✓':(i+1))+'</span><span class="tit">'+c.t+(c.opc?'<small>opcional</small>':'')+'</span><span class="val">'+esc(valorDe(c,f)||(c.opc?'':'Escolher'))+'</span><span class="seta">▾</span></summary><div class="corpo">';
+  if(c.tipo==='texto'||c.tipo==='numero')h+='<input class="txt" data-k="'+c.k+'" '+(c.tipo==='numero'?'inputmode="numeric"':'')+' maxlength="120" placeholder="'+c.ph+'" value="'+esc(c.tipo==='numero'&&f[c.k]?fmtQ(f[c.k]):f[c.k]||'')+'">'+(c.atalhos?'<div class="atalhos">'+c.atalhos.map(a=>'<button type="button" class="op" data-at="'+esc(a)+'">'+esc(a)+'</button>').join('')+'</div>':'')+(c.dica?'<div class="dica">'+c.dica+'</div>':'');
+  if(c.tipo==='area')h+='<textarea class="txt" data-k="'+c.k+'" maxlength="1000" placeholder="'+c.ph+'">'+esc(f[c.k]||'')+'</textarea>';
+  if(c.tipo==='um')h+='<div class="ops">'+c.ops.map(o=>'<button type="button" class="op'+(f[c.k]===o?' on':'')+'" data-k="'+c.k+'" data-v="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div>';
+  if(c.tipo==='grupos')h+=c.grupos.map(([g,ops])=>'<div class="grupo">'+g+'</div><div class="ops">'+ops.map(o=>{const v=g+' '+o;return '<button type="button" class="op'+(f[c.k]===v?' on':'')+'" data-k="'+c.k+'" data-v="'+esc(v)+'">'+esc(o)+'</button>';}).join('')+'</div>').join('');
+  if(c.tipo==='varios')h+='<div class="ops">'+c.ops.map(o=>'<button type="button" class="op multi'+((f.acab||[]).includes(o)?' on':'')+'" data-m="'+esc(o)+'">'+esc(o)+'</button>').join('')+'<button type="button" class="op'+(f.acabNenhum?' on':'')+'" data-nenhum="1">Sem acabamento</button></div><div class="dica">'+c.dica+'</div>';
+  h+='</div></details>';});
+ h+='<p class="erro" id="erro"></p><button class="enviar" id="enviar">'+botao+'</button>';
+ return h;
+}
+function ligarForm(f,aoEnviar){
+ const T=$('tela'),L=ativos(f);
+ T.querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){abertoIdx=+d.dataset.i;T.querySelectorAll('details.sec').forEach(x=>{if(x!==d)x.open=false;});const inp=d.querySelector('input,textarea');if(inp)setTimeout(()=>inp.focus(),30);}}));
+ const proximo=k=>{const A=ativos(f),i=A.findIndex(c=>c.k===k);abertoIdx=i+1<A.length?i+1:-1;};
+ const atualizaCab=d=>{const c=CAMPOS.find(x=>x.k===d.dataset.k),ok=marcado(c,f);d.classList.toggle('ok',ok);d.querySelector('.val').textContent=valorDe(c,f)||(c.opc?'':'Escolher');d.querySelector('.num').textContent=ok?'✓':(+d.dataset.i+1);};
+ T.querySelectorAll('input.txt,textarea.txt').forEach(inp=>{
+  inp.oninput=()=>{if(inp.dataset.k==='qtd'){const d=inp.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,9);f.qtd=d;inp.value=d?fmtQ(d):'';}else f[inp.dataset.k]=inp.value;atualizaCab(inp.closest('details'));};
+  if(inp.tagName==='INPUT')inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();proximo(inp.dataset.k);redesenhar();}};});
+ T.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{f.tamanho=b.dataset.at;proximo('tamanho');redesenhar();});
+ T.querySelectorAll('.op[data-v]').forEach(b=>b.onclick=()=>{f[b.dataset.k]=b.dataset.v;proximo(b.dataset.k);redesenhar();});
+ T.querySelectorAll('.op[data-m]').forEach(b=>b.onclick=()=>{const A=f.acab||(f.acab=[]),i=A.indexOf(b.dataset.m);i<0?A.push(b.dataset.m):A.splice(i,1);f.acabNenhum=false;redesenhar();});
+ T.querySelectorAll('[data-nenhum]').forEach(b=>b.onclick=()=>{f.acab=[];f.acabNenhum=!f.acabNenhum;if(f.acabNenhum)proximo('acab');redesenhar();});
+ $('enviar').onclick=()=>{if(enviando)return;
+  const falta=ativos(f).filter(c=>!preenchido(c,f));
+  if(falta.length){const m='Falta preencher: '+falta.map(c=>c.t).join(', ')+'.';abertoIdx=ativos(f).indexOf(falta[0]);redesenhar();$('erro').textContent=m;return;}
+  aoEnviar();};
+}
+let redesenhar=()=>desenhar();
+function cartao(o,podeEditar){
+ const d=new Date(o.criado_em),f=deLinha(o);
+ const quando=x=>{const t=new Date(x);return t.toLocaleDateString('pt-BR')+' às '+t.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});};
+ const st=ehAtend()?(o.visto_em?'':'<span class="st novo">Novo</span>'):'<span class="st '+(o.visto_em?'vis':'novo')+'">'+(o.visto_em?'Visto pelo atendimento':'Enviado')+'</span>';
+ return '<div class="card'+(ehAtend()&&!o.visto_em?' novo':'')+'"><div class="ch"><div><b>Orçamento nº '+o.numero+' · '+esc(o.cliente)+'</b><small>'+(ehAtend()?'Vendedor: <span class="vend">'+esc(o.vendedor_nome||'—')+'</span> · ':'')+'enviado em '+quando(o.criado_em)+'</small></div>'+st+'</div>'
+ +'<dl class="dl">'+ativos(f).slice(1).filter(c=>valorDe(c,f)).map(c=>'<dt>'+c.t+'</dt><dd>'+esc(valorDe(c,f))+'</dd>').join('')+'</dl>'
+ +(o.alterado_em?'<div class="edit">Alterado por '+esc(o.alterado_por_nome||'—')+' em '+quando(o.alterado_em)+'</div>':'')
+ +(podeEditar?'<div class="acoes"><button class="bt" data-ed="'+o.id+'">Alterar</button></div>':'<div class="trava">🔒 Depois de enviado, só o atendimento ou um administrador pode alterar.</div>')+'</div>';
+}
+async function marcarVistos(){
+ const ids=ORC.filter(o=>!o.visto_em).map(o=>o.id);if(!ids.length)return;
+ try{await exec(sb.from('orcamentos').update({visto_em:new Date().toISOString()}).in('id',ids));}catch(e){}
+}
+function desenhar(){
+ desenharAbas();const T=$('tela');redesenhar=desenhar;
+ if(aba==='criar'){
+  T.innerHTML=formulario(F,'','Enviar orçamento');
+  ligarForm(F,async()=>{enviando=true;$('enviar').disabled=true;$('enviar').textContent='Enviando…';
+   try{await exec(sb.from('orcamentos').insert(paraLinha(F)));}catch(e){enviando=false;$('enviar').disabled=false;$('enviar').textContent='Enviar orçamento';$('erro').textContent=/fetch|network/i.test(e.message||'')?'Sem conexão. Tente de novo.':'Não consegui enviar o orçamento. Tente de novo.';return;}
+   enviando=false;F={};abertoIdx=0;toast('Orçamento enviado para o atendimento.');aba=ehAtend()?'recebidos':'meus';await carregar();});
+ }else if(editando){
+  const o=ORC.find(x=>x.id===editando);if(!o){editando=null;return desenhar();}
+  const f=o._ed||(o._ed=deLinha(o));
+  T.innerHTML='<button class="bt" id="voltar" style="margin-bottom:12px">‹ Voltar</button>'+formulario(f,'Alterando o orçamento nº '+o.numero+' enviado por '+esc(o.vendedor_nome||'—')+'.','Salvar alterações');
+  $('voltar').onclick=()=>{delete o._ed;editando=null;desenhar();};
+  ligarForm(f,async()=>{enviando=true;$('enviar').disabled=true;
+   try{await exec(sb.from('orcamentos').update(paraLinha(f)).eq('id',o.id));}catch(e){enviando=false;$('enviar').disabled=false;$('erro').textContent='Não consegui salvar. Tente de novo.';return;}
+   enviando=false;delete o._ed;editando=null;toast('Orçamento alterado.');await carregar();});
+ }else{
+  const atend=ehAtend();
+  const vends=[...new Map(ORC.map(o=>[o.vendedor_id,o.vendedor_nome||'—'])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+  const q=busca.trim().toLowerCase();
+  const L=ORC.filter(o=>(!atend||!filtroVend||o.vendedor_id===filtroVend)&&(!q||String(o.cliente).toLowerCase().includes(q)||String(o.numero)===q));
+  let h='';
+  if(ORC.length)h+='<div class="filtros">'+(atend?'<span>Vendedor</span><select id="fVend"><option value="">Todos</option>'+vends.map(([id,n])=>'<option value="'+id+'"'+(id===filtroVend?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>':'')+'<input id="fBusca" placeholder="Buscar por cliente ou nº" value="'+esc(busca)+'"></div>';
+  h+=L.length?L.map(o=>cartao(o,atend)).join(''):(ORC.length?'<div class="vazio">Nenhum orçamento encontrado.</div>':(atend?'<div class="vazio">Nenhum orçamento recebido ainda.</div>':'<div class="vazio">Você ainda não enviou orçamentos.<br><br><button class="bt" id="irCriar">Criar orçamento</button></div>'));
+  T.innerHTML=h;
+  if($('irCriar'))$('irCriar').onclick=()=>{aba='criar';desenhar();};
+  if($('fVend'))$('fVend').onchange=e=>{filtroVend=e.target.value;desenhar();};
+  if($('fBusca')){$('fBusca').oninput=e=>{busca=e.target.value;const p=e.target.selectionStart;desenhar();const b=$('fBusca');b.focus();b.setSelectionRange(p,p);};}
+  T.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{editando=b.dataset.ed;abertoIdx=-1;desenhar();window.scrollTo(0,0);});
+  if(atend&&aba==='recebidos')setTimeout(marcarVistos,1500);
+ }
+}
+async function carregar(){
+ try{ORC=await exec(sb.from('orcamentos').select('*').order('criado_em',{ascending:false}).limit(500));}catch(e){}
+ if(!editando&&!(aba==='criar'))desenhar();else desenharAbas();
+}
+let tRec=null;const agendar=()=>{clearTimeout(tRec);tRec=setTimeout(carregar,400);};
+async function iniciar(){
+ sb=cliente();
+ if(!sb){$('tela').innerHTML='<div class="aviso">Abra esta tela pelo sistema Grampel.</div>';return;}
+ const ses=(await sb.auth.getSession()).data.session;
+ if(!ses){$('tela').innerHTML='<div class="aviso">Entre no sistema Grampel para criar orçamentos.</div>';return;}
+ try{EU=(await exec(sb.from('perfis').select('id,nome,admin,atendimento').eq('id',ses.user.id)))[0];}catch(e){}
+ if(!EU){$('tela').innerHTML='<div class="aviso">Não consegui carregar seu usuário. Recarregue a página.</div>';return;}
+ desenhar();await carregar();
+ try{canal=sb.channel('orcamentos-ferr').on('postgres_changes',{event:'*',schema:'public',table:'orcamentos'},agendar).subscribe();}catch(e){}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)agendar();});
+}
+iniciar();
+</script></body></html>
