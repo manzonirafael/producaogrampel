@@ -55,6 +55,22 @@ input.txt:focus,textarea.txt:focus{outline:2px solid #b8cdf0;border-color:var(--
 .filtros span{font-size:13px;color:var(--cinza)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2533;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
+.intro{color:var(--cinza);margin:0 0 12px;font-size:14px}
+.ed{padding-left:16px!important}
+.linha{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.linha .in{height:38px;font-size:15px;flex:1;min-width:0}
+.linha.nova{margin-top:10px}.linha.nova .bt{height:38px}
+.mini{width:32px;height:34px;border:1px solid var(--linha);background:#fff;border-radius:8px;cursor:pointer;color:var(--azul);font-weight:700;flex:none}
+.mini:disabled{opacity:.35;cursor:default}.mini.x{color:var(--verm)}.mini.conf{width:auto;padding:0 8px;background:#fdecea;border-color:#f1c4c0;font-size:12px}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--cinza);white-space:nowrap;flex:none;cursor:pointer}
+.gram{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px 0;padding:0 0 10px 12px;border-bottom:1px dashed var(--linha)}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--azul-claro);color:var(--azul);border-radius:8px;padding:4px 4px 4px 10px;font-size:13px;font-weight:600}
+.chip button{border:0;background:none;color:var(--azul);cursor:pointer;font-size:15px;line-height:1;padding:0 4px;border-radius:5px}.chip button:hover{background:#d3def2;color:var(--verm)}
+.addg{height:30px;border:1px dashed #b8c4d6;border-radius:8px;padding:0 10px;font-size:13px;width:170px;background:#fff}
+.barra-salvar{position:sticky;bottom:0;background:var(--fundo);padding:10px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.barra-salvar .enviar{flex:1;margin:0;min-width:200px}.barra-salvar .bt{height:52px}
+.enviar:disabled{opacity:.5;cursor:default}
+@media(max-width:560px){.linha{flex-wrap:wrap}.chk{order:5}}
 .aviso{max-width:520px;margin:12vh auto;text-align:center;color:var(--cinza)}
 @media(max-width:560px){.corpo{padding-left:16px}.dl{grid-template-columns:1fr}.dl dt{margin-top:6px}.ab{font-size:14px;padding:8px 10px}}
 </style></head><body>
@@ -66,46 +82,63 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function cliente(){try{if(window.parent!==window&&window.parent.sbGrampel)return window.parent.sbGrampel;}catch(e){}return null;}
 async function exec(q){const r=await q;if(r.error)throw r.error;return r.data;}
-const COM_PAGINAS=['Talão','Bloco','Caderno','Calendário de Parede','Calendário de Mesa','Encarte'];
-const CAMPOS=[
+const PADRAO={
+ tipos:[{n:'Encarte'},{n:'Caixa'},{n:'Folder'},{n:'Panfleto'},{n:'Talão'},{n:'Bloco'},{n:'Caderno',pag:true},{n:'Catálogo',pag:true},{n:'Envelope'},{n:'Tag'},{n:'Etiqueta'},{n:'Calendário de Parede'},{n:'Calendário de Mesa'}],
+ tamanhos:['A4 (21 × 29,7 cm)','A5 (14,8 × 21 cm)','A6 (10,5 × 14,8 cm)','10 × 15 cm','9 × 5 cm'],
+ estilos:['Só frente','Frente e verso'],
+ cores:['Colorido (4 cores)','1 cor','2 cores','Pantone (cor especial)'],
+ papeis:[{n:'Couché Brilho',g:['70g','90g','115g','150g','210g']},{n:'Triplex',g:['250g Duo Design','320g']},{n:'Duplex',g:['190g','215g','240g','265g','295g']},{n:'Off-set',g:['56g','63g','75g','90g','120g','180g']}],
+ acabamentos:['Dobra','Corte','Vinco','Picote','Laminado','Grampeado','Lombada Quadrada','Wire-o'],
+ impressoes:['Off-set','Digital'],
+ prazos:['5 dias','10 dias','15 dias','20 dias','25 dias','30 dias']
+};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let OPC=clone(PADRAO),CAMPOS=[];
+const pedePag=t=>OPC.tipos.some(x=>x.n===t&&x.pag);
+function montarCampos(){CAMPOS=[
  {k:'cliente',t:'Cliente',tipo:'texto',ph:'Nome do cliente'},
  {k:'qtd',t:'Quantidade do serviço',tipo:'numero',ph:'Ex.: 1000'},
- {k:'tipo',t:'Tipo de serviço',tipo:'um',ops:['Encarte','Caixa','Folder','Panfleto','Talão','Bloco','Caderno','Envelope','Tag','Etiqueta','Calendário de Parede','Calendário de Mesa']},
- {k:'paginas',t:'Páginas ou folhas',tipo:'texto',ph:'Ex.: 50 folhas por bloco, 96 páginas',se:f=>COM_PAGINAS.includes(f.tipo),dica:'Quantas folhas ou páginas tem cada unidade.'},
- {k:'tamanho',t:'Tamanho',tipo:'texto',ph:'Ex.: 21 × 29,7 cm',atalhos:['A4 (21 × 29,7 cm)','A5 (14,8 × 21 cm)','A6 (10,5 × 14,8 cm)','10 × 15 cm','9 × 5 cm']},
- {k:'estilo',t:'Estilo de impressão',tipo:'um',ops:['Só frente','Frente e verso']},
- {k:'cores',t:'Cores',tipo:'um',ops:['Colorido (4 cores)','1 cor','2 cores','Pantone (cor especial)']},
- {k:'papel',t:'Papel',tipo:'grupos',grupos:[['Couché Brilho',['70g','90g','115g','150g','210g']],['Triplex',['250g Duo Design','320g']],['Duplex',['190g','215g','240g','265g','295g']],['Off-set',['56g','63g','75g','90g','120g','180g']]]},
- {k:'acab',t:'Acabamentos',tipo:'varios',ops:['Dobra','Corte','Vinco','Picote','Laminado','Grampeado','Lombada Quadrada','Wire-o'],dica:'Pode marcar mais de um. Se não tiver, escolha Sem acabamento.'},
- {k:'impressao',t:'Impressão',tipo:'um',ops:['Off-set','Digital']},
- {k:'prazo',t:'Prazo',tipo:'um',ops:['5 dias','10 dias','15 dias','20 dias','25 dias','30 dias']},
+ {k:'tipo',t:'Tipo de serviço',tipo:'um',ops:OPC.tipos.map(x=>x.n)},
+ {k:'paginas',t:'Páginas ou folhas',tipo:'pag',se:f=>pedePag(f.tipo)},
+ {k:'tamanho',t:'Tamanho',tipo:'texto',ph:'Ex.: 21 × 29,7 cm',atalhos:OPC.tamanhos},
+ {k:'estilo',t:'Estilo de impressão',tipo:'um',ops:OPC.estilos},
+ {k:'cores',t:'Cores',tipo:'um',ops:OPC.cores},
+ {k:'papel',t:'Papel',tipo:'grupos',grupos:OPC.papeis.map(p=>[p.n,p.g])},
+ {k:'acab',t:'Acabamentos',tipo:'varios',ops:OPC.acabamentos,dica:'Pode marcar mais de um. Se não tiver, escolha Sem acabamento.'},
+ {k:'impressao',t:'Impressão',tipo:'um',ops:OPC.impressoes},
+ {k:'prazo',t:'Prazo',tipo:'um',ops:OPC.prazos},
  {k:'obs',t:'Observações',tipo:'area',opc:true,ph:'Algo mais que o atendimento precisa saber (opcional)'}
-];
+];}
+montarCampos();
+function textoPag(f){const n=parseInt(f.pagN,10);if(!n)return '';const u=f.pagU||'folhas';
+ return u==='folhas'?n+(n===1?' folha':' folhas')+' ('+(n*2)+' páginas)':n+(n===1?' página':' páginas')+(n%2?'':' ('+(n/2)+(n/2===1?' folha':' folhas')+')');}
 let sb=null,EU=null,aba='criar',F={},ORC=[],editando=null,abertoIdx=0,filtroVend='',busca='',enviando=false,canal=null;
 const ehAtend=()=>EU&&(EU.admin||EU.atendimento);
 const fmtQ=v=>v?Number(v).toLocaleString('pt-BR'):'';
 const ativos=f=>CAMPOS.filter(c=>!c.se||c.se(f));
 function valorDe(c,f){const v=f[c.k];
+ if(c.tipo==='pag')return textoPag(f)||f.paginas||'';
  if(c.tipo==='varios')return (v&&v.length)?v.join(', '):(f.acabNenhum?'Sem acabamento':'');
  if(c.tipo==='numero')return v?fmtQ(v)+' unidades':'';
  return v||'';}
-function preenchido(c,f){if(c.tipo==='varios')return !!((f.acab&&f.acab.length)||f.acabNenhum);if(c.opc)return true;return !!String(f[c.k]||'').trim();}
+function preenchido(c,f){if(c.tipo==='pag')return parseInt(f.pagN,10)>0||(!!f.paginas&&!f.pagU);if(c.tipo==='varios')return !!((f.acab&&f.acab.length)||f.acabNenhum);if(c.opc)return true;return !!String(f[c.k]||'').trim();}
 function marcado(c,f){return c.opc?!!String(f[c.k]||'').trim():preenchido(c,f);}
 function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),2600);}
-function paraLinha(f){return {cliente:f.cliente.trim(),quantidade:+f.qtd,tipo:f.tipo,paginas:COM_PAGINAS.includes(f.tipo)?(f.paginas||'').trim():null,tamanho:f.tamanho.trim(),estilo:f.estilo,cores:f.cores,papel:f.papel,acabamentos:f.acabNenhum?[]:(f.acab||[]),impressao:f.impressao,prazo_dias:parseInt(f.prazo,10),obs:(f.obs||'').trim()||null};}
-function deLinha(o){return {cliente:o.cliente,qtd:String(o.quantidade),tipo:o.tipo,paginas:o.paginas||'',tamanho:o.tamanho,estilo:o.estilo,cores:o.cores,papel:o.papel,acab:[...(o.acabamentos||[])],acabNenhum:!(o.acabamentos||[]).length,impressao:o.impressao,prazo:o.prazo_dias+' dias',obs:o.obs||''};}
+function paraLinha(f){return {cliente:f.cliente.trim(),quantidade:+f.qtd,tipo:f.tipo,paginas:pedePag(f.tipo)?(textoPag(f)||f.paginas||null):null,tamanho:f.tamanho.trim(),estilo:f.estilo,cores:f.cores,papel:f.papel,acabamentos:f.acabNenhum?[]:(f.acab||[]),impressao:f.impressao,prazo:f.prazo,prazo_dias:parseInt(f.prazo,10)||null,obs:(f.obs||'').trim()||null};}
+function deLinha(o){const m=/^(\d+) (folha|página)/.exec(o.paginas||'');return {cliente:o.cliente,qtd:String(o.quantidade),tipo:o.tipo,paginas:o.paginas||'',pagN:m?m[1]:'',pagU:m?(m[2]==='folha'?'folhas':'páginas'):'',tamanho:o.tamanho,estilo:o.estilo,cores:o.cores,papel:o.papel,acab:[...(o.acabamentos||[])],acabNenhum:!(o.acabamentos||[]).length,impressao:o.impressao,prazo:o.prazo||(o.prazo_dias?o.prazo_dias+' dias':''),obs:o.obs||''};}
 function desenharAbas(){
  const novos=ORC.filter(o=>!o.visto_em).length;
- const L=ehAtend()?[['criar','Criar orçamento'],['recebidos','Orçamentos recebidos']]:[['criar','Criar orçamento'],['meus','Meus orçamentos']];
+ const L=(ehAtend()?[['criar','Criar orçamento'],['recebidos','Orçamentos recebidos']]:[['criar','Criar orçamento'],['meus','Meus orçamentos']]).concat(EU&&EU.admin?[['opcoes','Opções do formulário']]:[]);
  if(!L.some(x=>x[0]===aba))aba='criar';
  $('topo').innerHTML=L.map(([k,n])=>'<button class="ab'+(aba===k?' on':'')+'" data-a="'+k+'">'+n+(k==='recebidos'&&novos?' <span class="bd">'+novos+'</span>':'')+'</button>').join('');
- $('topo').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{aba=b.dataset.a;editando=null;desenhar();});
+ $('topo').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(aba==='opcoes'&&b.dataset.a!=='opcoes'&&RASC&&JSON.stringify(RASC)!==JSON.stringify(OPC)&&!confirmarSaida){confirmarSaida=true;toast('Você tem alterações não salvas. Clique de novo para sair sem salvar.');return;}confirmarSaida=false;if(b.dataset.a!=='opcoes')RASC=null;aba=b.dataset.a;editando=null;desenhar();});
 }
 function formulario(f,titulo,botao){
  const L=ativos(f);let h=titulo?'<p style="margin:0 0 12px;color:var(--cinza)">'+titulo+'</p>':'';
  L.forEach((c,i)=>{const ok=marcado(c,f);
   h+='<details class="sec'+(ok?' ok':'')+'" data-k="'+c.k+'" data-i="'+i+'"'+(i===abertoIdx?' open':'')+'><summary><span class="num">'+(ok?'✓':(i+1))+'</span><span class="tit">'+c.t+(c.opc?'<small>opcional</small>':'')+'</span><span class="val">'+esc(valorDe(c,f)||(c.opc?'':'Escolher'))+'</span><span class="seta">▾</span></summary><div class="corpo">';
   if(c.tipo==='texto'||c.tipo==='numero')h+='<input class="txt" data-k="'+c.k+'" '+(c.tipo==='numero'?'inputmode="numeric"':'')+' maxlength="120" placeholder="'+c.ph+'" value="'+esc(c.tipo==='numero'&&f[c.k]?fmtQ(f[c.k]):f[c.k]||'')+'">'+(c.atalhos?'<div class="atalhos">'+c.atalhos.map(a=>'<button type="button" class="op" data-at="'+esc(a)+'">'+esc(a)+'</button>').join('')+'</div>':'')+(c.dica?'<div class="dica">'+c.dica+'</div>':'');
+  if(c.tipo==='pag'){const u=f.pagU||'folhas';h+='<div class="ops" style="margin-bottom:8px"><button type="button" class="op'+(u==='folhas'?' on':'')+'" data-pu="folhas">Folhas</button><button type="button" class="op'+(u==='páginas'?' on':'')+'" data-pu="páginas">Páginas</button></div><input class="txt" data-k="pagN" inputmode="numeric" maxlength="5" placeholder="Quantas '+u+'?" value="'+esc(f.pagN||'')+'"><div class="dica" id="pagConv">'+(textoPag(f)?'= '+esc(textoPag(f)):'1 folha tem 2 páginas (frente e verso). Ex.: 10 folhas = 20 páginas.')+'</div>';}
   if(c.tipo==='area')h+='<textarea class="txt" data-k="'+c.k+'" maxlength="1000" placeholder="'+c.ph+'">'+esc(f[c.k]||'')+'</textarea>';
   if(c.tipo==='um')h+='<div class="ops">'+c.ops.map(o=>'<button type="button" class="op'+(f[c.k]===o?' on':'')+'" data-k="'+c.k+'" data-v="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div>';
   if(c.tipo==='grupos')h+=c.grupos.map(([g,ops])=>'<div class="grupo">'+g+'</div><div class="ops">'+ops.map(o=>{const v=g+' '+o;return '<button type="button" class="op'+(f[c.k]===v?' on':'')+'" data-k="'+c.k+'" data-v="'+esc(v)+'">'+esc(o)+'</button>';}).join('')+'</div>').join('');
@@ -120,8 +153,9 @@ function ligarForm(f,aoEnviar){
  const proximo=k=>{const A=ativos(f),i=A.findIndex(c=>c.k===k);abertoIdx=i+1<A.length?i+1:-1;};
  const atualizaCab=d=>{const c=CAMPOS.find(x=>x.k===d.dataset.k),ok=marcado(c,f);d.classList.toggle('ok',ok);d.querySelector('.val').textContent=valorDe(c,f)||(c.opc?'':'Escolher');d.querySelector('.num').textContent=ok?'✓':(+d.dataset.i+1);};
  T.querySelectorAll('input.txt,textarea.txt').forEach(inp=>{
-  inp.oninput=()=>{if(inp.dataset.k==='qtd'){const d=inp.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,9);f.qtd=d;inp.value=d?fmtQ(d):'';}else f[inp.dataset.k]=inp.value;atualizaCab(inp.closest('details'));};
-  if(inp.tagName==='INPUT')inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();proximo(inp.dataset.k);redesenhar();}};});
+  inp.oninput=()=>{if(inp.dataset.k==='pagN'){const d=inp.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,5);f.pagN=d;inp.value=d;const cv=$('pagConv');if(cv)cv.textContent=textoPag(f)?'= '+textoPag(f):'1 folha tem 2 páginas (frente e verso). Ex.: 10 folhas = 20 páginas.';}else if(inp.dataset.k==='qtd'){const d=inp.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,9);f.qtd=d;inp.value=d?fmtQ(d):'';}else f[inp.dataset.k]=inp.value;atualizaCab(inp.closest('details'));};
+  if(inp.tagName==='INPUT')inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();proximo(inp.dataset.k==='pagN'?'paginas':inp.dataset.k);redesenhar();}};});
+ T.querySelectorAll('[data-pu]').forEach(b=>b.onclick=()=>{f.pagU=b.dataset.pu;redesenhar();const i=$('tela').querySelector('[data-k="pagN"]');if(i){i.focus();}});
  T.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{f.tamanho=b.dataset.at;proximo('tamanho');redesenhar();});
  T.querySelectorAll('.op[data-v]').forEach(b=>b.onclick=()=>{f[b.dataset.k]=b.dataset.v;proximo(b.dataset.k);redesenhar();});
  T.querySelectorAll('.op[data-m]').forEach(b=>b.onclick=()=>{const A=f.acab||(f.acab=[]),i=A.indexOf(b.dataset.m);i<0?A.push(b.dataset.m):A.splice(i,1);f.acabNenhum=false;redesenhar();});
@@ -147,6 +181,7 @@ async function marcarVistos(){
 }
 function desenhar(){
  desenharAbas();const T=$('tela');redesenhar=desenhar;
+ if(aba==='opcoes'){editorOpcoes();return;}
  if(aba==='criar'){
   T.innerHTML=formulario(F,'','Enviar orçamento');
   ligarForm(F,async()=>{enviando=true;$('enviar').disabled=true;$('enviar').textContent='Enviando…';
@@ -180,6 +215,62 @@ async function carregar(){
  try{ORC=await exec(sb.from('orcamentos').select('*').order('criado_em',{ascending:false}).limit(500));}catch(e){}
  if(!editando&&!(aba==='criar'))desenhar();else desenharAbas();
 }
+/* ===== Opções do formulário (só administradores) ===== */
+let RASC=null,confirmarSaida=false;
+const LISTAS=[['tipos','Tipo de serviço','Novo tipo de serviço'],['tamanhos','Atalhos de tamanho','Novo tamanho'],['estilos','Estilo de impressão','Novo estilo'],['cores','Cores','Nova opção de cor'],['papeis','Papéis','Nova categoria de papel'],['acabamentos','Acabamentos','Novo acabamento'],['impressoes','Impressão','Novo tipo de impressão'],['prazos','Prazo','Novo prazo']];
+function editorOpcoes(){
+ if(!RASC)RASC=clone(OPC);
+ const T=$('tela'),nome=x=>typeof x==='string'?x:x.n;
+ const btns=(k,i,n)=>'<button type="button" class="mini" data-sobe="'+k+':'+i+'" title="Subir"'+(i?'':' disabled')+'>↑</button><button type="button" class="mini" data-desce="'+k+':'+i+'" title="Descer"'+(i<n-1?'':' disabled')+'>↓</button><button type="button" class="mini x" data-rm="'+k+':'+i+'" title="Excluir">×</button>';
+ let h='<p class="intro">Aqui você muda as opções que os vendedores veem em Criar orçamento. As alterações só valem depois de clicar em <b>Salvar opções</b>. Orçamentos já enviados não mudam.</p>';
+ LISTAS.forEach(([k,t,ph])=>{const L=RASC[k];
+  h+='<details class="sec edsec" data-ed-k="'+k+'"'+(EDABERTO===k?' open':'')+'><summary><span class="tit">'+t+'</span><span class="val">'+L.length+(L.length===1?' opção':' opções')+'</span><span class="seta">▾</span></summary><div class="corpo ed">';
+  L.forEach((x,i)=>{
+   h+='<div class="linha"><input class="txt in" data-nm="'+k+':'+i+'" value="'+esc(nome(x))+'" maxlength="60">';
+   if(k==='tipos')h+='<label class="chk" title="Quando o vendedor escolher este tipo, aparece a pergunta de páginas ou folhas"><input type="checkbox" data-pag="'+i+'"'+(x.pag?' checked':'')+'> Pede páginas/folhas</label>';
+   h+=btns(k,i,L.length)+'</div>';
+   if(k==='papeis')h+='<div class="gram">'+x.g.map((g,j)=>'<span class="chip">'+esc(g)+'<button type="button" data-rmg="'+i+':'+j+'" title="Excluir gramatura">×</button></span>').join('')+'<input class="addg" data-addg="'+i+'" placeholder="+ gramatura (Enter)" maxlength="30"></div>';
+  });
+  h+='<div class="linha nova"><input class="txt in" data-novo="'+k+'" placeholder="'+ph+'" maxlength="60"><button type="button" class="bt" data-add="'+k+'">Adicionar</button></div>';
+  if(k==='tipos')h+='<div class="dica">Marque <b>Pede páginas/folhas</b> nos tipos que têm várias folhas, como Catálogo e Caderno. Só nesses o vendedor vê a pergunta de páginas ou folhas.</div>';
+  if(k==='papeis')h+='<div class="dica">Cada categoria tem as suas gramaturas. Digite a gramatura e aperte Enter para incluir.</div>';
+  h+='</div></details>';});
+ const mudou=JSON.stringify(RASC)!==JSON.stringify(OPC);
+ h+='<p class="erro" id="erroOpc"></p><div class="barra-salvar"><button class="enviar" id="salvarOpc"'+(mudou?'':' disabled')+'>'+(mudou?'Salvar opções':'Nada para salvar')+'</button><button class="bt" id="descartarOpc"'+(mudou?'':' disabled')+'>Descartar alterações</button><button class="bt" id="padraoOpc">Voltar às opções iniciais</button></div>';
+ T.innerHTML=h;
+ const re=()=>{const y=window.scrollY;editorOpcoes();window.scrollTo(0,y);};
+ const par=v=>v.split(':').map(Number);
+ T.querySelectorAll('details.edsec').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){EDABERTO=d.dataset.edK;T.querySelectorAll('details.edsec').forEach(x=>{if(x!==d)x.open=false;});}else if(EDABERTO===d.dataset.edK)EDABERTO=null;}));
+ T.querySelectorAll('[data-nm]').forEach(inp=>inp.onchange=()=>{const[k,i]=inp.dataset.nm.split(':'),v=inp.value.trim();if(typeof RASC[k][i]==='string')RASC[k][i]=v;else RASC[k][i].n=v;re();});
+ T.querySelectorAll('[data-pag]').forEach(c=>c.onchange=()=>{RASC.tipos[+c.dataset.pag].pag=c.checked;re();});
+ T.querySelectorAll('[data-sobe],[data-desce]').forEach(b=>b.onclick=()=>{const[k,i]=(b.dataset.sobe||b.dataset.desce).split(':'),n=+i,d=b.dataset.sobe?-1:1,L=RASC[k];[L[n],L[n+d]]=[L[n+d],L[n]];re();});
+ T.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const[k,i]=b.dataset.rm.split(':');if(RASC[k].length<=1){$('erroOpc').textContent='Precisa ficar pelo menos uma opção em cada lista.';return;}if(b.dataset.conf!=='1'){b.dataset.conf='1';b.textContent='Excluir?';b.classList.add('conf');return;}RASC[k].splice(+i,1);re();});
+ T.querySelectorAll('[data-rmg]').forEach(b=>b.onclick=()=>{const[i,j]=par(b.dataset.rmg);if(RASC.papeis[i].g.length<=1){$('erroOpc').textContent='Cada papel precisa ter pelo menos uma gramatura. Para tirar o papel inteiro, use o × da categoria.';return;}RASC.papeis[i].g.splice(j,1);re();});
+ T.querySelectorAll('[data-addg]').forEach(inp=>inp.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const v=inp.value.trim(),p=RASC.papeis[+inp.dataset.addg];if(!v)return;if(p.g.some(g=>g.toLowerCase()===v.toLowerCase())){$('erroOpc').textContent='Essa gramatura já existe em '+p.n+'.';return;}p.g.push(v);re();setTimeout(()=>{const n=$('tela').querySelector('[data-addg="'+inp.dataset.addg+'"]');if(n)n.focus();},0);});
+ const adicionar=k=>{const inp=T.querySelector('[data-novo="'+k+'"]'),v=inp.value.trim();if(!v){inp.focus();return;}
+  if(RASC[k].some(x=>nome(x).toLowerCase()===v.toLowerCase())){$('erroOpc').textContent='"'+v+'" já está na lista.';return;}
+  RASC[k].push(k==='tipos'?{n:v}:k==='papeis'?{n:v,g:[]}:v);re();
+  if(k==='papeis')setTimeout(()=>{const n=$('tela').querySelector('[data-addg="'+(RASC.papeis.length-1)+'"]');if(n)n.focus();},0);
+  else setTimeout(()=>{const n=$('tela').querySelector('[data-novo="'+k+'"]');if(n)n.focus();},0);};
+ T.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>adicionar(b.dataset.add));
+ T.querySelectorAll('[data-novo]').forEach(inp=>inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();adicionar(inp.dataset.novo);}});
+ $('descartarOpc').onclick=()=>{RASC=clone(OPC);re();};
+ $('padraoOpc').onclick=()=>{const b=$('padraoOpc');if(b.dataset.conf!=='1'){b.dataset.conf='1';b.textContent='Confirmar: voltar ao início';return;}RASC=clone(PADRAO);re();toast('Opções iniciais carregadas. Clique em Salvar opções para valer.');};
+ $('salvarOpc').onclick=async()=>{
+  for(const[k,t]of LISTAS){const L=RASC[k];
+   if(!L.length){$('erroOpc').textContent='A lista '+t+' está vazia.';return;}
+   if(L.some(x=>!nome(x).trim())){EDABERTO=k;re();$('erroOpc').textContent='Tem uma opção sem nome em '+t+'.';return;}
+   const vistos=new Set();for(const x of L){const n=nome(x).trim().toLowerCase();if(vistos.has(n)){$('erroOpc').textContent='"'+nome(x)+'" aparece duas vezes em '+t+'.';return;}vistos.add(n);}}
+  const semG=RASC.papeis.find(p=>!p.g.length);if(semG){EDABERTO='papeis';re();$('erroOpc').textContent='O papel '+semG.n+' está sem gramatura. Digite a gramatura no campo + gramatura e aperte Enter.';return;}
+  const b=$('salvarOpc');b.disabled=true;b.textContent='Salvando…';
+  try{await exec(sb.from('ajustes').upsert({chave:'orc-opcoes',valor:RASC,atualizado_em:new Date().toISOString()}));}catch(e){b.disabled=false;b.textContent='Salvar opções';$('erroOpc').textContent='Não consegui salvar. Tente de novo.';return;}
+  OPC=clone(RASC);montarCampos();toast('Opções salvas. Os vendedores já veem a nova lista.');re();};
+}
+let EDABERTO='tipos';
+async function carregarOpcoes(){
+ try{const r=(await exec(sb.from('ajustes').select('valor').eq('chave','orc-opcoes')))[0];
+  if(r&&r.valor&&typeof r.valor==='object'){OPC=Object.assign(clone(PADRAO),r.valor);montarCampos();}}catch(e){}
+}
 let tRec=null;const agendar=()=>{clearTimeout(tRec);tRec=setTimeout(carregar,400);};
 async function iniciar(){
  sb=cliente();
@@ -188,9 +279,9 @@ async function iniciar(){
  if(!ses){$('tela').innerHTML='<div class="aviso">Entre no sistema Grampel para criar orçamentos.</div>';return;}
  try{EU=(await exec(sb.from('perfis').select('id,nome,admin,atendimento').eq('id',ses.user.id)))[0];}catch(e){}
  if(!EU){$('tela').innerHTML='<div class="aviso">Não consegui carregar seu usuário. Recarregue a página.</div>';return;}
- desenhar();await carregar();
+ await carregarOpcoes();desenhar();await carregar();
  try{canal=sb.channel('orcamentos-ferr').on('postgres_changes',{event:'*',schema:'public',table:'orcamentos'},agendar).subscribe();}catch(e){}
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)agendar();});
+ document.addEventListener('visibilitychange',async()=>{if(!document.hidden){if(aba!=='opcoes'){await carregarOpcoes();if(aba==='criar'&&!editando)desenhar();}agendar();}});
 }
 iniciar();
 </script></body></html>
