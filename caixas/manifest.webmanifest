@@ -1,18 +1,20 @@
 {
-  "name": "Criar Caixas – Grampel",
-  "short_name": "Criar Caixas",
-  "description": "Gerador de facas de cartuchos da Grampel Soluções Gráficas",
-  "lang": "pt-BR",
   "id": "./",
+  "name": "MANHUB VECTOR — Studio Pro Beta",
+  "short_name": "MANHUB VECTOR",
+  "description": "Editor vetorial e engenharia de embalagens para corte e vinco.",
+  "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#033584",
-  "theme_color": "#033584",
+  "background_color": "#151b25",
+  "theme_color": "#151b25",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"icon-192-maskable.png","sizes":"192x192","type":"image/png","purpose":"maskable"},
+    {"src":"icon-512-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
   ]
 }
