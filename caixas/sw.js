@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='mv-studio-integracao-v11';
+const CACHE='mv-studio-integracao-v11-grampel1';
 const ASSETS=['./index.html','./cloud-integration.js','./manifest.webmanifest','./style.css','./app.js','./advanced.js','./pro.css','./classic.html','./manifest.json','./icon.svg','./icon-192.png','./icon-512.png','./icon-192-maskable.png','./icon-512-maskable.png','./install.js','./install.css',"./pdf-import.mjs","./vendor/pdfjs/pdf.min.mjs","./vendor/pdfjs/pdf.worker.min.mjs","./vendor/pdfjs/standard_fonts/FoxitDingbats.pfb","./vendor/pdfjs/standard_fonts/FoxitFixed.pfb","./vendor/pdfjs/standard_fonts/FoxitFixedBold.pfb","./vendor/pdfjs/standard_fonts/FoxitFixedBoldItalic.pfb","./vendor/pdfjs/standard_fonts/FoxitFixedItalic.pfb","./vendor/pdfjs/standard_fonts/FoxitSerif.pfb","./vendor/pdfjs/standard_fonts/FoxitSerifBold.pfb","./vendor/pdfjs/standard_fonts/FoxitSerifBoldItalic.pfb","./vendor/pdfjs/standard_fonts/FoxitSerifItalic.pfb","./vendor/pdfjs/standard_fonts/FoxitSymbol.pfb","./vendor/pdfjs/standard_fonts/LiberationSans-Bold.ttf","./vendor/pdfjs/standard_fonts/LiberationSans-BoldItalic.ttf","./vendor/pdfjs/standard_fonts/LiberationSans-Italic.ttf","./vendor/pdfjs/standard_fonts/LiberationSans-Regular.ttf"];
 const urls=ASSETS.map(p=>new URL(p,self.registration.scope).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
@@ -8,7 +8,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
   const res=await fetch(url,{cache:'reload',credentials:'same-origin'});
   if(!res.ok||(res.redirected&&new URL(res.url).origin!==self.location.origin))throw Error('Não foi possível preparar '+url);
   const type=res.headers.get('content-type')||'';
-  if(url.endsWith('index.html')&&!(await res.clone().text()).includes('MANHUB VECTOR — Studio Pro'))throw Error('Página do editor indisponível');
+  if(url.endsWith('index.html')&&!(await res.clone().text()).includes('Criar Caixas — Grampel'))throw Error('Página do editor indisponível');
   if(url.endsWith('manifest.json')&&!type.includes('json'))throw Error('Manifesto indisponível');
   if(url.endsWith('.css')&&!type.includes('text/css'))throw Error('Folha de estilo indisponível');
   if((url.endsWith('.js')||url.endsWith('.mjs'))&&type.includes('text/html'))throw Error('Resposta de autenticação no lugar do script');
