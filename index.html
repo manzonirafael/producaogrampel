@@ -783,7 +783,7 @@ function inscreverHistorico(){
 // As ferramentas ficam fora do #app para não recarregarem quando o painel atualiza.
 S.ferr = 'corte';
 // Mude este número sempre que atualizar uma ferramenta, para o navegador não usar a versão guardada.
-const VERSAO_FERR = '60';
+const VERSAO_FERR = '61';
 const NOMES_FERR = {corte:'Aproveitamento de corte', etiquetas:'Gerar etiquetas', caixas:'Criar caixas', funcionarios:'Funcionários', orcamentos:'Criar orçamento'};
 const FERR_LISTA = ['corte','etiquetas','caixas'];
 const ferrLiberadas = () => !S.eu ? [] : (S.eu.principal ? FERR_LISTA : FERR_LISTA.filter(k=>(S.eu.ferramentas||[]).includes(k)));

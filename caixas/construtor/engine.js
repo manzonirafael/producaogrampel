@@ -158,6 +158,12 @@ function profile(kind,w,h,tab,gap,options={}){
   else if(style==='finger'){const rad=Math.min(w*.2,h*.38);pts=[[0,0],[0,h],[w/2-rad,h],...Array.from({length:13},(_,i)=>{let t=Math.PI-i*Math.PI/12;return [w/2+rad*Math.cos(t),h-rad*Math.sin(t)]}),[w/2+rad,h],[w,h],[w,0]]}
   else pts=[[0,0],[a,h],[w2,h],[w,0]];
  }
+ if(kind==='dust'&&pts&&pts.length>2){
+  // alívio junto à tampa: a orelha nasce no canto do vinco e se afasta da tampa pela folga, como no padrão Grampel
+  const G=clamp(options.relief??Math.max(gap,.3),0,w*.12),y1=Math.min(1.8*G,h*.3),p1=pts[1];
+  const resto=pts.slice(1).map(([x,y])=>[x<G&&y>0?G:x,y]);
+  pts=p1[1]>y1+.05&&G>0?[[0,0],[G,y1],...resto]:[[0,0],...resto];
+ }
  const pr={pts,creases,cuts};return options.mirror?mirrorProfile(pr,w):pr;
 }
 function spec(p,panel,b){
