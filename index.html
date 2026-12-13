@@ -647,7 +647,7 @@ async function entrar(user){
     return false;
   }
   S.msgLogin = '';
-  S.eu = {id:perfil.id, login:perfil.login, nome:perfil.nome, admin:!!perfil.admin, atendimento:!!perfil.atendimento && !perfil.admin, msgAtiva:perfil.msg_ativa !== false, horasExtras:!!perfil.horas_extras};
+  S.eu = {id:perfil.id, login:perfil.login, nome:perfil.nome, admin:!!perfil.admin, atendimento:!!perfil.atendimento && !perfil.admin, msgAtiva:perfil.msg_ativa !== false, horasExtras:!!perfil.horas_extras, principal:!!perfil.principal, ferramentas:Array.isArray(perfil.ferramentas)?perfil.ferramentas:[]};
   S.aba = S.eu.admin ? 'producao' : 'consulta';
   await carregarTudo();
   assinarMudancas();
@@ -677,13 +677,15 @@ async function recarregar(t){
         const antes = msgLiberada();
         S.eu.msgAtiva = p.msg_ativa !== false;
         S.eu.atendimento = !!p.atendimento && !p.admin;
+        S.eu.principal = !!p.principal; S.eu.ferramentas = Array.isArray(p.ferramentas) ? p.ferramentas : [];
         if (p.admin){ S.eu.admin = true; S.eu.atendimento = false; S.aba = 'producao'; agendar('perfis'); }
         if (antes !== msgLiberada()) agendar('mensagens');
         render(); return;
       }
-      S.usuarios = (await exec(sb.from('perfis').select('*').order('nome'))).map(u=>({id:u.id, login:u.login, nome:u.nome, admin:!!u.admin, atendimento:!!u.atendimento && !u.admin, msgAtiva:u.msg_ativa !== false, horasExtras:!!u.horas_extras}));
+      S.usuarios = (await exec(sb.from('perfis').select('*').order('nome'))).map(u=>({id:u.id, login:u.login, nome:u.nome, admin:!!u.admin, atendimento:!!u.atendimento && !u.admin, msgAtiva:u.msg_ativa !== false, horasExtras:!!u.horas_extras, principal:!!u.principal, ferramentas:Array.isArray(u.ferramentas)?u.ferramentas:[]}));
       const eu = S.usuarios.find(u=>u.id===S.eu.id);
       if (!eu) return sair();
+      S.eu.principal = eu.principal; S.eu.ferramentas = eu.ferramentas;
       if (!eu.admin){ S.eu.admin = false; S.eu.atendimento = eu.atendimento; S.aba = 'consulta'; fecharModal(); }
     } else if (t==='historico'){
       if (!S.histInscrito) return;
@@ -781,8 +783,10 @@ function inscreverHistorico(){
 // As ferramentas ficam fora do #app para não recarregarem quando o painel atualiza.
 S.ferr = 'corte';
 // Mude este número sempre que atualizar uma ferramenta, para o navegador não usar a versão guardada.
-const VERSAO_FERR = '56';
+const VERSAO_FERR = '57';
 const NOMES_FERR = {corte:'Aproveitamento de corte', etiquetas:'Gerar etiquetas', caixas:'Criar caixas', funcionarios:'Funcionários', orcamentos:'Criar orçamento'};
+const FERR_LISTA = ['corte','etiquetas','caixas'];
+const ferrLiberadas = () => !S.eu ? [] : (S.eu.principal ? FERR_LISTA : FERR_LISTA.filter(k=>(S.eu.ferramentas||[]).includes(k)));
 function tituloAba(aba){ return aba==='ferramentas' ? (NOMES_FERR[S.ferr]||'') : (TITULOS[aba]||''); }
 function mostrarFerramentas(on){
   const sec = $('#ferramentas'); sec.classList.toggle('hidden', !on); document.body.classList.toggle('em-ferr', on);
@@ -818,7 +822,12 @@ function render(focoBusca){
   document.body.classList.add('logado');
   $('#quem-nome').textContent = S.eu.nome;
   const abasPermitidas = S.eu.admin ? null : ['consulta','ferramentas'].concat(msgLiberada() ? ['mensagens'] : []).concat(S.eu.horasExtras ? ['funcionarios'] : []).concat(['orcamentos']);
+  const liberadas = ferrLiberadas();
+  if (S.aba==='ferramentas' && !liberadas.includes(S.ferr)){ if (liberadas.length) S.ferr = liberadas[0]; else S.aba = S.eu.admin ? 'producao' : 'consulta'; }
   const abaAtual = !abasPermitidas || abasPermitidas.includes(S.aba) ? S.aba : 'consulta';
+  $('#grupo-ferr').classList.toggle('hidden', !liberadas.length);
+  if (!liberadas.length) $('#sub-ferr').classList.add('hidden');
+  $('#abas').querySelectorAll('[data-ferr-ir]').forEach(b=>b.classList.toggle('hidden', !liberadas.includes(b.dataset.ferrIr)));
   $('#abas').querySelectorAll('button[data-aba]').forEach(b=>{
     b.classList.toggle('ativa', b.dataset.aba===abaAtual);
     b.classList.toggle('hidden', (abasPermitidas && !abasPermitidas.includes(b.dataset.aba)) || (b.dataset.aba==='mensagens' && !msgLiberada()) || (S.eu.admin && b.dataset.aba==='consulta'));
@@ -1247,10 +1256,10 @@ function telaUsuarios(){
       </div>
       <table class="tabela"><thead><tr><th>Usuário</th><th>Tipo</th><th>Mensagens</th><th></th></tr></thead><tbody>
       ${us.map(u=>`<tr>
-        <td><b>${esc(u.nome)}</b>${u.id===S.eu.id?' <span class="mat-sub">(você)</span>':''}</td>
+        <td><b>${esc(u.nome)}</b>${u.id===S.eu.id?' <span class="mat-sub">(você)</span>':''}${u.principal?' <span class="mat-sub">· principal</span>':''}${S.eu.principal && !u.principal ? `<div class="mat-sub">Ferramentas: ${(u.ferramentas||[]).filter(k=>FERR_LISTA.includes(k)).map(k=>esc(NOMES_FERR[k])).join(', ') || 'nenhuma'}</div>` : ''}</td>
         <td><span class="tag-tipo ${tipoDe(u)==='acomp'?'acomp':(tipoDe(u)==='atend'?'atend':'adm')}">${TIPOS[tipoDe(u)]}</span></td>
         <td>${u.admin ? '<span class="mat-sub">Sempre</span>' : `<button class="switch ${u.msgAtiva!==false?'on':''}" data-msg-usuario="${esc(u.id)}" role="switch" aria-checked="${u.msgAtiva!==false}" aria-label="Mensagens de ${esc(u.nome)}" ${S.config && S.config.mensagensAtivas===false ? 'title="Desativadas pela chave geral"' : ''}></button>`}</td>
-        <td style="text-align:right;white-space:nowrap"><button class="btn btn-sec btn-peq" data-editar-usuario="${esc(u.id)}">Editar</button></td>
+        <td style="text-align:right;white-space:nowrap">${u.principal && u.id!==S.eu.id ? '' : `<button class="btn btn-sec btn-peq" data-editar-usuario="${esc(u.id)}">Editar</button>`}</td>
       </tr>`).join('')}
       </tbody></table>
     </div>
@@ -1437,6 +1446,8 @@ function modalUsuario(id){
         <p class="dica" style="margin-top:-6px">Acompanhamento: só vê os trabalhos. Atendimento: vê e cadastra trabalhos, sem alterar etapas. Administrador: acesso total.</p>
         ${souEu?'<p class="dica">Você não pode mudar o seu próprio tipo de acesso.</p>':''}
         ${u.admin?'':`<label class="check-linha" style="display:flex;gap:8px;align-items:center;margin:0 0 14px"><input type="checkbox" name="horasExtras" ${u.horasExtras?'checked':''}> Pode usar Funcionários e horas extras</label>`}
+        ${S.eu.principal && !souEu ? `<div class="rotulo">Ferramentas liberadas</div><div style="display:flex;flex-direction:column;gap:6px;margin:0 0 14px">${FERR_LISTA.map(k=>`<label class="check-linha" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="ferr" value="${k}" ${(u.ferramentas||[]).includes(k)?'checked':''}> ${esc(NOMES_FERR[k])}</label>`).join('')}</div>` : ''}
+        ${u.principal ? '<p class="dica">Administrador principal: sempre tem todas as ferramentas e é o único que libera ferramentas para os outros.</p>' : ''}
         <label class="campo">Nova senha (deixe em branco para manter)<input name="senha" type="password" autocomplete="new-password"></label>
         <div class="erro" id="eu-erro"></div>
       </div>
@@ -2210,6 +2221,16 @@ async function salvarUsuario(form){
       const r = await exec(sb.from('perfis').update({horas_extras:he}).eq('id', id).select('id'));
       if (!r || !r.length) throw new Error('Sem permissão');
       mud.push(he ? 'liberou Funcionários e horas extras' : 'tirou o acesso a Funcionários e horas extras');
+    }
+    const caixasFerr = form.querySelectorAll('input[name=ferr]');
+    if (S.eu.principal && caixasFerr.length){
+      const nova = [...caixasFerr].filter(c=>c.checked).map(c=>c.value);
+      const antes = (u.ferramentas||[]).filter(k=>FERR_LISTA.includes(k));
+      if (nova.slice().sort().join() !== antes.slice().sort().join()){
+        const r = await exec(sb.from('perfis').update({ferramentas:nova}).eq('id', id).select('id'));
+        if (!r || !r.length) throw new Error('Sem permissão');
+        mud.push(nova.length ? 'ferramentas liberadas: ' + nova.map(k=>NOMES_FERR[k]).join(', ') : 'tirou o acesso às ferramentas');
+      }
     }
     if (senha){ await exec(sb.rpc('redefinir_senha', {alvo:id, nova:senha})); mud.push('senha redefinida'); }
     if (mud.length){ registrar(`Alterou o usuário ${u.nome}: ${mud.join(', ')}`); toast('Usuário atualizado.'); agendar('perfis'); }
