@@ -205,7 +205,7 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 <div class="sec"><label class="chk"><input type="checkbox" id="cotas" checked> Mostrar medidas e nomes no desenho</label></div>
 </div>
 <div class="lado-dir">
-<div class="topo-dir"><div class="vistas" role="tablist"><button data-vista="faca" class="on" role="tab">Embalagens</button><button data-vista="folha" role="tab">Montagem</button><button data-vista="3d" role="tab">3D</button><button data-vista="livre" role="tab">Editor vetorial</button></div><p class="err" id="err"></p></div>
+<div class="topo-dir"><div class="vistas" role="tablist"><a href="construtor/" class="bt2 link-construtor" style="white-space:nowrap;padding:5px 9px;text-decoration:none;font-weight:700">Construtor paramétrico</a><button data-vista="faca" class="on" role="tab">Embalagens</button><button data-vista="folha" role="tab">Montagem</button><button data-vista="3d" role="tab">3D</button><button data-vista="livre" role="tab">Editor vetorial</button></div><p class="err" id="err"></p></div>
 <div class="ed oculto" id="editor">
 <div class="ed-menu" id="edMenu"><div><button type="button">Arquivo</button><div class="ed-sub"><button type="button" data-ac="clk:edTrazer">Trazer da aba Faca<kbd></kbd></button><button type="button" data-ac="clk:edAbrir">Abrir arquivo (PDF, DXF, CF2, SVG)…<kbd></kbd></button><hr><button type="button" data-ac="clk:edSalvarBt">Salvar como nova faca<kbd></kbd></button><button type="button" data-ac="clk:edModeloBt">Transformar em modelo<kbd></kbd></button><hr><button type="button" data-ac="clk:edFolhaBt">Montar na folha<kbd></kbd></button><button type="button" data-ac="clk:exportar">Exportar…<kbd></kbd></button></div></div><div><button type="button">Editar</button><div class="ed-sub"><button type="button" data-ac="k:z:c">Desfazer<kbd>Ctrl+Z</kbd></button><button type="button" data-ac="k:z:cs">Refazer<kbd>Ctrl+Shift+Z</kbd></button><hr><button type="button" data-ac="k:x:c">Recortar<kbd>Ctrl+X</kbd></button><button type="button" data-ac="k:c:c">Copiar<kbd>Ctrl+C</kbd></button><button type="button" data-ac="k:v:c">Colar<kbd>Ctrl+V</kbd></button><button type="button" data-ac="k:Delete:">Excluir<kbd>Delete</kbd></button><hr><button type="button" data-ac="k:a:c">Selecionar tudo<kbd>Ctrl+A</kbd></button><button type="button" data-ac="k:Escape:">Desmarcar<kbd>Esc</kbd></button><hr><button type="button" data-ac="pn:Geral:incTec">Incremento do teclado…<kbd></kbd></button></div></div><div><button type="button">Objeto</button><div class="ed-sub"><button type="button" data-ac="k:g:c">Agrupar<kbd>Ctrl+G</kbd></button><button type="button" data-ac="k:g:cs">Desagrupar<kbd>Ctrl+Shift+G</kbd></button><hr><button type="button" data-ac="k:Enter:">Mover…<kbd>Enter</kbd></button><button type="button" data-ac="pn:Transformar:girAng">Girar…<kbd></kbd></button><button type="button" data-ac="k:o:">Refletir…<kbd>O</kbd></button><button type="button" data-ac="k:d:c">Repetir transformação<kbd>Ctrl+D</kbd></button><hr><button type="button" data-ac="clk:pfUnir">Unir formas<kbd></kbd></button><button type="button" data-ac="clk:alCentro">Centralizar na página<kbd></kbd></button><button type="button" data-ac="clk:edCoresBt">Cores dos traços…<kbd></kbd></button><hr><button type="button" data-ac="vf:">Verificar a faca<kbd></kbd></button></div></div><div><button type="button">Exibir</button><div class="ed-sub"><button type="button" data-ac="k:0:c">Ajustar à tela<kbd>Ctrl+0</kbd></button><button type="button" data-ac="k:+:c">Aproximar<kbd>Ctrl++</kbd></button><button type="button" data-ac="k:-:c">Afastar<kbd>Ctrl+−</kbd></button><hr><button type="button" data-ac="pn:Camadas:">Camadas (mostrar / ocultar)<kbd></kbd></button><button type="button" data-ac="pn:Página:">Tamanho da página…<kbd></kbd></button></div></div><div><button type="button">Janela</button><div class="ed-sub"><button type="button" data-ac="pn:Cor:">Cor<kbd></kbd></button><button type="button" data-ac="pn:Pathfinder:">Pathfinder<kbd></kbd></button><button type="button" data-ac="pn:Transformar:">Transformar<kbd></kbd></button><button type="button" data-ac="pn:Geral:">Geral<kbd></kbd></button><button type="button" data-ac="pn:Página:">Página<kbd></kbd></button><button type="button" data-ac="pn:Camadas:">Camadas<kbd></kbd></button><button type="button" data-ac="pn:Atalhos:">Atalhos<kbd></kbd></button><button type="button" data-ac="pn:Verificação:">Verificação técnica<kbd></kbd></button></div></div><div><button type="button">Ajuda</button><div class="ed-sub"><button type="button" data-ac="pn:Atalhos:">Atalhos do teclado<kbd></kbd></button></div></div><span style="flex:1"></span><button type="button" class="bt2 ed-mb" id="proMobileProps">Painéis</button><button type="button" class="bt2 ed-mb" id="proProjects">Projetos</button><button type="button" class="bt2 ed-mb" id="edSalvarBt">Salvar como nova faca</button>
 <button type="button" class="bt2 pri ed-mb" id="edFolhaBt">Montar na folha</button></div>
@@ -314,7 +314,7 @@ body.livre .wrap>.card,body.livre #prev,body.livre .barra{display:none!important
 </div>
 <div class="prev" id="prev"><svg id="sv" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet"></svg><canvas id="cv3" class="oculto"></canvas>
 <div class="custom3d oculto" id="custom3d"><details open><summary>Configurar dobras do modelo</summary><div class="custom3d-fields"><label>Base <select id="base3d"></select></label><label>Painel a dobrar <select id="aba3d"></select></label><label>Ângulo (°) <input id="angulo3d" type="number" min="-180" max="180" step="5" value="90"></label><button type="button" id="aplicar3d" class="bt2">Aplicar</button></div><small id="aviso3d"></small></details></div>
-<div class="ctrl3d oculto" id="ctrl3d"><button type="button" class="bt2 pri" id="bMontar">Montar caixa</button><span class="seg oculto" id="modos3d"><button type="button" data-modo="fechada" class="on">Fechada</button><button type="button" data-modo="transp">Transparente</button></span><span style="flex:1">Duplo clique monta ou abre · um clique numa aba dobra só ela · arraste para girar</span><button type="button" class="link" id="reset3d" style="margin:0">Voltar à posição</button></div></div>
+<div class="ctrl3d oculto" id="ctrl3d"><button type="button" class="bt2 pri" id="bMontar">Montar caixa</button><span class="seg oculto" id="modos3d"><button type="button" data-modo="fechada" class="on">Fechada</button><button type="button" data-modo="transp">Transparente</button></span><span class="zoom3d"><button type="button" id="zoom3dMenos" title="Diminuir zoom (Ctrl −)" aria-label="Diminuir zoom"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg></button><button type="button" id="zoom3dVal" title="Voltar a 100%">100%</button><button type="button" id="zoom3dMais" title="Aumentar zoom (Ctrl +)" aria-label="Aumentar zoom"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6M10.5 7.5v6"/></svg></button></span><span style="flex:1">Duplo clique monta ou abre · clique numa aba dobra só ela · arraste para girar · roda do mouse ou Ctrl +/− dá zoom · Shift+arrastar move</span><button type="button" class="link" id="reset3d" style="margin:0">Voltar à posição</button></div></div>
 <div class="barra"><span id="info"></span><span id="ok" style="color:#1d6b32"></span></div>
 </div></div>
 <script>
@@ -1260,7 +1260,7 @@ function configurar3dPersonalizado(){
  $('angulo3d').value=d.por['custom'+aba.value]?.graus??90;
  $('aviso3d').textContent='Simulação a partir dos vincos: '+d.ligados+' painéis ligados à base. '+(d.ciclos||d.ambiguas?'Há conexões múltiplas; a montagem usa uma árvore aproximada. ':'')+(d.isolados?'Há '+d.isolados+' regiões fora da ligação principal. ':'')+'Confira a base, sentido, ângulos e encaixes. Não valida colisões.';
 }
-const d3={yaw:0,pitch:0.35,t:0,alvo:0,modo:'fechada',anim:null,mexeu:false,dados:null,ind:{},animInd:null,hits:[],
+const d3={yaw:0,pitch:0.35,zoom:1,px:0,py:0,t:0,alvo:0,modo:'fechada',anim:null,mexeu:false,dados:null,ind:{},animInd:null,hits:[],
  // ângulo de cada parte: segue a montagem geral ou o clique individual na aba
  angulo(f){const I=this.ind[f.id];if(I)return f.ang(1)*I.s;return f.ang(this.t);},
  clicarAba(x,y){
@@ -1277,14 +1277,15 @@ const d3={yaw:0,pitch:0.35,t:0,alvo:0,modo:'fechada',anim:null,mexeu:false,dados
    this.render();if(mexe)this.animInd=requestAnimationFrame(passo);else{this.animInd=null;this.botoes();this.render();}};
   this.animInd=requestAnimationFrame(passo);
  },
- montar(){const o=atual.o;this.ind={};this.baseEscolhida=null;this.ajustes={};this.erro='';if(CART.includes(o.mod))this.dados=facesCartucho(o);else{try{const d=facesPersonalizadas(atual.r,modeloPorId(String(o.mod).slice(2))?.analise);this.dados=d.erro?null:d;this.erro=d.erro||'';}catch(e){this.dados=null;this.erro='Não consegui separar os painéis. Confira se o contorno da faca está fechado.';}}configurar3dPersonalizado();this.botoes();this.render();},
- refazerCustom(){if(!this.dados?.custom)return;const d=facesPersonalizadas(atual.r,modeloPorId(String(atual.o.mod).slice(2))?.analise,this.baseEscolhida,this.ajustes);if(d.erro)return;this.dados=d;this.ind={};configurar3dPersonalizado();this.botoes();this.render();},
+ montar(){const o=atual.o;this.ind={};this.baseEscolhida=null;this.ajustes={};this.erro='';if(this.externo){try{const d=facesPersonalizadas(this.externo,null);this.dados=d.erro?null:d;this.erro=d.erro||'';}catch(e){this.dados=null;this.erro='Não consegui montar a faca do construtor em 3D.';}}else if(CART.includes(o.mod))this.dados=facesCartucho(o);else{try{const d=facesPersonalizadas(atual.r,modeloPorId(String(o.mod).slice(2))?.analise);this.dados=d.erro?null:d;this.erro=d.erro||'';}catch(e){this.dados=null;this.erro='Não consegui separar os painéis. Confira se o contorno da faca está fechado.';}}configurar3dPersonalizado();this.botoes();this.render();},
+ refazerCustom(){if(!this.dados?.custom)return;const d=this.externo?facesPersonalizadas(this.externo,null,this.baseEscolhida,this.ajustes):facesPersonalizadas(atual.r,modeloPorId(String(atual.o.mod).slice(2))?.analise,this.baseEscolhida,this.ajustes);if(d.erro)return;this.dados=d;this.ind={};configurar3dPersonalizado();this.botoes();this.render();},
  mundo(){
   const {F,por}=this.dados,M={},t=this.t;
   const mat=f=>{if(M[f.id])return M[f.id];let m=f.par?M3.mul(mat(por[f.par]),M3.rot(f.P,f.D,f.sinal*this.angulo(f)*Math.PI/180)):M3.id();M[f.id]=m;return m;};
   if(this.dados.R)return this.dados.R.map(rf=>{const m=mat(por[rf.dono]);const pts=rf.poly.map(([u,v])=>M3.ap(m,[u,-v,rf.janela?-0.4:0]));return {pts,n:M3.apv(m,[0,0,-1]),f:rf,dono:rf.dono};});
   return F.map(f=>{const m=mat(f);let pts=f.poly.map(([u,v])=>M3.ap(m,[u,-v,f.janela?-0.4:0]));return {pts,n:M3.apv(m,[0,0,-1]),f,dono:f.id};});
  },
+ zoomPara(z,mx,my){const z0=this.zoom;z=cl(z,0.3,6);if(z===z0)return;if(mx==null){mx=this.W/2;my=this.cy0;}const r=z/z0,ox=mx-this.W/2,oy=my-this.cy0;this.px=ox-(ox-this.px)*r;this.py=oy-(oy-this.py)*r;this.zoom=z;if(z<=1.001){this.px*=z;this.py*=z;}this.render();},
  render(){
   const cv=$('cv3'),pr=$('prev'),dpr=window.devicePixelRatio||1,W=pr.clientWidth-16,H=pr.clientHeight-16;
   if(W<=0||H<=0)return;
@@ -1297,8 +1298,8 @@ const d3={yaw:0,pitch:0.35,t:0,alvo:0,modo:'fechada',anim:null,mexeu:false,dados
   const cy=Math.cos(this.yaw),sy=Math.sin(this.yaw),cp=Math.cos(this.pitch),sp=Math.sin(this.pitch);
   const tr=q=>{let x=q[0]-c[0],y=q[1]-c[1],z=q[2]-c[2];let x1=x*cy-z*sy,z1=x*sy+z*cy;let y1=y*cp+z1*sp,z2=-y*sp+z1*cp;return [x1,y1,z2];};
   const trv=v=>{let x1=v[0]*cy-v[2]*sy,z1=v[0]*sy+v[2]*cy;return [x1,v[1]*cp+z1*sp,-v[1]*sp+z1*cp];};
-  const dist=R*3,esc=Math.min(W,H-50)*0.62/R,cyT=(H-50)/2+4;
-  const proj=v=>{const k=dist/(dist+v[2]);return [W/2+v[0]*k*esc,cyT-v[1]*k*esc];};
+  const dist=R*3,esc=Math.min(W,H-50)*0.62/R*this.zoom,cyT=(H-50)/2+4+this.py,cxT=W/2+this.px;this.W=W;this.cy0=(H-50)/2+4;
+  const proj=v=>{const k=dist/(dist+v[2]);return [cxT+v[0]*k*esc,cyT-v[1]*k*esc];};
   const transp=this.modo==='transp'&&this.t>0.999;
   // abas que ficam por dentro da caixa montada: desenhadas antes, para não aparecerem por cima dos painéis
   const INTERNAS=/^(cola|topos|bases|topopop\d|basepop\d|flp\d)$/,por=this.dados.por;
@@ -1312,7 +1313,7 @@ const d3={yaw:0,pitch:0.35,t:0,alvo:0,modo:'fechada',anim:null,mexeu:false,dados
    g.strokeStyle=transp?'rgba(3,53,132,.75)':'rgba(70,70,80,.6)';g.lineWidth=transp?1.3:1;g.stroke();
    if(this.dados.custom&&this.t<0.1){const f=por[o.dono];if(f){const [u,v]=pontoInterno(p);g.font='600 12px Inter,sans-serif';g.fillStyle='#174b47';g.textAlign='center';g.fillText('P'+(f.indice+1)+(f.indice===this.dados.root?' · Base':''),u,v);}}
   });
-  if(!this.anim&&!this.animInd){g.fillStyle='rgba(3,53,132,.9)';g.font='600 13px Inter,sans-serif';g.textAlign='center';g.fillText('Duplo clique: '+(this.t>0.5?'abrir':'montar')+' a caixa  ·  Um clique numa aba: dobra só ela  ·  Arraste para girar',W/2,22);}
+  $('zoom3dVal')&&($('zoom3dVal').textContent=Math.round(this.zoom*100)+'%');
  },
  animar(){
   if(this.anim)cancelAnimationFrame(this.anim);
@@ -1330,8 +1331,12 @@ const d3={yaw:0,pitch:0.35,t:0,alvo:0,modo:'fechada',anim:null,mexeu:false,dados
   $('bMontar').classList.toggle('oculto',!this.dados);
  }};
 {const cv=$('cv3');let arr=null;
- cv.addEventListener('pointerdown',e=>{arr=[e.clientX,e.clientY,d3.yaw,d3.pitch,false];cv.setPointerCapture(e.pointerId);});
- cv.addEventListener('pointermove',e=>{if(!arr)return;const dx=e.clientX-arr[0],dy=e.clientY-arr[1];if(Math.hypot(dx,dy)>5)arr[4]=true;if(!arr[4])return;d3.mexeu=true;d3.yaw=arr[2]+dx*0.01;d3.pitch=cl(arr[3]+dy*0.01,-1.4,1.4);d3.render();});
+ cv.addEventListener('pointerdown',e=>{arr=[e.clientX,e.clientY,d3.yaw,d3.pitch,false,e.shiftKey||e.button===1||e.button===2,d3.px,d3.py];cv.setPointerCapture(e.pointerId);});
+ cv.addEventListener('contextmenu',e=>e.preventDefault());
+ cv.addEventListener('wheel',e=>{if(!d3.dados)return;e.preventDefault();const r=cv.getBoundingClientRect();d3.zoomPara(d3.zoom*(e.deltaY<0?1.15:1/1.15),e.clientX-r.left-8,e.clientY-r.top-8);},{passive:false});
+ document.addEventListener('keydown',e=>{if(vista!=='3d'||!(e.ctrlKey||e.metaKey))return;if(e.key==='+'||e.key==='='){e.preventDefault();d3.zoomPara(d3.zoom*1.2);}else if(e.key==='-'||e.key==='_'){e.preventDefault();d3.zoomPara(d3.zoom/1.2);}else if(e.key==='0'){e.preventDefault();d3.zoom=1;d3.px=0;d3.py=0;d3.render();}});
+ $('zoom3dMais').onclick=()=>d3.zoomPara(d3.zoom*1.2);$('zoom3dMenos').onclick=()=>d3.zoomPara(d3.zoom/1.2);$('zoom3dVal').onclick=()=>{d3.zoom=1;d3.px=0;d3.py=0;d3.render();};
+ cv.addEventListener('pointermove',e=>{if(!arr)return;const dx=e.clientX-arr[0],dy=e.clientY-arr[1];if(Math.hypot(dx,dy)>5)arr[4]=true;if(!arr[4])return;if(arr[5]){d3.px=arr[6]+dx;d3.py=arr[7]+dy;d3.render();return;}d3.mexeu=true;d3.yaw=arr[2]+dx*0.01;d3.pitch=cl(arr[3]+dy*0.01,-1.4,1.4);d3.render();});
  let espera=null;
  cv.addEventListener('pointerup',e=>{if(arr&&!arr[4]&&d3.dados){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;clearTimeout(espera);espera=setTimeout(()=>{espera=null;d3.clicarAba(x,y);},260);}arr=null;});
  cv.addEventListener('dblclick',e=>{e.preventDefault();clearTimeout(espera);espera=null;if(d3.dados)d3.alternar();});
@@ -1340,7 +1345,7 @@ const d3={yaw:0,pitch:0.35,t:0,alvo:0,modo:'fechada',anim:null,mexeu:false,dados
  $('aba3d').onchange=()=>{$('angulo3d').value=d3.dados?.por['custom'+$('aba3d').value]?.graus??90;};
  $('aplicar3d').onclick=()=>{const f=d3.dados?.por['custom'+$('aba3d').value],v=Number($('angulo3d').value);if(!f?.par||!Number.isFinite(v))return;d3.ajustes[f.indice]=cl(v,-180,180);d3.refazerCustom();};
  document.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>{d3.modo=b.dataset.modo;d3.botoes();d3.render();});
- $('reset3d').onclick=()=>{d3.mexeu=false;d3.yaw=d3.t>0.5?-2.45:0;d3.pitch=d3.t>0.5?0.45:0.35;d3.render();};
+ $('reset3d').onclick=()=>{d3.mexeu=false;d3.zoom=1;d3.px=0;d3.py=0;d3.yaw=d3.t>0.5?-2.45:0;d3.pitch=d3.t>0.5?0.45:0.35;d3.render();};
  new ResizeObserver(()=>{if(vista==='3d')d3.render();}).observe($('prev'));
 }
 /* ---------- exportação ---------- */
@@ -1496,13 +1501,14 @@ function ajustarCampos(){
  if(Mo)$('custBox').innerHTML=Mo.analise.ok&&Mo.analise.tipo==='bandeja'?'Bandeja: X é a largura do fundo, Z a profundidade e Y a altura da parede. A parede dupla fica Y menos o desconto. Ajuste separadamente o comprimento das abas de canto e a profundidade das travas internas nos campos abaixo. Original: '+fm(Mo.analise.X)+' × '+fm(Mo.analise.Z)+' × '+fm(Mo.analise.Y)+' mm.':hib?'Modelo do sistema feito do seu desenho: colagem, tampa, abas de pó e compensações usam as opções abaixo, como no Fundo automático'+(Mo.analise.sistema.fundo==='desenho'||Mo.analise.sistema.topo==='desenho'?'; o '+(Mo.analise.sistema.fundo==='desenho'?'fundo':'topo')+' vem do desenho e acompanha X e Z (a "Folga do fundo" encolhe a profundidade)':'')+'. Original: '+fm(Mo.analise.X)+' × '+fm(Mo.analise.Z)+' × '+fm(Mo.analise.Y)+' mm.':Mo.analise.ok&&Mo.analise.partes?'Modelo com partes marcadas. Para outras medidas, o sistema estica os painéis X e Z e a altura Y, e aplica as compensações do papel: a tampa cresce o valor de "Tampa", as abas de pó encolhem a "Folga abas de pó" e o fundo encolhe a "Folga do fundo". Original: '+fm(Mo.analise.X)+' × '+fm(Mo.analise.Z)+' × '+fm(Mo.analise.Y)+' mm.':Mo.analise.ok?'Modelo importado. Para outras medidas, o sistema estica os painéis X e Z e a altura Y; as abas de cima e de baixo acompanham o Z. Ângulos podem mudar um pouco quando X e Z mudam em proporções diferentes. Original: '+fm(Mo.analise.X)+' × '+fm(Mo.analise.Z)+' × '+fm(Mo.analise.Y)+' mm.':'Modelo importado sem os 4 painéis reconhecidos: dá para usar no tamanho original ou mudar a escala.';
 }
 function trocarVista(v){
+ if(v!=='3d'&&d3.externo){d3.externo=null;}
  vista=v;
  document.body.classList.toggle('livre',v==='livre');$('editor').classList.toggle('oculto',v!=='livre');
  if(v==='livre'){document.querySelectorAll('[data-vista]').forEach(b=>(b.setAttribute('aria-selected',String(b.dataset.vista===v)),b.classList.toggle('on',b.dataset.vista===v)));$('secFolha').classList.add('oculto');$('err').textContent='';edAbrir();return;}
  document.querySelectorAll('[data-vista]').forEach(b=>(b.setAttribute('aria-selected',String(b.dataset.vista===v)),b.classList.toggle('on',b.dataset.vista===v)));
  $('secFolha').classList.toggle('oculto',v!=='folha');
  $('custom3d').classList.add('oculto');$('sv').classList.toggle('oculto',v==='3d');$('cv3').classList.toggle('oculto',v!=='3d');$('ctrl3d').classList.toggle('oculto',v!=='3d');
- if(v==='3d'){d3.t=0;d3.alvo=0;d3.mexeu=false;d3.yaw=0;d3.pitch=0.35;d3.modo='fechada';}
+ if(v==='3d'){d3.zoom=1;d3.px=0;d3.py=0;d3.t=0;d3.alvo=0;d3.mexeu=false;d3.yaw=0;d3.pitch=0.35;d3.modo='fechada';}
  desenhar();
 }
 /* Importação PDF: revisar classificação antes de substituir o desenho ou criar um modelo. */
@@ -2900,6 +2906,30 @@ window.addEventListener('load',()=>{
 
 
 
+
+// Recebe a geometria calculada pelo módulo paramétrico. Guarda o projeto anterior.
+const modoParam=new URLSearchParams(location.search).get('param');
+if(modoParam==='1'||modoParam==='3d'){
+ try{
+  const raw=sessionStorage.getItem('manhub-parametric-transfer-v1');
+  if(raw){
+   const F=JSON.parse(raw), valid=L=>Array.isArray(L)&&L.every(p=>Array.isArray(p)&&p.length>=2&&p.every(q=>Array.isArray(q)&&q.length===2&&q.every(Number.isFinite)));
+   if(valid(F.cut)&&valid(F.cre)&&F.cut.length){
+    if(ED.obj.length&&!proStore())throw Error('Não consegui salvar o rascunho anterior.');
+    proId=crypto.randomUUID?.()||edId();trocarVista('livre');
+    const B=limites(F.cut,F.cre);
+    ED.pag={tam:'custom',w:Math.ceil(B.w+30),h:Math.ceil(B.h+30),deitada:false};
+    edPagCalc();edPagPainel();edPagSalvar();
+    edCarregar(edDeLinhas([['c',F.cut],['v',F.cre]]),String(F.name||'Faca paramétrica').slice(0,120));
+    ED.hist=[JSON.stringify(ED.obj)];ED.hp=0;proSaveDraft();
+    $('edCont').textContent='Faca paramétrica recebida. Projeto anterior preservado. Confira o desenho antes da produção.';
+    sessionStorage.removeItem('manhub-parametric-transfer-v1');
+    history.replaceState(null,'',location.pathname);
+    if(modoParam==='3d'){d3.externo={cut:F.cut,cre:F.cre};trocarVista('3d');}
+   }
+  }
+ }catch(e){$('err').textContent='Não foi possível receber a faca paramétrica. Importe o SVG pelo editor.';}
+}
 }
 </script>
 </body>
