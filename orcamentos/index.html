@@ -73,8 +73,54 @@ input.txt:focus,textarea.txt:focus{outline:2px solid #b8cdf0;border-color:var(--
 @media(max-width:560px){.linha{flex-wrap:wrap}.chk{order:5}}
 .aviso{max-width:520px;margin:12vh auto;text-align:center;color:var(--cinza)}
 @media(max-width:560px){.corpo{padding-left:16px}.dl{grid-template-columns:1fr}.dl dt{margin-top:6px}.ab{font-size:14px;padding:8px 10px}}
+
+/* ===== Visual novo (cartões com ícone) ===== */
+.tit .num,.sec.ok .tit .num{width:auto;height:auto;background:none;color:inherit;font-size:inherit;font-weight:inherit;border-radius:0;display:inline}
+:root{--navy:#0b1d4f;--azul-v:#1a56db;--azul-v2:#2563eb;--tile:#e9effc;--sombra:0 1px 2px rgba(16,24,40,.04),0 4px 14px rgba(16,24,40,.06)}
+body{background:#f4f6fb}
+.topo{background:transparent;height:auto;padding:12px 14px 0;position:sticky;top:0;z-index:5;background:linear-gradient(#f4f6fb 75%,rgba(244,246,251,0))}
+.topo-in{max-width:780px;margin:0 auto;background:linear-gradient(135deg,#0a1b4a,#0d2766);border-radius:18px;padding:7px;display:flex;gap:6px;overflow-x:auto;box-shadow:0 6px 18px rgba(10,27,74,.18)}
+.ab{color:rgba(255,255,255,.82);font-size:15px;padding:10px 18px;border-radius:13px;white-space:nowrap}
+.ab svg{width:20px;height:20px;flex:none}
+.ab:hover{background:rgba(255,255,255,.08);color:#fff}
+.ab.on{background:linear-gradient(135deg,#1d4fd0,#2f6df2);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.35)}
+main{padding-top:14px}
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:26px 150px 28px 28px;margin-bottom:16px;color:#fff;background:radial-gradient(120% 140% at 100% 0,#1f5fe0 0,rgba(31,95,224,0) 55%),linear-gradient(120deg,#0a2470 0,#0d2f8f 55%,#1446c4 100%);box-shadow:0 10px 26px rgba(13,47,143,.25)}
+.hero:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 38px,rgba(255,255,255,.05) 38px 39px);pointer-events:none}
+.hero h1{margin:0 0 8px;font-size:27px;font-weight:800;letter-spacing:-.01em;position:relative}
+.hero p{margin:0;max-width:430px;font-size:14.5px;line-height:1.45;color:rgba(255,255,255,.88);position:relative}
+.hero .ilu{position:absolute;right:-8px;top:14px;width:150px;height:150px;transform:rotate(8deg)}
+.sec{border:1px solid #e6ebf3;border-radius:16px;margin-bottom:10px;box-shadow:var(--sombra);position:relative;transition:box-shadow .15s}
+.sec[open]{box-shadow:inset 3px 0 0 var(--azul-v2),var(--sombra)}
+.sec>summary{gap:14px;padding:14px 16px}
+.ico{width:48px;height:48px;border-radius:13px;background:var(--tile);color:#1e3a8a;display:flex;align-items:center;justify-content:center;flex:none;position:relative}
+.ico svg{width:24px;height:24px}
+.sec.ok .ico{background:#e5f5ec;color:#16784a}
+.sec.ok .ico:after{content:'✓';position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;background:#16a34a;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.txts{flex:1;min-width:0}
+.tit{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16.5px;color:#0e1b3d}
+.tit small{margin:0;font-size:11.5px;font-weight:600;color:#1d4ed8;background:#e3ebfd;border-radius:7px;padding:2px 8px}
+.sub{font-size:13.5px;color:#5b6477;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec.ok .sub{color:#1d4ed8;font-weight:600}
+.seta{width:36px;height:36px;border-radius:10px;background:#eef2fa;color:#0e1b3d;display:flex;align-items:center;justify-content:center;transition:transform .15s,background .15s}
+.seta svg{width:18px;height:18px}
+.sec>summary:hover .seta{background:#e1e8f7}
+.corpo{padding:0 16px 18px 78px}
+.corpo:before{content:'';display:block;border-top:1px solid #e9edf4;margin:0 0 14px}
+.campo-ico{position:relative}.campo-ico input.txt{padding-right:44px}
+.campo-ico svg{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:#1e3a8a;pointer-events:none}
+input.txt{height:48px;border-radius:12px;border-color:#dde3ee}textarea.txt{border-radius:12px;border-color:#dde3ee}
+input.txt:focus,textarea.txt:focus{outline:3px solid #cfdcfb;border-color:var(--azul-v2)}
+.op{border-radius:11px;border-color:#dde3ee;padding:9px 15px}
+.op.on{background:linear-gradient(135deg,#1d4fd0,#2f6df2);border-color:transparent;box-shadow:0 3px 10px rgba(37,99,235,.28)}
+.enviar{height:60px;border-radius:15px;font-size:18px;background:linear-gradient(135deg,#1442c0,#2563eb);display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 8px 20px rgba(37,99,235,.32);margin-top:14px}
+.enviar svg{width:24px;height:24px}
+.enviar:hover{background:linear-gradient(135deg,#1239a8,#1f57d6)}
+.card{border-radius:16px;border-color:#e6ebf3;box-shadow:var(--sombra)}
+.bt{border-radius:10px}
+@media(max-width:560px){.hero{padding:22px 110px 24px 20px}.hero h1{font-size:23px}.hero .ilu{width:118px;height:118px;right:-14px}.corpo{padding:0 14px 16px 14px}.sec>summary{gap:12px;padding:13px 14px}.ico{width:44px;height:44px}.ab{padding:9px 12px;font-size:14px}}
 </style></head><body>
-<div class="topo" id="topo"></div>
+<div class="topo"><div class="topo-in" id="topo"></div></div>
 <main id="tela"><div class="aviso">Carregando…</div></main>
 <div class="toast" id="toast"></div>
 <script>
@@ -92,6 +138,28 @@ const PADRAO={
  impressoes:['Off-set','Digital'],
  prazos:['5 dias','10 dias','15 dias','20 dias','25 dias','30 dias']
 };
+const SVG=(d,w)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||1.8)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const IC={
+ cliente:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+ qtd:'<path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
+ tipo:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="7.5" cy="7.5" r="1.3"/>',
+ paginas:'<path d="M3 5.5c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5V19c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z"/><path d="M12 6v13.5"/>',
+ tamanho:'<path d="m14.5 3.5 6 6L9.5 20.5l-6-6z"/><path d="m7.5 10.5 2 2M10.5 7.5l2 2M13.5 4.5l2 2"/>',
+ estilo:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+ cores:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.7 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.2" r="1.2"/>',
+ papel:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+ acab:'<path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/>',
+ impressao:'<path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/>',
+ prazo:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01"/>',
+ obs:'<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/>',
+ seta:'<path d="m6 9 6 6 6-6"/>',
+ criar:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h7"/><path d="M14 3v5h5v4"/><path d="M18 15v6M15 18h6M8.5 12h4M8.5 16h3"/>',
+ lista:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4"/>',
+ opcoes:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+ enviar:'<path d="M21 3 10 14"/><path d="M21 3 14.5 21l-4.5-7-7-4.5z"/>'
+};
+const ILU='<svg class="ilu" viewBox="0 0 150 150" aria-hidden="true"><defs><linearGradient id="gq" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe8fb"/></linearGradient></defs><rect x="22" y="18" width="104" height="128" rx="14" fill="url(#gq)" opacity=".97"/><rect x="52" y="10" width="44" height="18" rx="7" fill="#c9d7f5"/>'+[46,74,102].map(y=>'<rect x="36" y="'+y+'" width="20" height="20" rx="5" fill="#2563eb"/><path d="M41 '+(y+10)+'l4 4 7-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="64" y="'+(y+4)+'" width="48" height="5" rx="2.5" fill="#c3d2f2"/><rect x="64" y="'+(y+12)+'" width="32" height="5" rx="2.5" fill="#dbe4f7"/>').join('')+'</svg>';
+const SUB={cliente:'Informe os dados do cliente',qtd:'Defina a quantidade desejada',tipo:'Selecione o tipo de serviço',paginas:'Informe as páginas ou folhas',tamanho:'Defina as medidas do material',estilo:'Escolha o estilo de impressão',cores:'Selecione as cores do projeto',papel:'Escolha o tipo de papel',acab:'Defina os acabamentos',impressao:'Configure as opções de impressão',prazo:'Defina o prazo de produção',obs:'Adicione informações adicionais'};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let OPC=clone(PADRAO),CAMPOS=[];
 const pedePag=t=>OPC.tipos.some(x=>x.n===t&&x.pag);
@@ -128,30 +196,30 @@ function paraLinha(f){return {cliente:f.cliente.trim(),quantidade:+f.qtd,tipo:f.
 function deLinha(o){const m=/^(\d+) (folha|página)/.exec(o.paginas||'');return {cliente:o.cliente,qtd:String(o.quantidade),tipo:o.tipo,paginas:o.paginas||'',pagN:m?m[1]:'',pagU:m?(m[2]==='folha'?'folhas':'páginas'):'',tamanho:o.tamanho,estilo:o.estilo,cores:o.cores,papel:o.papel,acab:[...(o.acabamentos||[])],acabNenhum:!(o.acabamentos||[]).length,impressao:o.impressao,prazo:o.prazo||(o.prazo_dias?o.prazo_dias+' dias':''),obs:o.obs||''};}
 function desenharAbas(){
  const novos=ORC.filter(o=>!o.visto_em).length;
- const L=(ehAtend()?[['criar','Criar orçamento'],['recebidos','Orçamentos recebidos']]:[['criar','Criar orçamento'],['meus','Meus orçamentos']]).concat(EU&&EU.admin?[['opcoes','Opções do formulário']]:[]);
+ const L=(ehAtend()?[['criar','Criar Orçamento'],['recebidos','Orçamentos Recebidos']]:[['criar','Criar Orçamento'],['meus','Meus Orçamentos']]).concat(EU&&EU.admin?[['opcoes','Opções do Formulário']]:[]);
  if(!L.some(x=>x[0]===aba))aba='criar';
- $('topo').innerHTML=L.map(([k,n])=>'<button class="ab'+(aba===k?' on':'')+'" data-a="'+k+'">'+n+(k==='recebidos'&&novos?' <span class="bd">'+novos+'</span>':'')+'</button>').join('');
+ $('topo').innerHTML=L.map(([k,n])=>'<button class="ab'+(aba===k?' on':'')+'" data-a="'+k+'">'+SVG(IC[k==='criar'?'criar':k==='opcoes'?'opcoes':'lista'])+n+(k==='recebidos'&&novos?' <span class="bd">'+novos+'</span>':'')+'</button>').join('');
  $('topo').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(aba==='opcoes'&&b.dataset.a!=='opcoes'&&RASC&&JSON.stringify(RASC)!==JSON.stringify(OPC)&&!confirmarSaida){confirmarSaida=true;toast('Você tem alterações não salvas. Clique de novo para sair sem salvar.');return;}confirmarSaida=false;if(b.dataset.a!=='opcoes')RASC=null;aba=b.dataset.a;editando=null;desenhar();});
 }
 function formulario(f,titulo,botao){
  const L=ativos(f);let h=titulo?'<p style="margin:0 0 12px;color:var(--cinza)">'+titulo+'</p>':'';
  L.forEach((c,i)=>{const ok=marcado(c,f);
-  h+='<details class="sec'+(ok?' ok':'')+'" data-k="'+c.k+'" data-i="'+i+'"'+(i===abertoIdx?' open':'')+'><summary><span class="num">'+(ok?'✓':(i+1))+'</span><span class="tit">'+c.t+(c.opc?'<small>opcional</small>':'')+'</span><span class="val">'+esc(valorDe(c,f)||(c.opc?'':'Escolher'))+'</span><span class="seta">▾</span></summary><div class="corpo">';
-  if(c.tipo==='texto'||c.tipo==='numero')h+='<input class="txt" data-k="'+c.k+'" '+(c.tipo==='numero'?'inputmode="numeric"':'')+' maxlength="120" placeholder="'+c.ph+'" value="'+esc(c.tipo==='numero'&&f[c.k]?fmtQ(f[c.k]):f[c.k]||'')+'">'+(c.atalhos?'<div class="atalhos">'+c.atalhos.map(a=>'<button type="button" class="op" data-at="'+esc(a)+'">'+esc(a)+'</button>').join('')+'</div>':'')+(c.dica?'<div class="dica">'+c.dica+'</div>':'');
+  h+='<details class="sec'+(ok?' ok':'')+'" data-k="'+c.k+'" data-i="'+i+'"'+(i===abertoIdx?' open':'')+'><summary><span class="ico">'+SVG(IC[c.k]||IC.papel)+'</span><span class="txts"><span class="tit"><span class="num">'+(i+1)+'.</span> '+c.t+(c.opc?'<small>Opcional</small>':'')+'</span><span class="sub">'+esc(valorDe(c,f)||SUB[c.k]||'')+'</span></span><span class="seta">'+SVG(IC.seta,2.2)+'</span></summary><div class="corpo">';
+  if(c.tipo==='texto'||c.tipo==='numero')h+='<div class="campo-ico"><input class="txt" data-k="'+c.k+'" '+(c.tipo==='numero'?'inputmode="numeric"':'')+' maxlength="120" placeholder="'+c.ph+'" value="'+esc(c.tipo==='numero'&&f[c.k]?fmtQ(f[c.k]):f[c.k]||'')+'">'+SVG(IC[c.k]||IC.papel)+'</div>'+(c.atalhos?'<div class="atalhos">'+c.atalhos.map(a=>'<button type="button" class="op" data-at="'+esc(a)+'">'+esc(a)+'</button>').join('')+'</div>':'')+(c.dica?'<div class="dica">'+c.dica+'</div>':'');
   if(c.tipo==='pag'){const u=f.pagU||'folhas';h+='<div class="ops" style="margin-bottom:8px"><button type="button" class="op'+(u==='folhas'?' on':'')+'" data-pu="folhas">Folhas</button><button type="button" class="op'+(u==='páginas'?' on':'')+'" data-pu="páginas">Páginas</button></div><input class="txt" data-k="pagN" inputmode="numeric" maxlength="5" placeholder="Quantas '+u+'?" value="'+esc(f.pagN||'')+'"><div class="dica" id="pagConv">'+(textoPag(f)?'= '+esc(textoPag(f)):'1 folha tem 2 páginas (frente e verso). Ex.: 10 folhas = 20 páginas.')+'</div>';}
   if(c.tipo==='area')h+='<textarea class="txt" data-k="'+c.k+'" maxlength="1000" placeholder="'+c.ph+'">'+esc(f[c.k]||'')+'</textarea>';
   if(c.tipo==='um')h+='<div class="ops">'+c.ops.map(o=>'<button type="button" class="op'+(f[c.k]===o?' on':'')+'" data-k="'+c.k+'" data-v="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div>';
   if(c.tipo==='grupos')h+=c.grupos.map(([g,ops])=>'<div class="grupo">'+g+'</div><div class="ops">'+ops.map(o=>{const v=g+' '+o;return '<button type="button" class="op'+(f[c.k]===v?' on':'')+'" data-k="'+c.k+'" data-v="'+esc(v)+'">'+esc(o)+'</button>';}).join('')+'</div>').join('');
   if(c.tipo==='varios')h+='<div class="ops">'+c.ops.map(o=>'<button type="button" class="op multi'+((f.acab||[]).includes(o)?' on':'')+'" data-m="'+esc(o)+'">'+esc(o)+'</button>').join('')+'<button type="button" class="op'+(f.acabNenhum?' on':'')+'" data-nenhum="1">Sem acabamento</button></div><div class="dica">'+c.dica+'</div>';
   h+='</div></details>';});
- h+='<p class="erro" id="erro"></p><button class="enviar" id="enviar">'+botao+'</button>';
+ h+='<p class="erro" id="erro"></p><button class="enviar" id="enviar">'+SVG(IC.enviar,2)+'<span>'+botao+'</span></button>';
  return h;
 }
 function ligarForm(f,aoEnviar){
  const T=$('tela'),L=ativos(f);
  T.querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){abertoIdx=+d.dataset.i;T.querySelectorAll('details.sec').forEach(x=>{if(x!==d)x.open=false;});const inp=d.querySelector('input,textarea');if(inp)setTimeout(()=>inp.focus(),30);}}));
  const proximo=k=>{const A=ativos(f),i=A.findIndex(c=>c.k===k);abertoIdx=i+1<A.length?i+1:-1;};
- const atualizaCab=d=>{const c=CAMPOS.find(x=>x.k===d.dataset.k),ok=marcado(c,f);d.classList.toggle('ok',ok);d.querySelector('.val').textContent=valorDe(c,f)||(c.opc?'':'Escolher');d.querySelector('.num').textContent=ok?'✓':(+d.dataset.i+1);};
+ const atualizaCab=d=>{const c=CAMPOS.find(x=>x.k===d.dataset.k),ok=marcado(c,f);d.classList.toggle('ok',ok);d.querySelector('.sub').textContent=valorDe(c,f)||SUB[c.k]||'';};
  T.querySelectorAll('input.txt,textarea.txt').forEach(inp=>{
   inp.oninput=()=>{if(inp.dataset.k==='pagN'){const d=inp.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,5);f.pagN=d;inp.value=d;const cv=$('pagConv');if(cv)cv.textContent=textoPag(f)?'= '+textoPag(f):'1 folha tem 2 páginas (frente e verso). Ex.: 10 folhas = 20 páginas.';}else if(inp.dataset.k==='qtd'){const d=inp.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,9);f.qtd=d;inp.value=d?fmtQ(d):'';}else f[inp.dataset.k]=inp.value;atualizaCab(inp.closest('details'));};
   if(inp.tagName==='INPUT')inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();proximo(inp.dataset.k==='pagN'?'paginas':inp.dataset.k);redesenhar();}};});
@@ -183,9 +251,9 @@ function desenhar(){
  desenharAbas();const T=$('tela');redesenhar=desenhar;
  if(aba==='opcoes'){editorOpcoes();return;}
  if(aba==='criar'){
-  T.innerHTML=formulario(F,'','Enviar orçamento');
-  ligarForm(F,async()=>{enviando=true;$('enviar').disabled=true;$('enviar').textContent='Enviando…';
-   try{await exec(sb.from('orcamentos').insert(paraLinha(F)));}catch(e){enviando=false;$('enviar').disabled=false;$('enviar').textContent='Enviar orçamento';$('erro').textContent=/fetch|network/i.test(e.message||'')?'Sem conexão. Tente de novo.':'Não consegui enviar o orçamento. Tente de novo.';return;}
+  T.innerHTML='<section class="hero"><h1>Criar Novo Orçamento</h1><p>Preencha os dados abaixo para gerar um orçamento de forma rápida e organizada.</p>'+ILU+'</section>'+formulario(F,'','Enviar Orçamento');
+  ligarForm(F,async()=>{enviando=true;$('enviar').disabled=true;$('enviar').querySelector('span').textContent='Enviando…';
+   try{await exec(sb.from('orcamentos').insert(paraLinha(F)));}catch(e){enviando=false;$('enviar').disabled=false;$('enviar').querySelector('span').textContent='Enviar Orçamento';$('erro').textContent=/fetch|network/i.test(e.message||'')?'Sem conexão. Tente de novo.':'Não consegui enviar o orçamento. Tente de novo.';return;}
    enviando=false;F={};abertoIdx=0;toast('Orçamento enviado para o atendimento.');aba=ehAtend()?'recebidos':'meus';await carregar();});
  }else if(editando){
   const o=ORC.find(x=>x.id===editando);if(!o){editando=null;return desenhar();}
@@ -272,11 +340,18 @@ async function carregarOpcoes(){
   if(r&&r.valor&&typeof r.valor==='object'){OPC=Object.assign(clone(PADRAO),r.valor);montarCampos();}}catch(e){}
 }
 let tRec=null;const agendar=()=>{clearTimeout(tRec);tRec=setTimeout(carregar,400);};
+function carregarScript(src){return new Promise((ok,erro)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=erro;document.head.appendChild(e);});}
+async function clienteProprio(){
+ try{if(!window.supabase)await carregarScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+  if(!window.GRAMPEL_CONFIG)await carregarScript('../config.js');
+  const C=window.GRAMPEL_CONFIG;if(!window.supabase||!C)return null;
+  return window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);}catch(e){return null;}
+}
 async function iniciar(){
- sb=cliente();
- if(!sb){$('tela').innerHTML='<div class="aviso">Abra esta tela pelo sistema Grampel.</div>';return;}
+ sb=cliente()||await clienteProprio();
+ if(!sb){$('tela').innerHTML='<div class="aviso">Não consegui conectar ao sistema Grampel. Verifique a internet e recarregue a página.</div>';return;}
  const ses=(await sb.auth.getSession()).data.session;
- if(!ses){$('tela').innerHTML='<div class="aviso">Entre no sistema Grampel para criar orçamentos.</div>';return;}
+ if(!ses){$('tela').innerHTML='<div class="aviso">Entre no sistema Grampel para criar orçamentos.<br><br><a class="bt" style="display:inline-flex;align-items:center;text-decoration:none" href="../">Entrar no sistema</a></div>';return;}
  try{EU=(await exec(sb.from('perfis').select('id,nome,admin,atendimento').eq('id',ses.user.id)))[0];}catch(e){}
  if(!EU){$('tela').innerHTML='<div class="aviso">Não consegui carregar seu usuário. Recarregue a página.</div>';return;}
  await carregarOpcoes();desenhar();await carregar();
