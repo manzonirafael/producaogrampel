@@ -434,6 +434,7 @@ $('login').onsubmit=async e=>{e.preventDefault();const C=window.GRAMPEL_CONFIG||
  if(!u||!p){$('lgErro').textContent='Informe usuário e senha.';return;}
  const r=await cliente().auth.signInWithPassword({email:u+'@'+(C.EMAIL_DOMINIO||'grampel.app'),password:p});
  if(r.error){$('lgErro').textContent=/fetch|network/i.test(r.error.message)?'Sem conexão com o servidor.':'Usuário ou senha incorretos.';return;}
+ try{await cliente().functions.invoke('aviso-acesso',{body:{}});}catch(e){}
  location.reload();};
 $('sair').onclick=async()=>{try{await cliente().auth.signOut();}catch(e){}location.reload();};
 iniciar();

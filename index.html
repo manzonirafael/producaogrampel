@@ -348,6 +348,13 @@ body.menu-min .menu .badge-menu{position:absolute;margin:0;transform:translate(1
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .switch.on{background:var(--verde)}
 .switch.on::after{left:21px}
+.online-box{grid-column:1/-1}
+.online-lista{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.online-pessoa{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--linha);border-radius:20px;padding:6px 12px 6px 10px;background:#fafcff;font-size:14px}
+.online-pessoa i{width:9px;height:9px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px #dcfce7;flex:none}
+.online-pessoa small{color:var(--cinza);font-size:12px}
+.push-linha{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px dashed var(--linha);padding-top:12px}
+.push-linha .mat-sub{flex:1;min-width:200px}
 .cartao-geral{display:flex;align-items:center;gap:14px;border:1px solid var(--linha);border-radius:12px;padding:12px 14px;margin-bottom:16px;background:#fafcff}
 @media (max-width:900px){
   .msg-wrap{grid-template-columns:1fr;height:calc(100vh - 110px - env(safe-area-inset-top))}
@@ -652,6 +659,7 @@ async function entrar(user){
   await carregarTudo();
   assinarMudancas();
   carregarVigiaSalva();
+  iniciarOnline(); verificarPush();
   return true;
 }
 async function carregarTudo(){
@@ -726,7 +734,74 @@ function assinarMudancas(){
 // Ao voltar para o app (celular), atualiza tudo
 document.addEventListener('visibilitychange', ()=>{ if (!document.hidden && S.eu) carregarTudo(); });
 
+
+/* ===================== Online agora e avisos de acesso ===================== */
+const VAPID_PUB = 'BPM6BbPY3vebNIy0rOVUZt_y9N0ayVLZkfdVkNsYxRv2Mb50a_cPXMp0hjRGUSSBJ3ZU9yzcjUBy3FBEPAI9ii4';
+let canalOnline = null; S.online = []; S.pushInscrito = null;
+const aparelhoMovel = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+function iniciarOnline(){
+  if (canalOnline || !S.eu) return;
+  canalOnline = sb.channel('grampel-online', {config:{presence:{key:S.eu.id}}});
+  canalOnline.on('presence', {event:'sync'}, ()=>{
+    const st = canalOnline.presenceState(), m = new Map();
+    Object.values(st).flat().forEach(p=>{ const a = m.get(p.id); if (!a || p.desde < a.desde) m.set(p.id, {...p, aparelhos:new Set([...(a?a.aparelhos:[]), p.aparelho])}); else a.aparelhos.add(p.aparelho); });
+    S.online = [...m.values()].sort((a,b)=>norm(a.nome).localeCompare(norm(b.nome)));
+    atualizarOnline();
+  }).subscribe(async st=>{ if (st==='SUBSCRIBED' && S.eu) { try { await canalOnline.track({id:S.eu.id, nome:S.eu.nome, aparelho: aparelhoMovel() ? 'celular' : 'computador', desde: Date.now()}); } catch(e){} } });
+}
+function pararOnline(){ if (canalOnline){ try { canalOnline.untrack(); sb.removeChannel(canalOnline); } catch(e){} canalOnline = null; } S.online = []; }
+function htmlOnline(){
+  if (!S.online.length) return '<span class="mat-sub">Ninguém conectado agora.</span>';
+  return S.online.map(p=>`<span class="online-pessoa"><i></i><b>${esc(p.nome)}</b>${p.id===S.eu.id?' <small>(você)</small>':''}<small>· ${[...p.aparelhos].join(' e ')}</small></span>`).join('');
+}
+function atualizarOnline(){
+  const l = document.getElementById('online-lista'); if (l) l.innerHTML = htmlOnline();
+  const q = document.getElementById('online-qtd'); if (q) q.textContent = S.online.length ? '· ' + S.online.length + (S.online.length===1 ? ' pessoa' : ' pessoas') : '';
+}
+function pushSuportado(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function textoPush(){
+  if (!pushSuportado()) return /iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'Avisos de acesso: no iPhone, instale o Grampel na tela de início (Compartilhar → Adicionar à Tela de Início) e abra por lá para ativar.' : 'Avisos de acesso: este navegador não aceita notificações.';
+  if (Notification.permission === 'denied') return 'Avisos de acesso bloqueados neste aparelho. Libere as notificações do site nas configurações do navegador.';
+  if (S.pushInscrito === null) return 'Avisos de acesso: verificando este aparelho…';
+  return S.pushInscrito ? '<b style="color:#16784a">Avisos de acesso ativados neste aparelho.</b> Você recebe uma notificação quando alguém entra no sistema.' : 'Avisos de acesso desativados neste aparelho. Ative para receber uma notificação quando alguém entrar no sistema.';
+}
+function botoesPush(){
+  if (!pushSuportado() || Notification.permission === 'denied' || S.pushInscrito === null) return '';
+  return S.pushInscrito ? '<button class="btn btn-sec btn-peq" data-push-teste>Enviar teste</button> <button class="btn btn-sec btn-peq" data-push-desativar>Desativar</button>' : '<button class="btn btn-pri btn-peq" data-push-ativar>Ativar avisos neste aparelho</button>';
+}
+function atualizarPush(){ const a = document.getElementById('push-status'), b = document.getElementById('push-botoes'); if (a) a.innerHTML = textoPush(); if (b) b.innerHTML = botoesPush(); }
+function chaveVapid(){ const b = atob(VAPID_PUB.replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b, c=>c.charCodeAt(0)); }
+async function verificarPush(){
+  if (!S.eu || !S.eu.principal || !pushSuportado()) return;
+  try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); S.pushInscrito = !!sub && Notification.permission === 'granted';
+    if (sub && S.pushInscrito) await sb.from('push_inscricoes').upsert({endpoint:sub.endpoint, user_id:S.eu.id, inscricao:sub.toJSON(), aparelho: aparelhoMovel() ? 'celular' : 'computador'}); } catch(e){ S.pushInscrito = false; }
+  atualizarPush();
+}
+async function ativarPush(){
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted'){ toast('As notificações não foram permitidas.'); atualizarPush(); return; }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:chaveVapid()});
+    await exec(sb.from('push_inscricoes').upsert({endpoint:sub.endpoint, user_id:S.eu.id, inscricao:sub.toJSON(), aparelho: aparelhoMovel() ? 'celular' : 'computador'}));
+    S.pushInscrito = true; atualizarPush();
+    await sb.functions.invoke('aviso-acesso', {body:{teste:true}});
+    toast('Avisos ativados. Deve chegar uma notificação de teste.');
+  } catch(e){ toast('Não consegui ativar os avisos neste aparelho.'); S.pushInscrito = false; atualizarPush(); }
+}
+async function desativarPush(){
+  try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
+    if (sub){ await sb.from('push_inscricoes').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); } } catch(e){}
+  S.pushInscrito = false; atualizarPush(); toast('Avisos desativados neste aparelho.');
+}
+document.addEventListener('click', e=>{
+  if (e.target.closest('[data-push-ativar]')) ativarPush();
+  else if (e.target.closest('[data-push-desativar]')) desativarPush();
+  else if (e.target.closest('[data-push-teste]')) sb.functions.invoke('aviso-acesso', {body:{teste:true}}).then(()=>toast('Teste enviado.')).catch(()=>toast('Não consegui enviar o teste.'));
+});
 function limparSessao(){
+  pararOnline(); S.pushInscrito = null;
   if (typeof pararVigia === 'function' && V.timer){ clearInterval(V.timer); V.timer = null; V.estado = 'off'; }
   if (canal){ try { sb.removeChannel(canal); } catch(e){} canal = null; }
   S.eu = null; S.modal = null; S.servicos = []; S.usuarios = []; S.historico = []; S.histInscrito = false;
@@ -783,7 +858,7 @@ function inscreverHistorico(){
 // As ferramentas ficam fora do #app para não recarregarem quando o painel atualiza.
 S.ferr = 'corte';
 // Mude este número sempre que atualizar uma ferramenta, para o navegador não usar a versão guardada.
-const VERSAO_FERR = '62';
+const VERSAO_FERR = '63';
 const NOMES_FERR = {corte:'Aproveitamento de corte', etiquetas:'Gerar etiquetas', caixas:'Criar caixas', funcionarios:'Funcionários', orcamentos:'Criar orçamento'};
 const FERR_LISTA = ['corte','etiquetas','caixas'];
 const ferrLiberadas = () => !S.eu ? [] : (S.eu.principal ? FERR_LISTA : FERR_LISTA.filter(k=>(S.eu.ferramentas||[]).includes(k)));
@@ -929,7 +1004,8 @@ async function fazerLogin(form){
     erro.textContent = /fetch|network/i.test(error.message) ? 'Sem conexão com o servidor.' : 'Usuário ou senha incorretos.';
     return;
   }
-  await entrar(data.user);
+  const entrou = await entrar(data.user);
+  if (entrou) { try { sb.functions.invoke('aviso-acesso', {body:{}}).catch(()=>{}); } catch(e){} }
   render(true);
 }
 async function criarPrimeiro(form){
@@ -1247,6 +1323,8 @@ function telaUsuarios(){
   const us = [...S.usuarios].sort((a,b)=> (ordemTipo[tipoDe(a)]-ordemTipo[tipoDe(b)]) || norm(a.nome).localeCompare(norm(b.nome)));
   return `
   <div class="paineis">
+    ${S.eu.principal ? `<div class="painel online-box"><h2>Online agora <span class="mat-sub" id="online-qtd"></span></h2><div class="online-lista" id="online-lista">${htmlOnline()}</div>
+      <div class="push-linha"><div class="mat-sub" id="push-status">${textoPush()}</div><span id="push-botoes">${botoesPush()}</span></div></div>` : ''}
     <div class="painel">
       <h2>Usuários cadastrados</h2>
       <p class="dica">Administrador: acesso total. Atendimento: vê e cadastra trabalhos, sem alterar etapas. Acompanhamento: só vê os trabalhos.</p>

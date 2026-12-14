@@ -1,6 +1,6 @@
 // Service worker do app Grampel
 // Ao publicar uma nova versão, mude o número abaixo (v2, v3...) para os aparelhos atualizarem.
-const VERSAO = 'grampel-v52';
+const VERSAO = 'grampel-v53';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -44,4 +44,21 @@ self.addEventListener('fetch', e => {
       })
       .catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
   );
+});
+
+// Avisos de acesso (notificação push para o administrador principal)
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Grampel', {
+    body: d.body || 'Alguém entrou no sistema.', tag: d.tag || 'grampel', renotify: true,
+    icon: './icons/icon-192.png', badge: './icons/icon-192.png', data: { url: './' }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
+    const j = l.find(c => c.url.startsWith(self.registration.scope));
+    return j ? j.focus() : self.clients.openWindow('./');
+  }));
 });
