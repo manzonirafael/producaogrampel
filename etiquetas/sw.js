@@ -1,6 +1,6 @@
 // Service worker do app Gerar Etiquetas (independente do sistema de O.S.)
 // Ao publicar uma nova versão, mude o número abaixo (v2, v3...) para os aparelhos atualizarem.
-const VERSAO = 'etiquetas-v6';
+const VERSAO = 'etiquetas-v7';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -8,6 +8,12 @@ const ARQUIVOS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
+  './icons/icon-maskable-512.png',
+  './fonts/inter-400.woff',
+  './fonts/inter-500.woff',
+  './fonts/inter-600.woff',
+  './fonts/inter-700.woff',
+  './fonts/anton-400.woff',
 ];
 
 self.addEventListener('install', e => {
