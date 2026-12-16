@@ -786,9 +786,29 @@ async function ativarPush(){
     if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:chaveVapid()});
     await exec(sb.from('push_inscricoes').upsert({endpoint:sub.endpoint, user_id:S.eu.id, inscricao:sub.toJSON(), aparelho: aparelhoMovel() ? 'celular' : 'computador'}));
     S.pushInscrito = true; atualizarPush();
-    await sb.functions.invoke('aviso-acesso', {body:{teste:true}});
-    toast('Avisos ativados. Deve chegar uma notificação de teste.');
+    await testarPush();
   } catch(e){ toast('Não consegui ativar os avisos neste aparelho.'); S.pushInscrito = false; atualizarPush(); }
+}
+// Teste em duas partes: 1) notificação criada pelo próprio aparelho (mostra se o celular deixa aparecer);
+// 2) notificação enviada pelo servidor (mostra se o envio pela internet funciona).
+async function testarPush(){
+  const st = document.getElementById('push-status');
+  const linha = t => { if (st) st.innerHTML = t; };
+  let local = 'não testado';
+  try { const reg = await navigator.serviceWorker.ready;
+    await reg.showNotification('Grampel · teste do aparelho', {body:'Se você está vendo isto, o celular deixa o Grampel mostrar avisos.', tag:'grampel-teste-local', icon:'./icons/icon-192.png'});
+    local = 'ok'; } catch(e){ local = 'falhou (' + (e && e.message || e) + ')'; }
+  let srv = '';
+  try {
+    const {data, error} = await sb.functions.invoke('aviso-acesso', {body:{teste:true}});
+    if (error){ let det = ''; try { det = (await error.context.json()).erro || ''; } catch(_){} srv = 'erro no servidor' + (det ? ': ' + det : (error.message ? ': ' + error.message : '')); }
+    else if (data && data.erro) srv = 'erro no servidor: ' + data.erro;
+    else if (data && data.aparelhos === 0) srv = 'nenhum aparelho cadastrado';
+    else if (data && typeof data.enviados === 'number') srv = data.enviados ? 'enviado para ' + data.enviados + (data.enviados === 1 ? ' aparelho' : ' aparelhos') : 'o serviço de avisos recusou o envio' + (data.resultados && data.resultados[0] ? ' (' + data.resultados[0].status + ')' : '');
+    else srv = 'resposta inesperada';
+  } catch(e){ srv = 'sem resposta do servidor'; }
+  linha('<b>Teste:</b> aviso do aparelho: ' + esc(local) + ' · aviso do servidor: ' + esc(srv) + '.<br><span class="mat-sub">Devem aparecer duas notificações. Se só a primeira aparecer, me mande esta linha.</span>');
+  const b = document.getElementById('push-botoes'); if (b) b.innerHTML = botoesPush();
 }
 async function desativarPush(){
   try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
@@ -798,7 +818,7 @@ async function desativarPush(){
 document.addEventListener('click', e=>{
   if (e.target.closest('[data-push-ativar]')) ativarPush();
   else if (e.target.closest('[data-push-desativar]')) desativarPush();
-  else if (e.target.closest('[data-push-teste]')) sb.functions.invoke('aviso-acesso', {body:{teste:true}}).then(()=>toast('Teste enviado.')).catch(()=>toast('Não consegui enviar o teste.'));
+  else if (e.target.closest('[data-push-teste]')) testarPush();
 });
 function limparSessao(){
   pararOnline(); S.pushInscrito = null;
